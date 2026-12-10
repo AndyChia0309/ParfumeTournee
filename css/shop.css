@@ -129,7 +129,7 @@
 .product-hero-inner {
   display: grid; grid-template-columns: 688px 536px; justify-content: space-between;
   align-items: start;
-  max-width: 1440px; margin: 0 auto;
+  max-width: var(--content-max-width); margin: 0 auto;
   padding-right: 124px; /* 瓶身右緣距內容區 124px（設計稿 1020+536=1556） */
 }
 .product-hero-heading {
@@ -163,7 +163,7 @@
   padding-inline: 40px;
   background: var(--color-paper);
 }
-.scent-timeline { width: 100%; max-width: 1440px; }
+.scent-timeline { width: 100%; max-width: var(--content-max-width); }
 .scent-timeline-heading { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .scent-heading-en { font-family: var(--font-display); font-size: 72px; line-height: 90px; color: var(--color-burgundy); }
 .scent-heading-zh { font-size: 32px; line-height: 44px; font-weight: 600; letter-spacing: 8px; margin-right: -8px; color: var(--color-ink); }
@@ -227,7 +227,7 @@
    圖案放得下就維持設計稿大小，放不下才等比例縮小並移進框內，整株完整顯示、角度不變。
    以 --u（1 個設計單位）等比例縮放。 */
 .brand-film { padding-inline: 40px; background: var(--shop-surface); }
-.brand-film-poster { max-width: 1440px; margin: 0 auto; display: flex; justify-content: center; }
+.brand-film-poster { max-width: var(--content-max-width); margin: 0 auto; display: flex; justify-content: center; }
 .film-cover {
   container-type: inline-size;
   position: relative; width: 100%; max-width: 1280px;
@@ -295,12 +295,15 @@
   padding-inline: 40px;
   background: var(--color-paper);
 }
-.profile-grid, .stage-list, .fragrance-guide .accordion, .review-layout {
+.profile-grid,
+.stage-list,
+.fragrance-guide .accordion,
+.review-layout {
   width: 100%;
-  max-width: 960px;
+  max-width: var(--content-max-width);
 }
 .profile-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 464px)); justify-content: center; align-items: start; gap: 24px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: center; align-items: start; gap: 24px;
   margin: 0;
 }
 .profile-item {
@@ -335,7 +338,7 @@
 }
 .product-content {
   display: flex; align-items: stretch; justify-content: space-between; gap: 40px;
-  max-width: 1440px; margin: 0 auto;
+  max-width: var(--content-max-width); margin: 0 auto;
 }
 .product-gallery { display: flex; align-items: center; flex-shrink: 0; width: 759px; }
 .product-image { width: 601px; height: 580px; flex-shrink: 0; }
@@ -629,6 +632,8 @@
    < 1024：手機版（依 Figma 971:1564）
    ========================================================= */
 @media (max-width: 1023px) {
+  [data-shop-page="product"] .footer-links--social { flex-wrap: wrap; }
+
   .desktop-br { display: none; }
   .cart-badge { top: 0; right: -2px; }
 
