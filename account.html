@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>會員中心｜香水夢遊 Parfum Tournée</title>
+  <meta name="claude:search" content="香水夢遊 Parfum Tournée 的會員中心。左側分頁可切換個人資料、訂單紀錄、收件地址與付款方式；訂單紀錄列出商品、訂單編號、日期、狀態與金額並可展開明細，沒有訂單時引導前往選購白日慵懶。">
+  <meta name="description" content="管理香水夢遊會員資料、查看訂單紀錄與收件地址。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/member.css">
+  <link rel="stylesheet" href="css/cart-drawer.css">
+  <script src="js/site-header.js" defer></script>
+  <script src="js/cart-drawer.js" defer></script>
+  <script src="js/member.js" defer></script>
+</head>
+<body data-member-page="account">
+  <a class="skip-link" href="#main">跳到主要內容</a>
+
+  <!-- ===== Header ===== -->
+  <header class="site-header">
+    <nav class="primary-nav" aria-label="主選單">
+      <a class="header-brand-link" href="index.html" aria-label="香水夢遊 首頁">
+        <img class="header-brand-mark" src="assets/images/header-brand-mark.png" alt="" width="48" height="30">
+      </a>
+      <ul class="primary-nav-list">
+        <li><a href="index.html#brand-story">品牌故事</a></li>
+        <li><a href="story-chapter-1.html">線上互動</a></li>
+        <li><a href="product-lazy-day.html">選購香水</a></li>
+        <li><a href="index.html#about-us">關於我們</a></li>
+      </ul>
+      <div class="header-actions">
+        <a class="header-icon-link" href="cart.html" aria-label="購物車">
+          <img src="assets/icons/cart.svg" alt="" width="24" height="24">
+        </a>
+        <a class="header-icon-link header-account-link" href="login.html" aria-label="會員中心" data-member-link aria-current="page">
+          <img src="assets/icons/account.svg" alt="" width="24" height="24">
+        </a>
+        <button class="header-icon-link menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-menu">
+          <img src="assets/icons/menu.svg" alt="" width="24" height="24">
+        </button>
+      </div>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <ul>
+        <li><a href="index.html#brand-story">品牌故事</a></li>
+        <li><a href="story-chapter-1.html">線上互動</a></li>
+        <li><a href="product-lazy-day.html">選購香水</a></li>
+        <li><a href="index.html#about-us">關於我們</a></li>
+        <li><a href="login.html" data-member-link aria-current="page">會員中心</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="member-page" id="main">
+    <div class="member-shell">
+      <div class="member-account">
+        <aside class="member-sidebar" aria-labelledby="account-title">
+          <h1 class="member-sidebar__title" id="account-title">我的帳戶</h1>
+          <div class="member-sidebar__inner">
+            <div class="member-tablist" role="tablist" aria-label="會員中心" aria-orientation="vertical">
+              <button class="member-tab" type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="true">個人資料</button>
+              <button class="member-tab" type="button" role="tab" id="tab-orders" aria-controls="panel-orders" aria-selected="false" tabindex="-1">訂單紀錄</button>
+              <button class="member-tab" type="button" role="tab" id="tab-addresses" aria-controls="panel-addresses" aria-selected="false" tabindex="-1">收件地址</button>
+              <button class="member-tab" type="button" role="tab" id="tab-payments" aria-controls="panel-payments" aria-selected="false" tabindex="-1">付款方式</button>
+            </div>
+            <div class="member-sidebar__footer">
+              <button class="member-logout" type="button" id="logout-button">登出</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="member-panels">
+          <!-- 個人資料 -->
+          <section class="member-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" tabindex="-1">
+            <hgroup class="member-heading">
+              <p class="member-heading__en" lang="en">My Profile</p>
+              <h2 class="member-heading__zh" tabindex="-1">個人資料</h2>
+              <p class="member-heading__lead">管理你的會員聯絡資訊，方便日後查詢訂單與收取配送通知。</p>
+            </hgroup>
+            <div class="member-panel-grid member-panel-grid--profile">
+              <form class="member-card" id="profile-form" novalidate aria-labelledby="profile-form-title">
+                <h3 class="member-card__title" id="profile-form-title">基本資料</h3>
+                <p class="member-card__lead">請確認以下資料是否正確。</p>
+                <hr class="member-divider">
+                <div class="member-fields">
+            <div class="form-field">
+              <label class="form-field__label" for="profile-name">姓名<span class="form-required" aria-hidden="true">*</span></label>
+              <div class="form-field__control">
+                <input class="form-field__input" id="profile-name" name="name" type="text" placeholder="請輸入姓名" autocomplete="name" required aria-describedby="profile-name-error">
+              </div>
+              <p class="form-field__error" id="profile-name-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label class="form-field__label" for="profile-phone">手機號碼<span class="form-field__hint">（選填）</span></label>
+              <div class="form-field__control">
+                <input class="form-field__input" id="profile-phone" name="phone" type="tel" placeholder="請輸入手機號碼" autocomplete="tel" inputmode="numeric" aria-describedby="profile-phone-error">
+              </div>
+              <p class="form-field__error" id="profile-phone-error" hidden></p>
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form-field__label" for="profile-email">電子郵件<span class="form-required" aria-hidden="true">*</span></label>
+              <div class="form-field__control">
+                <input class="form-field__input" id="profile-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required aria-describedby="profile-email-error">
+              </div>
+              <p class="form-field__error" id="profile-email-error" hidden></p>
+            </div>
+                </div>
+                <div class="member-card__actions">
+                  <button class="button button--secondary button--surface button--lg" type="reset">取消</button>
+                  <button class="button button--primary button--lg" type="submit">儲存變更</button>
+                </div>
+                <p class="member-card__foot" id="profile-status" role="status">請確認資料正確，完成修改後再儲存變更。</p>
+              </form>
+                <aside class="member-guide" aria-labelledby="profile-guide-title">
+                  <h2 class="member-guide__title" id="profile-guide-title">資料使用說明</h2>
+                  <hr class="member-divider">
+                  <ul class="member-guide__list">
+                    <li class="member-guide__item">
+                      <h3>姓名與手機</h3>
+                      <p>用於訂單聯絡與超商取件核對。</p>
+                    </li>
+                    <li class="member-guide__item">
+                      <h3>電子郵件</h3>
+                      <p>作為登入帳號，並接收訂單成立、出貨與付款通知。</p>
+                    </li>
+                    <li class="member-guide__item">
+                      <h3>資料保護</h3>
+                      <p>資料只用於訂單處理與會員服務，不會提供給第三方。</p>
+                    </li>
+                  </ul>
+                </aside>
+            </div>
+          </section>
+
+          <!-- 訂單紀錄 -->
+          <section class="member-panel" id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" tabindex="-1" hidden>
+            <hgroup class="member-heading">
+              <p class="member-heading__en" lang="en">My Orders</p>
+              <h2 class="member-heading__zh" tabindex="-1">訂單紀錄</h2>
+              <p class="member-heading__lead">查看過往訂單、付款狀態與配送進度；訂單由完成結帳後自動建立。</p>
+            </hgroup>
+            <div class="order-history" id="order-history">
+              <!-- 由 js 依 localStorage pt-orders 產生表格或空狀態 -->
+            </div>
+          </section>
+
+          <!-- 收件地址 -->
+          <section class="member-panel" id="panel-addresses" role="tabpanel" aria-labelledby="tab-addresses" tabindex="-1" hidden>
+            <hgroup class="member-heading">
+              <p class="member-heading__en" lang="en">My Addresses</p>
+              <h2 class="member-heading__zh" tabindex="-1">收件地址</h2>
+              <p class="member-heading__lead">新增或管理常用收件地址，結帳時就能快速選擇配送資料。</p>
+            </hgroup>
+            <div class="member-panel-grid member-panel-grid--address">
+              <section class="member-card" aria-labelledby="saved-address-title">
+                <h3 class="member-card__title" id="saved-address-title">已儲存地址</h3>
+                <hr class="member-divider">
+                <div id="address-list"></div>
+              </section>
+              <form class="member-card" id="address-form" novalidate aria-labelledby="address-form-title">
+                <h3 class="member-card__title" id="address-form-title">新增收件地址</h3>
+                <p class="member-card__lead member-card__lead--sm">下方欄位為常用收件資訊，實際運送方式會於結帳頁選擇。</p>
+                <hr class="member-divider">
+                <div class="member-fields">
+            <div class="form-field">
+              <label class="form-field__label" for="address-name">收件人姓名<span class="form-required" aria-hidden="true">*</span></label>
+              <div class="form-field__control">
+                <input class="form-field__input" id="address-name" name="name" type="text" placeholder="請輸入收件人姓名" autocomplete="name" required aria-describedby="address-name-error">
+              </div>
+              <p class="form-field__error" id="address-name-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label class="form-field__label" for="address-phone">手機號碼<span class="form-required" aria-hidden="true">*</span></label>
+              <div class="form-field__control">
+                <input class="form-field__input" id="address-phone" name="phone" type="tel" placeholder="請輸入聯絡手機" autocomplete="tel" required inputmode="numeric" aria-describedby="address-phone-error">
+              </div>
+              <p class="form-field__error" id="address-phone-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label class="form-field__label" for="address-city">縣市／地區<span class="form-required" aria-hidden="true">*</span></label>
+              <div class="form-field__control">
+                <input class="form-field__input" id="address-city" name="city" type="text" placeholder="例如 台北市大安區" autocomplete="address-level1" required aria-describedby="address-city-error">
+              </div>
+              <p class="form-field__error" id="address-city-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label class="form-field__label" for="address-zip">郵遞區號<span class="form-required" aria-hidden="true">*</span></label>
+              <div class="form-field__control">
+                <input class="form-field__input" id="address-zip" name="zip" type="text" placeholder="請輸入郵遞區號" autocomplete="postal-code" required inputmode="numeric" aria-describedby="address-zip-error">
+              </div>
+              <p class="form-field__error" id="address-zip-error" hidden></p>
+            </div>
+            <div class="form-field form-field--full">
+              <label class="form-field__label" for="address-line">詳細地址<span class="form-required" aria-hidden="true">*</span></label>
+              <div class="form-field__control">
+                <input class="form-field__input" id="address-line" name="line" type="text" placeholder="請輸入街道、門牌、樓層等地址" autocomplete="street-address" required aria-describedby="address-line-error">
+              </div>
+              <p class="form-field__error" id="address-line-error" hidden></p>
+            </div>
+                  <label class="form-check form-field--full"><input type="checkbox" id="address-default" name="default"> 設為預設收件地址</label>
+                </div>
+                <div class="member-card__actions">
+                  <button class="button button--secondary button--surface button--lg" type="reset">清除</button>
+                  <button class="button button--primary button--lg" type="submit">儲存地址</button>
+                </div>
+                <p class="member-card__foot" id="address-status" role="status">請確認地址與聯絡資料完整，以免影響配送。</p>
+              </form>
+            </div>
+          </section>
+
+          <!-- 付款方式 -->
+          <section class="member-panel" id="panel-payments" role="tabpanel" aria-labelledby="tab-payments" tabindex="-1" hidden>
+            <hgroup class="member-heading">
+              <p class="member-heading__en" lang="en">Payment Methods</p>
+              <h2 class="member-heading__zh" tabindex="-1">付款方式</h2>
+              <p class="member-heading__lead">管理常用付款工具；實際付款方式仍在結帳時選擇。</p>
+            </hgroup>
+            <div class="member-panel-grid member-panel-grid--payment">
+              <section class="member-card" aria-labelledby="saved-payment-title">
+                <h3 class="member-card__title" id="saved-payment-title">已儲存的付款方式</h3>
+                <p class="member-card__lead">日後可以在這裡管理常用的付款方式。</p>
+                <hr class="member-divider">
+                <div class="member-empty">
+                  <p class="member-empty__title">尚無已儲存的付款方式</p>
+                  <p class="member-empty__text">每筆訂單均可在結帳時選擇付款方式。<br>已儲存的付款工具會顯示於此。</p>
+                </div>
+              </section>
+                <aside class="member-guide" aria-labelledby="payment-guide-title">
+                  <h2 class="member-guide__title" id="payment-guide-title">付款資料與安全</h2>
+                  <hr class="member-divider">
+                  <ul class="member-guide__list">
+                    <li class="member-guide__item">
+                      <h3>由金流服務商安全處理</h3>
+                      <p>請透過結帳頁提供的付款流程完成交易，勿在一般文字欄位輸入完整卡號或安全碼。</p>
+                    </li>
+                    <li class="member-guide__item">
+                      <h3>付款方式管理</h3>
+                      <p>如有已儲存的付款方式，將顯示卡別與末四碼，以便辨識與管理。</p>
+                    </li>
+                  </ul>
+                </aside>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <a class="footer-brand-link" href="index.html" aria-label="香水夢遊 首頁">
+          <picture><source srcset="assets/images/footer-brand-mark.avif" type="image/avif"><img src="assets/images/footer-brand-mark.png" alt="" width="149" height="131" loading="lazy" decoding="async"></picture>
+        </a>
+        <p class="footer-tagline">讓香氣，成為記憶的入口。</p>
+        <p class="footer-brand-description">探索日常裡的細膩氣味，<br>找到只屬於你的香氣故事。</p>
+      </div>
+      <nav class="footer-columns" aria-label="頁尾導覽">
+        <section class="footer-group">
+          <h2 class="footer-group-title">探索香水夢遊</h2>
+          <ul class="footer-links">
+            <li><a href="index.html#brand-story">品牌故事</a></li>
+            <li><a href="story-chapter-1.html">線上互動</a></li>
+            <li><a href="product-lazy-day.html">選購香水</a></li>
+            <li><a href="index.html#about-us">關於我們</a></li>
+          </ul>
+        </section>
+        <section class="footer-group">
+          <h2 class="footer-group-title">會員與訂單</h2>
+          <ul class="footer-links">
+            <li><a href="login.html">會員登入</a></li>
+            <li><a href="register.html">建立帳戶</a></li>
+            <li><a href="account.html#orders">訂單紀錄</a></li>
+          </ul>
+        </section>
+      </nav>
+      <section class="footer-group footer-social">
+        <h2 class="footer-group-title">追蹤我們</h2>
+        <ul class="footer-links footer-links--social">
+          <li>
+            <a href="#" aria-label="Instagram">
+              <span class="footer-social-icon"><img src="assets/icons/instagram.svg" alt="" width="48" height="48"></span>
+              Instagram
+            </a>
+          </li>
+          <li>
+            <a href="#" aria-label="YouTube">
+              <span class="footer-social-icon"><img src="assets/icons/youtube.svg" alt="" width="48" height="48"></span>
+              YouTube
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+    <hr class="footer-divider">
+    <p class="footer-copyright">© 2026 香水夢遊 All Rights Reserved.｜版權所有</p>
+
+    <a class="scroll-hint scroll-hint--top" href="#main">
+      <span class="scroll-hint-text" lang="en">Scroll to Top</span>
+      <span class="scroll-hint-arrows" aria-hidden="true">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+      </span>
+    </a>
+  </footer>
+</body>
+</html>

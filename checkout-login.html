@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>結帳・登入會員｜香水夢遊 Parfum Tournée</title>
+  <meta name="claude:search" content="結帳前的會員登入頁：輸入電子郵件與密碼登入後繼續結帳，或前往建立帳戶、重設密碼。右側為畫框中的主角可琳插畫與 Colleen 字樣。">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/checkout.css">
+</head>
+<body class="checkout-page checkout-login-page" data-checkout-page="login">
+  <a class="skip-link" href="#main">跳到主要內容</a>
+
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="top">
+    <nav class="primary-nav" aria-label="主選單">
+      <a class="header-brand-link" href="index.html" aria-label="香水夢遊 首頁">
+        <img class="header-brand-mark" src="assets/images/header-brand-mark.png" alt="" width="48" height="30">
+      </a>
+      <ul class="primary-nav-list">
+        <li><a href="index.html#brand-story">品牌故事</a></li>
+        <li><a href="story-chapter-1.html">線上互動</a></li>
+        <li><a href="product-lazy-day.html" aria-current="true">選購香水</a></li>
+        <li><a href="index.html#about-us">關於我們</a></li>
+      </ul>
+      <div class="header-actions">
+        <a class="header-icon-link" href="cart.html" aria-label="購物車">
+          <img src="assets/icons/cart.svg" alt="" width="24" height="24">
+        </a>
+        <a class="header-icon-link header-account-link" href="login.html" aria-label="會員中心" data-account-link>
+          <img src="assets/icons/account.svg" alt="" width="24" height="24">
+        </a>
+        <button class="header-icon-link menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-menu">
+          <img src="assets/icons/menu.svg" alt="" width="24" height="24">
+        </button>
+      </div>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <ul>
+        <li><a href="index.html#brand-story">品牌故事</a></li>
+        <li><a href="story-chapter-1.html">線上互動</a></li>
+        <li><a href="product-lazy-day.html">選購香水</a></li>
+        <li><a href="index.html#about-us">關於我們</a></li>
+        <li><a href="login.html" data-account-link>會員中心</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="site-content" id="main">
+    <div class="member-auth">
+      <div class="member-auth__columns">
+        <section class="member-auth__content" aria-labelledby="login-title">
+          <hgroup class="member-auth__heading">
+            <p class="checkout-heading__en" lang="en">Checkout</p>
+            <h1 class="member-auth__title" id="login-title">登入後結帳</h1>
+            <p class="member-auth__desc">結帳前請先登入會員，訂單會記錄在會員中心，方便隨時查詢與追蹤。</p>
+          </hgroup>
+          <p class="member-auth__status" role="status" data-login-status></p>
+          <form class="member-form" id="checkout-login-form" novalidate>
+            <div class="form-alert" role="alert" data-form-alert></div>
+            <div class="form-field">
+              <label class="form-field__label" for="login-email">電子郵件<span class="form-field__required" aria-hidden="true">*</span></label>
+              <input class="form-field__control" id="login-email" name="email" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required aria-describedby="login-email-error">
+              <p class="form-field__error" id="login-email-error" aria-live="polite"></p>
+            </div>
+            <div class="form-field">
+              <label class="form-field__label" for="login-password">密碼<span class="form-field__required" aria-hidden="true">*</span></label>
+              <input class="form-field__control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required minlength="8" aria-describedby="login-password-error">
+              <p class="form-field__error" id="login-password-error" aria-live="polite"></p>
+            </div>
+            <div class="member-form__help"><a href="reset-password.html">忘記密碼？</a></div>
+            <button class="checkout-button checkout-button--primary" type="submit">登入</button>
+          </form>
+          <hr class="hairline">
+          <div class="member-register">
+            <p>還沒有帳戶？</p>
+            <a class="checkout-button checkout-button--secondary" href="register.html">建立帳戶</a>
+          </div>
+        </section>
+        <figure class="member-portrait" aria-hidden="true">
+          <picture><source srcset="assets/images/brand-story-illustration.avif" type="image/avif"><img class="member-portrait__image" src="assets/images/brand-story-illustration.png" alt="" width="325" height="424" fetchpriority="high"></picture>
+          <figcaption class="member-portrait__caption">
+            <picture><source srcset="assets/images/brand-ornament.avif" type="image/avif"><img class="member-portrait__ornament" src="assets/images/brand-ornament.png" alt="" width="348" height="23"></picture>
+            <span class="member-portrait__name" lang="en">Colleen</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <a class="footer-brand-link" href="index.html" aria-label="香水夢遊 首頁">
+          <picture><source srcset="assets/images/footer-brand-mark.avif" type="image/avif"><img src="assets/images/footer-brand-mark.png" alt="" width="149" height="131" loading="lazy" decoding="async"></picture>
+        </a>
+        <p class="footer-tagline">讓香氣，成為記憶的入口。</p>
+        <p class="footer-brand-description">探索日常裡的細膩氣味，<br>找到只屬於你的香氣故事。</p>
+      </div>
+      <nav class="footer-columns" aria-label="頁尾導覽">
+        <section class="footer-group">
+          <h2 class="footer-group-title">探索香水夢遊</h2>
+          <ul class="footer-links">
+            <li><a href="index.html#brand-story">品牌故事</a></li>
+            <li><a href="story-chapter-1.html">線上互動</a></li>
+            <li><a href="product-lazy-day.html">選購香水</a></li>
+            <li><a href="index.html#about-us">關於我們</a></li>
+          </ul>
+        </section>
+        <section class="footer-group">
+          <h2 class="footer-group-title">會員與訂單</h2>
+          <ul class="footer-links">
+            <li><a href="login.html">會員登入</a></li>
+            <li><a href="register.html">建立帳戶</a></li>
+            <li><a href="account.html">訂單紀錄</a></li>
+          </ul>
+        </section>
+      </nav>
+      <section class="footer-group footer-social">
+        <h2 class="footer-group-title">追蹤我們</h2>
+        <ul class="footer-links footer-links--social">
+          <li>
+            <a href="#" aria-label="Instagram">
+              <span class="footer-social-icon"><img src="assets/icons/instagram.svg" alt="" width="48" height="48"></span>
+              Instagram
+            </a>
+          </li>
+          <li>
+            <a href="#" aria-label="YouTube">
+              <span class="footer-social-icon"><img src="assets/icons/youtube.svg" alt="" width="48" height="48"></span>
+              YouTube
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+    <hr class="footer-divider">
+    <p class="footer-copyright">© 2026 香水夢遊 All Rights Reserved.｜版權所有</p>
+
+    <a class="scroll-hint scroll-hint--top" href="#top">
+      <span class="scroll-hint-text" lang="en">Scroll to Top</span>
+      <span class="scroll-hint-arrows" aria-hidden="true">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+      </span>
+    </a>
+  </footer>
+
+  <script src="js/site-header.js"></script>
+
+  <script src="js/checkout.js"></script>
+</body>
+</html>

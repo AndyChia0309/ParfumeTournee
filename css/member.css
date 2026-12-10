@@ -1,0 +1,392 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 會員頁（login / register / reset-password / account）
+   依賴 style.css 的 :root 設計值、頁首、頁尾、按鈕
+   ========================================================= */
+:root {
+  --member-hairline: #d8c8bc;
+  --member-surface: #fcf9f5;
+  --field-bg: #fcf9f5;
+  --field-border: #d8c8bc;
+  --field-border-focus: var(--color-burgundy);
+  --field-border-error: var(--color-accent);
+  --field-radius: 12px;
+  --color-processing: #7a4a12;
+  --color-delivered: #335544;
+  --color-disabled-bg: #d8c8bc;
+  --color-disabled-text: #66524c;
+}
+
+/* 內頁：留出固定頁首高度 */
+.member-page { padding-top: var(--header-height); }
+
+/* 頁首：會員頁的 nav 選單文字為連結 */
+.primary-nav-list a[aria-current="page"] { color: var(--color-accent); }
+
+/* ---------- 通用標題 ---------- */
+.member-heading { display: flex; flex-direction: column; gap: 8px; }
+.member-heading--center { align-items: center; text-align: center; }
+.member-heading__en {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: 52px; line-height: 62px; color: var(--color-accent);
+}
+.member-heading__zh {
+  font-weight: 600; font-size: 32px; line-height: 44px; color: var(--color-ink);
+}
+.member-heading__zh:focus { outline: none; }
+.member-heading__zh:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+.member-heading__lead { font-size: 16px; line-height: 26px; color: var(--color-secondary); }
+
+/* =========================================================
+   登入 / 建立帳戶 / 重設密碼（auth 版面）
+   ========================================================= */
+.member-shell {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0 40px;
+}
+.member-auth {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 1160px;
+  /* 設計稿首屏 1080 − 頁首 88 = 992 */
+  min-height: min(992px, max(640px, calc(100svh - var(--header-height))));
+  padding: 64px 0 160px;
+}
+.member-auth-columns {
+  display: flex; align-items: center; justify-content: center; gap: 40px;
+  width: 100%; max-width: 876px;
+}
+.member-auth-content {
+  flex: 1 1 0; min-width: 0; max-width: 488px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.member-auth-content--sent { gap: 32px; }
+
+/* 可琳插畫（Member / ColleenPortrait） */
+.member-portrait {
+  flex-shrink: 0; width: 348px;
+  display: flex; flex-direction: column; align-items: center; gap: 24px;
+}
+.member-portrait__img { width: 324.625px; height: 424px; object-fit: contain; }
+.member-portrait__caption { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.member-portrait__ornament { width: 348px; height: 23px; object-fit: contain; }
+.member-portrait__name {
+  font-family: var(--font-display); font-size: 40px; line-height: 56px; color: var(--color-accent);
+}
+
+/* ---------- 表單 ---------- */
+.member-form { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.member-form[hidden] { display: none; }
+.form-note { font-size: 15px; line-height: 24px; color: var(--color-secondary); }
+.form-required { color: var(--color-accent); margin-left: 2px; }
+
+.form-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.form-field__label {
+  font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-ink);
+  min-height: 27px; display: flex; align-items: center;
+}
+.form-field__control {
+  position: relative;
+  display: flex; align-items: center;
+  height: 54px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  transition: border-color var(--duration-hover) var(--easing-standard), box-shadow var(--duration-hover) var(--easing-standard);
+}
+.form-field__input {
+  flex: 1; min-width: 0; height: 100%;
+  padding: 0 16px;
+  border: 0; border-radius: var(--field-radius);
+  background: transparent;
+  font: inherit; font-size: 16px; line-height: 24px; color: var(--color-ink);
+}
+.form-field__input::placeholder { color: var(--color-secondary); opacity: 1; }
+.form-field__input:focus { outline: none; }
+.form-field__control:focus-within {
+  border-color: var(--field-border-focus);
+  box-shadow: inset 0 0 0 1px var(--field-border-focus); /* 視覺上 2px 框線 */
+}
+select.form-field__input { appearance: none; cursor: pointer; padding-right: 40px; }
+.form-field__control--select::after {
+  content: ""; position: absolute; right: 18px; top: 50%;
+  width: 8px; height: 8px; margin-top: -6px;
+  border-right: 1.5px solid var(--color-secondary); border-bottom: 1.5px solid var(--color-secondary);
+  transform: rotate(45deg); pointer-events: none;
+}
+
+.form-field__hint { font-size: 15px; line-height: 24px; color: var(--color-secondary); }
+.form-field__error {
+  display: flex; gap: 6px;
+  font-size: 15px; line-height: 24px; color: var(--color-accent);
+}
+.form-field__error::before { content: "!"; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--color-accent); color: var(--color-white); font-size: 12px; line-height: 1; font-weight: 700; }
+.form-field__error[hidden] { display: none; }
+.form-field--error .form-field__control { border-color: var(--field-border-error); box-shadow: inset 0 0 0 1px var(--field-border-error); }
+.form-field--disabled .form-field__control { background: #efe8e1; }
+
+/* 密碼顯示切換 */
+.password-toggle {
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 56px; height: 44px; margin-right: 5px; padding: 0 10px;
+  border-radius: 8px;
+  font-size: 15px; line-height: 24px; color: var(--color-burgundy);
+  transition: background-color var(--duration-hover) var(--easing-standard);
+}
+.password-toggle:hover { background: var(--color-rose-paper); }
+.password-toggle:focus-visible { outline-offset: 0; }
+
+/* 勾選框 */
+.form-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; line-height: 26px; cursor: pointer; }
+.form-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--color-burgundy); cursor: pointer; }
+
+/* 表單連結 */
+.form-help { display: flex; justify-content: flex-end; }
+.text-link {
+  font-size: 15px; line-height: 24px; color: var(--color-burgundy);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.text-link:hover { color: var(--color-accent); }
+.text-link--plain { text-decoration: none; }
+.text-link--plain:hover { text-decoration: underline; }
+.member-auth-content > .text-link { align-self: center; display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; }
+
+/* 按鈕延伸 */
+.button--block { width: 100%; }
+.button--lg { height: 52px; font-size: 16px; letter-spacing: 1.2px; }
+.button:disabled, .button[aria-disabled="true"] {
+  background: var(--color-disabled-bg); color: var(--color-disabled-text); border-color: transparent; cursor: not-allowed;
+}
+.button--secondary.button--surface { background: var(--member-surface); }
+.button--secondary.button--surface:hover { background: var(--color-rose-paper); }
+
+.member-divider { width: 100%; height: 1px; margin: 0; border: 0; background: var(--member-hairline); }
+.member-register { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.member-register p { font-size: 15px; line-height: 24px; color: var(--color-secondary); }
+.member-register .button { width: 145px; }
+
+/* 表單整體提示（role=alert / status） */
+.form-alert {
+  padding: 12px 16px; border-radius: 12px;
+  font-size: 15px; line-height: 24px;
+  background: var(--color-rose-paper); color: var(--color-burgundy);
+}
+.form-alert[hidden] { display: none; }
+.form-alert--success { background: #e6eee8; color: var(--color-delivered); }
+
+.reset-sent-text { font-size: 16px; line-height: 26px; color: var(--color-secondary); text-align: center; }
+.reset-sent-text strong { color: var(--color-ink); font-weight: 600; word-break: break-all; }
+
+/* =========================================================
+   會員中心 account
+   ========================================================= */
+.member-account {
+  display: flex; align-items: flex-start; gap: 40px;
+  width: 100%; max-width: var(--content-max-width);
+  min-height: min(992px, max(640px, calc(100svh - var(--header-height))));
+  padding: 64px 0 48px;
+}
+
+/* 側欄（Member / AccountSidebar） */
+.member-sidebar { flex-shrink: 0; width: 234px; }
+.member-sidebar__title {
+  font-weight: 600; font-size: 24px; line-height: 36px; color: var(--color-ink);
+  padding-bottom: 11px; border-bottom: 1px solid var(--member-hairline);
+}
+.member-tablist { display: flex; flex-direction: column; gap: 7px; padding-top: 16px; }
+.member-tab {
+  display: flex; align-items: center; width: 100%; height: 48px; padding: 0 16px;
+  border-radius: 3px;
+  font-size: 20px; line-height: 30px; text-align: left; color: var(--color-ink);
+  transition: background-color var(--duration-hover) var(--easing-standard), color var(--duration-hover) var(--easing-standard);
+}
+.member-tab:hover { background: rgba(245, 229, 214, 0.6); }
+.member-tab[aria-selected="true"] { background: var(--color-rose-paper); color: var(--color-burgundy); font-weight: 600; }
+.member-tab:focus-visible { outline-offset: -2px; }
+.member-sidebar__footer { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--member-hairline); }
+.member-logout {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  font-size: 16px; line-height: 26px; color: var(--color-burgundy);
+  border-radius: 3px;
+}
+.member-logout:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 內容區 */
+.member-panels { flex: 1; min-width: 0; }
+.member-panel { display: flex; flex-direction: column; gap: 24px; }
+.member-panel[hidden] { display: none; }
+.member-panel:focus { outline: none; }
+.member-panel .member-heading { gap: 0; }
+.member-panel .member-heading__lead { margin-top: 2px; }
+
+.member-panel-grid { display: grid; gap: 28px; align-items: start; }
+.member-panel-grid--profile { grid-template-columns: minmax(0, 788fr) minmax(300px, 350fr); }
+.member-panel-grid--address { grid-template-columns: minmax(300px, 348fr) minmax(0, 790fr); }
+.member-panel-grid--payment { grid-template-columns: minmax(0, 730fr) minmax(300px, 408fr); }
+
+.member-card { background: var(--member-surface); padding: 26px 30px 24px; }
+.member-card__title { font-weight: 600; font-size: 24px; line-height: 36px; color: var(--color-ink); }
+.member-card__lead { margin-top: 4px; font-size: 16px; line-height: 26px; color: var(--color-secondary); }
+.member-card__lead--sm { font-size: 15px; line-height: 24px; }
+.member-card > .member-divider { margin: 16px 0 24px; }
+.member-card__actions { display: flex; justify-content: flex-end; gap: 11px; padding-top: 24px; border-top: 1px solid var(--member-hairline); margin-top: 24px; }
+.member-card__actions .button--secondary { width: 135px; }
+.member-card__actions .button--primary { width: 205px; }
+.member-card__foot { margin-top: 18px; font-size: 15px; line-height: 24px; color: var(--color-secondary); }
+
+.member-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
+.member-fields .form-field--full { grid-column: 1 / -1; }
+
+/* 說明卡（aside） */
+.member-guide { background: var(--member-surface); padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+.member-guide__title { font-weight: 600; font-size: 24px; line-height: 36px; }
+.member-guide__list { display: flex; flex-direction: column; gap: 20px; }
+.member-guide__item { display: flex; flex-direction: column; gap: 6px; }
+.member-guide__item h3 { font-weight: 600; font-size: 20px; line-height: 30px; }
+.member-guide__item p { font-size: 16px; line-height: 26px; color: var(--color-ink-soft); }
+
+/* 空狀態 */
+.member-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 48px 16px; text-align: center;
+}
+.member-empty__title { font-weight: 600; font-size: 20px; line-height: 32px; color: var(--color-ink); }
+.member-empty__text { font-size: 16px; line-height: 26px; color: var(--color-secondary); }
+.member-empty__rule { width: 184px; height: 1px; background: var(--member-hairline); }
+
+/* 已存地址列表 */
+.address-list { display: flex; flex-direction: column; gap: 12px; }
+.address-item { padding: 16px; border: 1px solid var(--member-hairline); border-radius: 12px; background: var(--color-white); }
+.address-item__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.address-item__name { font-weight: 600; font-size: 18px; line-height: 28px; }
+.address-item__badge { padding: 0 10px; border-radius: var(--radius-full); background: var(--color-rose-paper); color: var(--color-burgundy); font-size: 13px; line-height: 24px; white-space: nowrap; }
+.address-item__text { font-size: 15px; line-height: 24px; color: var(--color-ink-soft); word-break: break-word; }
+.address-item__remove { margin-top: 4px; min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--color-burgundy); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 訂單紀錄 ---------- */
+.order-history { background: var(--member-surface); padding: 0 24px 16px; }
+.order-table { width: 100%; border-collapse: collapse; }
+.order-table th {
+  height: 54px; padding: 0; text-align: left; vertical-align: middle;
+  font-weight: 400; font-size: 15px; line-height: 24px; color: var(--color-secondary);
+  border-bottom: 1px solid var(--member-hairline);
+}
+.order-table td { height: 106px; padding: 0; vertical-align: middle; font-size: 16px; line-height: 26px; }
+.order-table .col-date { width: 176px; }
+.order-table .col-status { width: 160px; }
+.order-table .col-total { width: 144px; }
+.order-table .col-action { width: 112px; }
+.order-product { display: flex; align-items: center; gap: 16px; padding-right: 16px; }
+.order-thumb {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px; background: var(--color-rose-paper);
+}
+.order-thumb img { width: 56px; height: 56px; object-fit: contain; }
+.order-product__info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.order-product__name { font-weight: 600; font-size: 20px; line-height: 32px; color: var(--color-ink); }
+.order-product__id { font-size: 15px; line-height: 24px; color: var(--color-secondary); }
+
+.order-status {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 16px; border: 1px solid currentColor; border-radius: var(--radius-full);
+  font-size: 15px; line-height: 24px; white-space: nowrap;
+}
+.order-status--unpaid { color: var(--color-burgundy); }
+.order-status--processing { color: var(--color-processing); }
+.order-status--cancelled { color: var(--color-secondary); }
+.order-status--delivered { color: var(--color-delivered); }
+
+.order-toggle {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: 15px; line-height: 24px; color: var(--color-burgundy);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.order-toggle:hover { color: var(--color-accent); }
+.order-detail-row td { height: auto; padding: 0 0 24px; }
+.order-detail-row[hidden] { display: none; }
+.order-detail {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px;
+  padding: 20px 24px; border-radius: 12px; background: var(--color-white);
+  border: 1px solid var(--member-hairline);
+}
+.order-detail h3 { font-weight: 600; font-size: 16px; line-height: 26px; margin-bottom: 8px; }
+.order-detail__items li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; font-size: 15px; line-height: 24px; border-bottom: 1px dashed var(--member-hairline); }
+.order-detail__items li:last-child { border-bottom: 0; }
+.order-detail__total { display: flex; justify-content: space-between; padding-top: 8px; font-weight: 600; font-size: 16px; }
+.order-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 15px; line-height: 24px; }
+.order-detail dt { color: var(--color-secondary); white-space: nowrap; }
+.order-detail dd { margin: 0; word-break: break-word; }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 1279px) {
+  .member-panel-grid--profile,
+  .member-panel-grid--address,
+  .member-panel-grid--payment { grid-template-columns: minmax(0, 1fr); }
+  .order-table .col-date { width: 120px; }
+  .order-table .col-status { width: 110px; }
+  .order-table .col-total { width: 110px; }
+  .order-table .col-action { width: 88px; }
+}
+
+@media (max-width: 1023px) {
+  .member-shell { padding: 0 16px; }
+
+  /* auth：單欄、表單滿版、插畫縮小置於標題上方（插畫為裝飾，aria-hidden，調整視覺順序不影響閱讀順序） */
+  .member-auth { min-height: 0; padding: 40px 0 64px; }
+  .member-auth-columns { flex-direction: column; gap: 32px; max-width: 488px; }
+  .member-auth-content { width: 100%; max-width: none; flex: none; }
+  .member-heading__en { font-size: 36px; line-height: 1.3; }
+  .member-heading__zh { font-size: 24px; line-height: 36px; }
+  .member-portrait { order: -1; width: 200px; gap: 12px; }
+  .member-portrait__img { width: 160px; height: 209px; }
+  .member-portrait__ornament { width: 200px; height: 13px; }
+  .member-portrait__name { font-size: 32px; line-height: 44px; }
+  .member-register { flex-wrap: wrap; }
+
+  /* account：側欄改為頂部橫向分頁 */
+  .member-account { flex-direction: column; gap: 24px; min-height: 0; padding: 32px 0 64px; }
+  .member-sidebar { width: 100%; }
+  .member-sidebar__title { font-size: 20px; line-height: 32px; padding-bottom: 8px; }
+  .member-tablist {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 12px;
+  }
+  .member-tab { height: 44px; padding: 0 14px; font-size: 16px; line-height: 26px; border: 1px solid var(--member-hairline); justify-content: center; text-align: center; }
+  .member-tab[aria-selected="true"] { border-color: var(--color-rose-paper); }
+  .member-sidebar__footer { margin: 4px 0 0; padding: 0; border: 0; display: flex; justify-content: flex-end; }
+  .member-logout { padding: 0 8px; font-size: 15px; }
+
+  .member-panel { gap: 16px; }
+  .member-card { padding: 20px 16px; }
+  .member-card__title, .member-guide__title { font-size: 20px; line-height: 32px; }
+  .member-guide { padding: 20px 16px; }
+  .member-fields { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .member-card__actions { flex-direction: column-reverse; gap: 12px; }
+  .member-card__actions .button--secondary,
+  .member-card__actions .button--primary { width: 100%; }
+
+  /* 訂單表格改為卡片列表 */
+  .order-history { padding: 0 16px; }
+  .order-table, .order-table tbody, .order-table tr, .order-table td { display: block; width: 100% !important; }
+  .order-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .order-table tr.order-row { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; padding: 16px 0; border-bottom: 1px solid var(--member-hairline); }
+  .order-table tr.order-row td { height: auto; }
+  .order-table tr.order-row td:first-child { grid-column: 1 / -1; }
+  .order-table td[data-label]::before { content: attr(data-label) "："; color: var(--color-secondary); font-size: 14px; }
+  .order-table td[data-label] { display: flex; align-items: center; gap: 4px; font-size: 15px; }
+  .order-product { padding-right: 0; }
+  .order-detail-row td { padding: 12px 0 16px; border-bottom: 1px solid var(--member-hairline); }
+  .order-detail { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+}
+
+@media (min-width: 1024px) {
+  .member-page :is(.member-auth, .member-account) {
+    min-height: calc(100svh - var(--header-height));
+    padding-block: var(--viewport-gutter);
+  }
+  .member-shell:has(.member-account) {
+    min-height: calc(100svh - var(--header-height));
+    justify-content: center;
+  }
+  .member-page .member-account { min-height: auto; }
+}

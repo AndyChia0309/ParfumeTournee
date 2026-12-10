@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>付款｜香水夢遊 Parfum Tournée</title>
+  <meta name="claude:search" content="結帳流程的付款頁（示意金流）：訂單已建立、狀態為待付款，顯示訂單編號、日期、配送方式與購買摘要。按「前往付款」開啟示意信用卡付款視窗；付款失敗時可重新付款或查看我的訂單。">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/checkout.css">
+</head>
+<body class="checkout-page " data-checkout-page="payment">
+  <a class="skip-link" href="#main">跳到主要內容</a>
+
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="top">
+    <nav class="primary-nav" aria-label="主選單">
+      <a class="header-brand-link" href="index.html" aria-label="香水夢遊 首頁">
+        <img class="header-brand-mark" src="assets/images/header-brand-mark.png" alt="" width="48" height="30">
+      </a>
+      <ul class="primary-nav-list">
+        <li><a href="index.html#brand-story">品牌故事</a></li>
+        <li><a href="story-chapter-1.html">線上互動</a></li>
+        <li><a href="product-lazy-day.html" aria-current="true">選購香水</a></li>
+        <li><a href="index.html#about-us">關於我們</a></li>
+      </ul>
+      <div class="header-actions">
+        <a class="header-icon-link" href="cart.html" aria-label="購物車">
+          <img src="assets/icons/cart.svg" alt="" width="24" height="24">
+        </a>
+        <a class="header-icon-link header-account-link" href="login.html" aria-label="會員中心" data-account-link>
+          <img src="assets/icons/account.svg" alt="" width="24" height="24">
+        </a>
+        <button class="header-icon-link menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-menu">
+          <img src="assets/icons/menu.svg" alt="" width="24" height="24">
+        </button>
+      </div>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <ul>
+        <li><a href="index.html#brand-story">品牌故事</a></li>
+        <li><a href="story-chapter-1.html">線上互動</a></li>
+        <li><a href="product-lazy-day.html">選購香水</a></li>
+        <li><a href="index.html#about-us">關於我們</a></li>
+        <li><a href="login.html" data-account-link>會員中心</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="site-content" id="main">
+    <div class="checkout-shell">
+      <nav class="checkout-breadcrumb" aria-label="麵包屑">
+        <ol>
+          <li><a href="index.html">首頁</a></li>
+          <li><span aria-current="page">結帳</span></li>
+        </ol>
+      </nav>
+      <hgroup class="checkout-heading">
+        <p class="checkout-heading__en" lang="en" data-heading-en>Payment pending</p>
+        <h1 class="checkout-heading__zh" id="payment-title">請前往付款</h1>
+      </hgroup>
+      <div class="checkout-progress">
+        <p class="checkout-steps-status" aria-hidden="true"><span class="checkout-steps-status__count">步驟 3／4</span><span class="checkout-steps-status__name">確認訂單</span></p>
+        <ol class="checkout-steps" aria-label="結帳進度">
+          <li class="checkout-step is-complete"><a href="cart.html"><span class="checkout-step__dot" aria-hidden="true">1</span><span class="checkout-step__label">購物車<span class="visually-hidden">（已完成）</span></span></a></li>
+          <li class="checkout-step is-complete"><a href="checkout.html"><span class="checkout-step__dot" aria-hidden="true">2</span><span class="checkout-step__label">結帳資料<span class="visually-hidden">（已完成）</span></span></a></li>
+          <li class="checkout-step is-active" aria-current="step"><span class="checkout-step__dot" aria-hidden="true">3</span><span class="checkout-step__label">確認訂單<span class="visually-hidden">（目前步驟）</span></span></li>
+          <li class="checkout-step "><span class="checkout-step__dot" aria-hidden="true">4</span><span class="checkout-step__label">完成<span class="visually-hidden"></span></span></li>
+        </ol>
+      </div>
+      <section class="checkout-empty" data-empty-state hidden aria-labelledby="empty-title">
+        <h2 class="checkout-empty__title" id="empty-title" data-empty-title>購物車目前是空的</h2>
+        <p class="checkout-empty__text" data-empty-text>還沒有可以結帳的商品。先挑選喜歡的香氣，再回來完成結帳吧。</p>
+        <div class="checkout-actions">
+          <a class="checkout-button checkout-button--primary" href="product-lazy-day.html">選購白日慵懶</a>
+          <a class="checkout-button checkout-button--secondary" href="cart.html">查看購物車</a>
+        </div>
+      </section>
+      <p class="checkout-intro" data-checkout-content hidden data-payment-intro>訂單已建立，請前往付款頁面完成付款。付款完成後，會自動回到本站並顯示訂單成立。</p>
+      <div class="order-review" data-checkout-content hidden>
+        <section class="order-detail checkout-card" aria-labelledby="detail-title">
+          <h2 class="checkout-card__title" id="detail-title">訂單與付款資訊</h2>
+          <hr class="hairline">
+          <dl class="order-detail__list" data-order-detail></dl>
+          <hr class="hairline">
+          <p class="order-detail__note" data-detail-note></p>
+        </section>
+        <aside class="order-summary checkout-card" aria-labelledby="order-summary-title">
+          <h2 class="checkout-card__title" id="order-summary-title">購買摘要</h2>
+          <hr class="hairline">
+          <ul class="summary-items" data-summary-items></ul>
+          <hr class="hairline">
+          <dl class="order-totals">
+            <div class="order-totals__row"><dt>商品小計</dt><dd data-subtotal>NT$ 0</dd></div>
+            <div class="order-totals__row"><dt>運費</dt><dd data-shipping-fee>NT$ 0</dd></div>
+            <div class="order-totals__row" data-discount-row hidden><dt>優惠折扣</dt><dd data-discount>NT$ 0</dd></div>
+            <div class="order-totals__row order-totals__row--total"><dt>總計</dt><dd data-total>NT$ 0</dd></div>
+          </dl>
+        </aside>
+      </div>
+      <div class="checkout-actions" data-checkout-content hidden>
+        <button class="checkout-button checkout-button--primary" type="button" id="open-payment" aria-haspopup="dialog">前往付款</button>
+        <a class="checkout-button checkout-button--secondary" href="account.html" data-pending-only hidden>查看我的訂單</a>
+      </div>
+    </div>
+
+    <!-- 示意金流：不連接真實金流、不儲存卡號 -->
+    <dialog class="checkout-dialog payment-dialog" id="payment-dialog" aria-labelledby="payment-dialog-title" aria-describedby="payment-dialog-desc">
+      <form class="checkout-dialog__inner" novalidate id="payment-form" autocomplete="off">
+        <div class="checkout-dialog__head">
+          <h2 class="checkout-dialog__title" id="payment-dialog-title">安全付款（示意）</h2>
+          <p class="checkout-dialog__desc" id="payment-dialog-desc">此為示意金流畫面，不會實際扣款；卡號與安全碼只用於格式檢查，不會被儲存或傳送。</p>
+          <button class="checkout-dialog__close" type="button" data-close-dialog aria-label="關閉付款視窗">×</button>
+        </div>
+        <hr class="hairline">
+        <div class="form-alert" role="alert" data-form-alert></div>
+        <div class="dialog-grid">
+          <div class="form-field form-field--full">
+            <label class="form-field__label" for="pay-card">信用卡卡號<span class="form-field__required" aria-hidden="true">*</span></label>
+            <input class="form-field__control" id="pay-card" type="text" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="19" aria-describedby="pay-card-hint pay-card-error" data-card-number>
+            <p class="form-field__hint" id="pay-card-hint">16 位數字，系統會自動每 4 碼分隔；離開欄位後只顯示末 4 碼。</p>
+            <p class="form-field__error" id="pay-card-error" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="pay-exp">有效期限<span class="form-field__required" aria-hidden="true">*</span></label>
+            <input class="form-field__control" id="pay-exp" type="text" inputmode="numeric" autocomplete="off" placeholder="MM/YY" maxlength="5" aria-describedby="pay-exp-hint pay-exp-error">
+            <p class="form-field__hint" id="pay-exp-hint">格式：月份／年份，例如 08/28</p>
+            <p class="form-field__error" id="pay-exp-error" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="pay-cvc">安全碼<span class="form-field__required" aria-hidden="true">*</span></label>
+            <input class="form-field__control" id="pay-cvc" type="password" inputmode="numeric" autocomplete="off" placeholder="卡片背面 3 碼" maxlength="3" aria-describedby="pay-cvc-hint pay-cvc-error">
+            <p class="form-field__hint" id="pay-cvc-hint">卡片背面末 3 碼，輸入時會以圓點遮蔽</p>
+            <p class="form-field__error" id="pay-cvc-error" aria-live="polite"></p>
+          </div>
+        </div>
+        <p class="payment-dialog__amount"><span>付款金額</span><span data-pay-amount>NT$ 0</span></p>
+        <p class="payment-dialog__test">測試用卡號：4242 4242 4242 4242（付款成功）；4000 0000 0000 0002（模擬付款失敗）。</p>
+        <div class="dialog-footer">
+          <div class="dialog-footer__actions">
+            <button class="checkout-button checkout-button--secondary" type="button" data-cancel-payment>取消付款</button>
+            <button class="checkout-button checkout-button--primary" type="submit">確認付款</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <a class="footer-brand-link" href="index.html" aria-label="香水夢遊 首頁">
+          <picture><source srcset="assets/images/footer-brand-mark.avif" type="image/avif"><img src="assets/images/footer-brand-mark.png" alt="" width="149" height="131" loading="lazy" decoding="async"></picture>
+        </a>
+        <p class="footer-tagline">讓香氣，成為記憶的入口。</p>
+        <p class="footer-brand-description">探索日常裡的細膩氣味，<br>找到只屬於你的香氣故事。</p>
+      </div>
+      <nav class="footer-columns" aria-label="頁尾導覽">
+        <section class="footer-group">
+          <h2 class="footer-group-title">探索香水夢遊</h2>
+          <ul class="footer-links">
+            <li><a href="index.html#brand-story">品牌故事</a></li>
+            <li><a href="story-chapter-1.html">線上互動</a></li>
+            <li><a href="product-lazy-day.html">選購香水</a></li>
+            <li><a href="index.html#about-us">關於我們</a></li>
+          </ul>
+        </section>
+        <section class="footer-group">
+          <h2 class="footer-group-title">會員與訂單</h2>
+          <ul class="footer-links">
+            <li><a href="login.html">會員登入</a></li>
+            <li><a href="register.html">建立帳戶</a></li>
+            <li><a href="account.html">訂單紀錄</a></li>
+          </ul>
+        </section>
+      </nav>
+      <section class="footer-group footer-social">
+        <h2 class="footer-group-title">追蹤我們</h2>
+        <ul class="footer-links footer-links--social">
+          <li>
+            <a href="#" aria-label="Instagram">
+              <span class="footer-social-icon"><img src="assets/icons/instagram.svg" alt="" width="48" height="48"></span>
+              Instagram
+            </a>
+          </li>
+          <li>
+            <a href="#" aria-label="YouTube">
+              <span class="footer-social-icon"><img src="assets/icons/youtube.svg" alt="" width="48" height="48"></span>
+              YouTube
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+    <hr class="footer-divider">
+    <p class="footer-copyright">© 2026 香水夢遊 All Rights Reserved.｜版權所有</p>
+
+    <a class="scroll-hint scroll-hint--top" href="#top">
+      <span class="scroll-hint-text" lang="en">Scroll to Top</span>
+      <span class="scroll-hint-arrows" aria-hidden="true">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+      </span>
+    </a>
+  </footer>
+
+  <script src="js/site-header.js"></script>
+
+  <script src="js/checkout.js"></script>
+</body>
+</html>

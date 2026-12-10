@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>結帳｜香水夢遊 Parfum Tournée</title>
+  <meta name="claude:search" content="結帳流程第 2 步：填寫結帳資料。包含聯絡信箱、超商取貨或宅配到府的配送方式與收件人資料、選擇取貨門市彈窗、付款方式與訂單摘要（優惠代碼、運費、應付總額）。資料暫存在瀏覽器，可返回修改。">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/checkout.css">
+</head>
+<body class="checkout-page " data-checkout-page="checkout">
+  <a class="skip-link" href="#main">跳到主要內容</a>
+
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="top">
+    <nav class="primary-nav" aria-label="主選單">
+      <a class="header-brand-link" href="index.html" aria-label="香水夢遊 首頁">
+        <img class="header-brand-mark" src="assets/images/header-brand-mark.png" alt="" width="48" height="30">
+      </a>
+      <ul class="primary-nav-list">
+        <li><a href="index.html#brand-story">品牌故事</a></li>
+        <li><a href="story-chapter-1.html">線上互動</a></li>
+        <li><a href="product-lazy-day.html" aria-current="true">選購香水</a></li>
+        <li><a href="index.html#about-us">關於我們</a></li>
+      </ul>
+      <div class="header-actions">
+        <a class="header-icon-link" href="cart.html" aria-label="購物車">
+          <img src="assets/icons/cart.svg" alt="" width="24" height="24">
+        </a>
+        <a class="header-icon-link header-account-link" href="login.html" aria-label="會員中心" data-account-link>
+          <img src="assets/icons/account.svg" alt="" width="24" height="24">
+        </a>
+        <button class="header-icon-link menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-menu">
+          <img src="assets/icons/menu.svg" alt="" width="24" height="24">
+        </button>
+      </div>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <ul>
+        <li><a href="index.html#brand-story">品牌故事</a></li>
+        <li><a href="story-chapter-1.html">線上互動</a></li>
+        <li><a href="product-lazy-day.html">選購香水</a></li>
+        <li><a href="index.html#about-us">關於我們</a></li>
+        <li><a href="login.html" data-account-link>會員中心</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="site-content" id="main">
+    <div class="checkout-shell">
+      <nav class="checkout-breadcrumb" aria-label="麵包屑">
+        <ol>
+          <li><a href="index.html">首頁</a></li>
+          <li><span aria-current="page">結帳</span></li>
+        </ol>
+      </nav>
+      <hgroup class="checkout-heading">
+        <p class="checkout-heading__en" lang="en">Checkout</p>
+        <h1 class="checkout-heading__zh">結帳資料</h1>
+      </hgroup>
+      <div class="checkout-progress">
+        <p class="checkout-steps-status" aria-hidden="true"><span class="checkout-steps-status__count">步驟 2／4</span><span class="checkout-steps-status__name">結帳資料</span></p>
+        <ol class="checkout-steps" aria-label="結帳進度">
+          <li class="checkout-step is-complete"><a href="cart.html"><span class="checkout-step__dot" aria-hidden="true">1</span><span class="checkout-step__label">購物車<span class="visually-hidden">（已完成）</span></span></a></li>
+          <li class="checkout-step is-active" aria-current="step"><span class="checkout-step__dot" aria-hidden="true">2</span><span class="checkout-step__label">結帳資料<span class="visually-hidden">（目前步驟）</span></span></li>
+          <li class="checkout-step "><span class="checkout-step__dot" aria-hidden="true">3</span><span class="checkout-step__label">確認訂單<span class="visually-hidden"></span></span></li>
+          <li class="checkout-step "><span class="checkout-step__dot" aria-hidden="true">4</span><span class="checkout-step__label">完成<span class="visually-hidden"></span></span></li>
+        </ol>
+      </div>
+      <section class="checkout-empty" data-empty-state hidden aria-labelledby="empty-title">
+        <h2 class="checkout-empty__title" id="empty-title" data-empty-title>購物車目前是空的</h2>
+        <p class="checkout-empty__text" data-empty-text>還沒有可以結帳的商品。先挑選喜歡的香氣，再回來完成結帳吧。</p>
+        <div class="checkout-actions">
+          <a class="checkout-button checkout-button--primary" href="product-lazy-day.html">選購白日慵懶</a>
+          <a class="checkout-button checkout-button--secondary" href="cart.html">查看購物車</a>
+        </div>
+      </section>
+      <div class="checkout-layout" data-checkout-content hidden>
+        <details class="order-summary-mobile">
+          <summary><span>訂單摘要（<span data-item-count>0</span> 件）</span><span class="order-summary-mobile__total" data-total>NT$ 0</span></summary>
+          <ul class="summary-items" data-summary-items></ul>
+        </details>
+
+        <form class="checkout-form checkout-card" id="checkout-form" novalidate aria-labelledby="checkout-form-title">
+          <h2 class="visually-hidden" id="checkout-form-title">填寫結帳資料</h2>
+          <div class="form-alert" role="alert" data-form-alert></div>
+
+          <section class="checkout-section checkout-contact" aria-labelledby="contact-title">
+            <h2 class="checkout-card__title" id="contact-title">聯絡資訊</h2>
+            <div class="form-field">
+              <label class="form-field__label" for="co-email">電子郵件<span class="form-field__required" aria-hidden="true">*</span></label>
+              <input class="form-field__control" id="co-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="co-email-hint co-email-error">
+              <p class="visually-hidden" id="co-email-hint">訂單確認信會寄到這個信箱</p>
+              <p class="form-field__error" id="co-email-error" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <hr class="hairline">
+
+          <div class="checkout-section checkout-delivery">
+            <fieldset class="checkout-section shipping-method" aria-describedby="shipping-hint shipping-error">
+              <legend class="checkout-card__title">選擇配送方式</legend>
+              <p class="shipping-method__hint" id="shipping-hint">選取後將重新計算運費</p>
+              <div class="shipping-options">
+                <label class="choice-card shipping-option">
+                  <input class="choice-radio" type="radio" name="shipping" value="store" checked>
+                  <span class="choice-card__text"><span class="choice-card__title">超商取貨</span><span class="choice-card__desc">NT$ 60</span></span>
+                </label>
+                <label class="choice-card shipping-option">
+                  <input class="choice-radio" type="radio" name="shipping" value="home">
+                  <span class="choice-card__text"><span class="choice-card__title">宅配到府</span><span class="choice-card__desc">NT$ 100</span></span>
+                </label>
+              </div>
+              <p class="form-field__error choice-group-error" id="shipping-error" aria-live="polite"></p>
+              <p class="checkout-note">運費將依配送方式與收件地區計算，請確認金額後再送出訂單。</p>
+            </fieldset>
+
+            <section class="checkout-section checkout-recipient" aria-labelledby="recipient-title">
+              <h2 class="checkout-card__title" id="recipient-title" data-recipient-title>超商取貨人資料</h2>
+              <div class="recipient-grid">
+                <div class="form-field">
+                  <label class="form-field__label" for="co-last-name">姓氏<span class="form-field__required" aria-hidden="true">*</span></label>
+                  <input class="form-field__control" id="co-last-name" name="lastName" type="text" autocomplete="family-name" placeholder="請輸入姓氏" maxlength="20" required aria-describedby="co-last-name-error">
+                  <p class="form-field__error" id="co-last-name-error" aria-live="polite"></p>
+                </div>
+                <div class="form-field">
+                  <label class="form-field__label" for="co-first-name">名字<span class="form-field__required" aria-hidden="true">*</span></label>
+                  <input class="form-field__control" id="co-first-name" name="firstName" type="text" autocomplete="given-name" placeholder="請輸入名字" maxlength="20" required aria-describedby="co-first-name-error">
+                  <p class="form-field__error" id="co-first-name-error" aria-live="polite"></p>
+                </div>
+                <div class="form-field form-field--phone form-field--full" data-phone-field>
+                  <label class="form-field__label" for="co-phone">手機號碼<span class="form-field__required" aria-hidden="true">*</span></label>
+                  <input class="form-field__control" id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="請輸入取貨聯絡手機" maxlength="12" required aria-describedby="co-phone-hint co-phone-error">
+                  <p class="visually-hidden" id="co-phone-hint">格式：09 開頭的 10 位數字，例如 0912345678</p>
+                  <p class="form-field__error" id="co-phone-error" aria-live="polite"></p>
+                </div>
+                <div class="form-field form-field--city" data-home-only hidden>
+                  <label class="form-field__label" for="co-city">縣市／地區<span class="form-field__required" aria-hidden="true">*</span></label>
+                  <select class="form-field__control" id="co-city" name="city" autocomplete="address-level1" aria-describedby="co-city-error">
+                    <option value="">請選擇縣市與地區</option>
+                  </select>
+                  <p class="form-field__error" id="co-city-error" aria-live="polite"></p>
+                </div>
+                <div class="form-field form-field--full" data-home-only hidden>
+                  <label class="form-field__label" for="co-address">詳細地址<span class="form-field__required" aria-hidden="true">*</span></label>
+                  <input class="form-field__control" id="co-address" name="address" type="text" autocomplete="street-address" placeholder="請輸入街道、門牌及樓層" maxlength="80" aria-describedby="co-address-error">
+                  <p class="form-field__error" id="co-address-error" aria-live="polite"></p>
+                </div>
+              </div>
+              <p class="checkout-note checkout-note--home" data-home-only hidden>請確認收件地址完整，配送費用與適用範圍以結帳確認資訊為準。</p>
+
+              <div class="store-selection" data-store-only data-store-box>
+                <div class="store-selection__text">
+                  <p class="store-selection__label">取貨門市<span class="form-field__required" aria-hidden="true">*</span></p>
+                  <div class="store-selection__detail" aria-live="polite">
+                    <p class="store-selection__name" data-store-name>尚未選擇取貨門市</p>
+                    <p class="store-selection__desc" data-store-desc>選擇方便領取商品的取貨門市</p>
+                  </div>
+                </div>
+                <div class="store-selection__action">
+                  <button class="checkout-button checkout-button--primary checkout-button--sm" type="button" id="open-store-picker" aria-haspopup="dialog" aria-describedby="store-error">選擇門市</button>
+                </div>
+                <p class="form-field__error store-selection__error" id="store-error" aria-live="polite"></p>
+              </div>
+            </section>
+          </div>
+
+          <hr class="hairline">
+
+          <fieldset class="checkout-section checkout-payment" aria-describedby="payment-error payment-note">
+            <legend class="checkout-card__title">付款方式</legend>
+            <div class="payment-options">
+              <label class="choice-card payment-option">
+                <input class="choice-radio" type="radio" name="payment" value="online">
+                <span class="choice-card__text"><span class="choice-card__title">線上付款</span><span class="choice-card__desc">透過第三方金流安全完成付款</span></span>
+              </label>
+              <label class="choice-card payment-option choice-card--disabled">
+                <input class="choice-radio" type="radio" name="payment" value="cod" disabled aria-describedby="cod-reason">
+                <span class="choice-card__text"><span class="choice-card__title">取貨付款</span><span class="choice-card__desc" id="cod-reason">目前未開放，實際選項依商店公告為準</span></span>
+              </label>
+            </div>
+            <p class="form-field__error choice-group-error" id="payment-error" aria-live="polite"></p>
+            <p class="checkout-note" id="payment-note">付款將交由安全金流處理；請勿在一般欄位輸入完整卡號或安全碼。</p>
+          </fieldset>
+        </form>
+
+        <aside class="checkout-summary checkout-card" aria-labelledby="summary-title">
+          <h2 class="checkout-card__title" id="summary-title">訂單摘要</h2>
+          <hr class="hairline">
+          <ul class="summary-items" data-summary-items></ul>
+          <hr class="hairline">
+          <div class="discount-code">
+            <label class="discount-code__label" for="co-coupon">優惠代碼</label>
+            <div class="discount-code__row">
+              <input class="discount-code__input" id="co-coupon" type="text" placeholder="輸入優惠代碼" autocomplete="off" maxlength="20" aria-describedby="coupon-msg">
+              <button class="checkout-button checkout-button--primary discount-code__apply" type="button" id="apply-coupon">套用</button>
+            </div>
+            <p class="discount-code__msg" id="coupon-msg"></p>
+          </div>
+          <hr class="hairline">
+          <dl class="summary-totals">
+            <div class="summary-row"><dt>商品小計</dt><dd data-subtotal>NT$ 0</dd></div>
+            <div class="summary-row summary-row--shipping"><dt>運費（<span data-shipping-label>超商取貨</span>）</dt><dd data-shipping-fee>NT$ 60</dd></div>
+            <div class="summary-row summary-row--discount" data-discount-row hidden><dt>優惠折扣</dt><dd data-discount>NT$ 0</dd></div>
+            <hr class="hairline">
+            <div class="summary-row summary-row--total"><dt>應付總額</dt><dd data-total>NT$ 0</dd></div>
+          </dl>
+          <p class="checkout-note">運費依配送方式計算；套用優惠代碼後，應付總額會自動更新。</p>
+          <button class="checkout-button checkout-button--primary" type="submit" form="checkout-form">檢查並確認訂單</button>
+          <p class="checkout-summary__caption">選好門市與付款方式後即可送出</p>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 選擇取貨門市（示意：門市資料為前端假資料） -->
+    <dialog class="checkout-dialog store-picker" id="store-picker" aria-labelledby="store-picker-title" aria-describedby="store-picker-desc">
+      <form class="checkout-dialog__inner" method="dialog" novalidate data-store-search>
+        <div class="checkout-dialog__head">
+          <h2 class="checkout-dialog__title" id="store-picker-title">選擇取貨門市</h2>
+          <p class="checkout-dialog__desc" id="store-picker-desc">依取貨通路與地區查找可以領取商品的門市。</p>
+          <button class="checkout-dialog__close" type="button" data-close-dialog aria-label="關閉選擇門市視窗">×</button>
+        </div>
+        <hr class="hairline">
+        <div class="dialog-grid">
+          <div class="form-field">
+            <label class="form-field__label" for="sp-chain">取貨通路<span class="form-field__required" aria-hidden="true">*</span></label>
+            <select class="form-field__control" id="sp-chain" name="chain" aria-describedby="sp-chain-error">
+              <option value="">請選擇取貨通路</option>
+              <option>7-ELEVEN</option>
+              <option>全家便利商店</option>
+              <option>萊爾富</option>
+              <option>OK mart</option>
+            </select>
+            <p class="form-field__error" id="sp-chain-error" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="sp-city">縣市／地區<span class="form-field__required" aria-hidden="true">*</span></label>
+            <select class="form-field__control" id="sp-city" name="city" aria-describedby="sp-city-error">
+              <option value="">請選擇縣市及行政區</option>
+            </select>
+            <p class="form-field__error" id="sp-city-error" aria-live="polite"></p>
+          </div>
+          <div class="form-field form-field--full">
+            <label class="form-field__label" for="sp-keyword">門市名稱或地址</label>
+            <input class="form-field__control" id="sp-keyword" name="keyword" type="text" placeholder="輸入門市名稱或地址（選填）" maxlength="30">
+          </div>
+        </div>
+        <div class="store-search-bar">
+          <p>查詢結果會依可配送門市更新</p>
+          <button class="checkout-button checkout-button--primary" type="button" id="search-stores">搜尋門市</button>
+        </div>
+        <section class="store-results" aria-labelledby="store-results-title">
+          <h3 class="store-results__title" id="store-results-title">可取貨門市</h3>
+          <div data-store-results aria-live="polite">
+            <p class="store-results__empty">請先選擇取貨通路與地區，<br>再按下「搜尋門市」查看可取貨的門市。</p>
+          </div>
+        </section>
+        <div class="dialog-footer">
+          <p>選擇門市後，請確認並返回結帳頁。</p>
+          <div class="dialog-footer__actions">
+            <button class="checkout-button checkout-button--secondary" type="button" data-close-dialog>取消</button>
+            <button class="checkout-button checkout-button--primary" type="button" id="confirm-store" disabled>先選擇門市</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <a class="footer-brand-link" href="index.html" aria-label="香水夢遊 首頁">
+          <picture><source srcset="assets/images/footer-brand-mark.avif" type="image/avif"><img src="assets/images/footer-brand-mark.png" alt="" width="149" height="131" loading="lazy" decoding="async"></picture>
+        </a>
+        <p class="footer-tagline">讓香氣，成為記憶的入口。</p>
+        <p class="footer-brand-description">探索日常裡的細膩氣味，<br>找到只屬於你的香氣故事。</p>
+      </div>
+      <nav class="footer-columns" aria-label="頁尾導覽">
+        <section class="footer-group">
+          <h2 class="footer-group-title">探索香水夢遊</h2>
+          <ul class="footer-links">
+            <li><a href="index.html#brand-story">品牌故事</a></li>
+            <li><a href="story-chapter-1.html">線上互動</a></li>
+            <li><a href="product-lazy-day.html">選購香水</a></li>
+            <li><a href="index.html#about-us">關於我們</a></li>
+          </ul>
+        </section>
+        <section class="footer-group">
+          <h2 class="footer-group-title">會員與訂單</h2>
+          <ul class="footer-links">
+            <li><a href="login.html">會員登入</a></li>
+            <li><a href="register.html">建立帳戶</a></li>
+            <li><a href="account.html">訂單紀錄</a></li>
+          </ul>
+        </section>
+      </nav>
+      <section class="footer-group footer-social">
+        <h2 class="footer-group-title">追蹤我們</h2>
+        <ul class="footer-links footer-links--social">
+          <li>
+            <a href="#" aria-label="Instagram">
+              <span class="footer-social-icon"><img src="assets/icons/instagram.svg" alt="" width="48" height="48"></span>
+              Instagram
+            </a>
+          </li>
+          <li>
+            <a href="#" aria-label="YouTube">
+              <span class="footer-social-icon"><img src="assets/icons/youtube.svg" alt="" width="48" height="48"></span>
+              YouTube
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+    <hr class="footer-divider">
+    <p class="footer-copyright">© 2026 香水夢遊 All Rights Reserved.｜版權所有</p>
+
+    <a class="scroll-hint scroll-hint--top" href="#top">
+      <span class="scroll-hint-text" lang="en">Scroll to Top</span>
+      <span class="scroll-hint-arrows" aria-hidden="true">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+        <img src="assets/icons/chevron-up.svg" alt="" width="11" height="11">
+      </span>
+    </a>
+  </footer>
+
+  <script src="js/site-header.js"></script>
+
+  <script src="js/checkout.js"></script>
+</body>
+</html>

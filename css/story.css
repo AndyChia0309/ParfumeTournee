@@ -1,0 +1,245 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 線上互動章節（story 組）
+   對應 Figma：第一章 574:3885、第二章 574:3710、第三章 574:3575
+   元件：Chapter / 第一～三章、Chapter / BackButton、Chapter / DirectionButton
+   ========================================================= */
+.story-page {
+  --stage-w: 908;
+  --stage-h: 874;
+  --motion-scene: 480ms;
+}
+
+/* ---------- 畫面框架（沒有頁首，左上角返回鈕） ---------- */
+.chapter-screen {
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; min-height: 100svh;
+  padding: 0 40px;
+  overflow: hidden;
+}
+
+/* ---------- article.chapter：桌機左文右圖 ---------- */
+.chapter {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(360px, 488px) minmax(0, 908px);
+  align-items: center;
+  column-gap: 40px;
+  width: 100%; max-width: var(--content-max-width);
+}
+
+/* 左上角返回按鈕：70×70 圓形 */
+.chapter-back {
+  position: absolute; left: 0; top: 37px; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+  width: 70px; height: 70px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transition: background-color var(--duration-hover) var(--easing-standard), transform var(--duration-hover) var(--easing-standard);
+}
+.chapter-back:hover { background: var(--color-burgundy-soft); }
+.chapter-back:active { transform: scale(0.96); }
+.chapter-back img { width: 24px; height: 24px; transform: translateX(-4px); }
+
+/* ---------- 左欄：文字與操作 ---------- */
+.chapter-content {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  gap: 24px;
+  min-height: 908px;
+  padding: 240px 0 24px;
+}
+.chapter[data-step="end"] .chapter-content { justify-content: flex-start; }
+.chapter-copy { display: flex; flex-direction: column; align-items: center; gap: 64px; width: 100%; }
+.chapter-heading { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; }
+.chapter-title .section-heading__zh { white-space: nowrap; }
+.chapter--1 .chapter-title .section-heading__zh { letter-spacing: 20px; margin-right: -20px; }
+.chapter-divider { width: 430px; max-width: 100%; height: 26px; object-fit: contain; }
+
+.chapter-prompt {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  width: 100%; text-align: center;
+}
+.chapter-prompt__title {
+  font-size: 24px; line-height: 36px; font-weight: 700;
+  color: var(--color-burgundy);
+}
+.chapter-prompt__text {
+  width: 418px; max-width: 100%;
+  font-size: 20px; line-height: 32px; font-weight: 600;
+  color: var(--color-secondary);
+}
+
+.chapter-actions { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
+.chapter-actions .button { width: 304px; max-width: 100%; }
+.button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: var(--radius-full); }
+.button[disabled] { background: #b9aca6; color: var(--color-white); cursor: not-allowed; }
+
+/* 章節導覽（上一章／下一章／重播本章） */
+.chapter-navigation { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.chapter-direction {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 152px; height: 48px;
+  border-radius: var(--radius-full);
+  font-size: 16px; line-height: 26px; font-weight: 700;
+  color: var(--color-burgundy);
+  white-space: nowrap;
+  transition: background-color var(--duration-hover) var(--easing-standard);
+}
+a.chapter-direction:hover, button.chapter-direction:hover { background: var(--color-rose-paper); }
+.chapter-direction--disabled { opacity: 0.35; cursor: not-allowed; }
+.chapter-direction img { width: 20px; height: 20px; }
+
+/* 步驟切換時左欄文字淡入 */
+.chapter-prompt.is-entering, .chapter-actions.is-entering, .chapter-navigation.is-entering {
+  animation: chapter-fade-in var(--motion-scene) var(--easing-standard) both;
+}
+@keyframes chapter-fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 右欄：舞台（畫框＋插畫＋熱點） ---------- */
+.chapter-stage { width: 100%; }
+.chapter-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 908 / 874;
+  overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+}
+/* 以 908×874 舞台座標換算百分比 */
+.chapter-backplate, .chapter-poster {
+  position: absolute;
+  left: calc(64 / 908 * 100%); top: calc(55 / 874 * 100%);
+  width: calc(780 / 908 * 100%); height: calc(780 / 874 * 100%);
+}
+.chapter-backplate { top: calc(48.9 / 874 * 100%); width: calc(781.66 / 908 * 100%); height: calc(781.66 / 874 * 100%); background: #f0e6e0; }
+.chapter-poster {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--motion-scene) var(--easing-standard);
+  -webkit-user-drag: none;
+}
+.chapter-poster.is-active { opacity: 1; }
+.chapter-poster.is-nudged { animation: chapter-nudge 360ms var(--easing-standard); }
+@keyframes chapter-nudge {
+  0%, 100% { transform: none; }
+  30% { transform: translateX(-4px) rotate(-0.3deg); }
+  65% { transform: translateX(3px) rotate(0.2deg); }
+}
+.chapter-frame { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.chapter-frame img { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; }
+
+/* 可點擊的熱點（虛線框） */
+.chapter-hotspot, .chapter-drop-target {
+  position: absolute;
+  left: calc(var(--x) / 908 * 100%); top: calc(var(--y) / 874 * 100%);
+  width: calc(var(--w) / 908 * 100%); height: calc(var(--h) / 874 * 100%);
+  border: 2px dashed var(--color-burgundy);
+  border-radius: 16px;
+}
+.chapter-hotspot {
+  z-index: 3;
+  background: rgba(97, 19, 23, calc(var(--progress, 0) * 0.16));
+  cursor: pointer;
+  touch-action: none;
+  animation: chapter-hotspot-pulse 2.2s ease-in-out infinite;
+  transition: background-color var(--duration-hover) var(--easing-standard), transform 200ms var(--easing-standard);
+}
+.chapter-hotspot::after { content: ""; position: absolute; inset: -6px; border-radius: 20px; } /* 擴大觸控範圍 */
+.chapter-hotspot:hover { background-color: rgba(97, 19, 23, 0.08); }
+.chapter-hotspot:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; border-radius: 16px; }
+.chapter-hotspot[data-mode="rub"] { cursor: crosshair; }
+.chapter-hotspot[data-mode="drag"] { cursor: grab; }
+.chapter-hotspot.is-dragging { cursor: grabbing; animation: none; transition: none; z-index: 4; box-shadow: 0 12px 24px rgba(54, 41, 38, 0.18); background: rgba(255, 255, 255, 0.35); }
+.chapter-hotspot.is-hit { animation: chapter-hit 320ms var(--easing-standard); background-color: rgba(97, 19, 23, 0.16); }
+.chapter-drop-target { z-index: 2; border-color: var(--color-accent); pointer-events: none; }
+.chapter-drop-target.is-over { background: rgba(152, 68, 68, 0.14); }
+@keyframes chapter-hotspot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(97, 19, 23, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(97, 19, 23, 0.12); }
+}
+@keyframes chapter-hit { 0% { transform: scale(1); } 40% { transform: scale(0.94); } 100% { transform: scale(1); } }
+
+/* =========================================================
+   1440 以下：左欄稍微收窄
+   ========================================================= */
+@media (max-width: 1279px) {
+  .chapter { column-gap: 32px; }
+  .chapter-content { min-height: 0; padding-top: 200px; }
+  .chapter-copy { gap: 48px; }
+}
+
+/* =========================================================
+   手機版（< 1024px）：上圖下文（依設計系統推導，無手機設計稿）
+   ========================================================= */
+@media (max-width: 1023px) {
+  /* 整章剛好一個視窗高：上＝返回鈕＋Chapter 0X、中＝插畫（自動縮放填滿剩餘高度）、下＝標題／說明／按鈕 */
+  .chapter-screen {
+    display: block;
+    min-height: 100vh; min-height: 100dvh;
+    padding: calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .chapter {
+    display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+    min-height: calc(100vh - 28px); min-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  /* 攤平左欄的包裝層，讓各區塊直接排進上中下（DOM 與閱讀順序不變） */
+  .chapter-content, .chapter-copy, .chapter-heading, .chapter-title { display: contents; }
+
+  /* 上：返回鈕在左、Chapter 0X 置中同一列 */
+  .chapter-back { order: 0; position: relative; top: auto; left: auto; align-self: flex-start; flex: none; width: 48px; height: 48px; }
+  .chapter-back img { width: 20px; height: 20px; transform: translateX(-3px); }
+  .chapter-title .section-heading__en {
+    position: absolute; top: 0; left: 64px; right: 64px;
+    height: 48px; display: flex; align-items: center; justify-content: center;
+    font-size: 36px; line-height: 1; white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* 中：插畫依剩餘空間等比縮放 */
+  .chapter-stage {
+    order: 1; flex: 1 1 0; min-height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; container-type: size;
+  }
+  .chapter-scene { width: min(100cqw, 100cqh * 908 / 874); flex: none; }
+  .chapter-hotspot::after { inset: -10px; }
+
+  /* 下：中文標題、分隔線、說明、按鈕、章節導覽 */
+  .chapter-title .section-heading__zh,
+  .chapter--1 .chapter-title .section-heading__zh {
+    order: 2; align-self: center;
+    font-size: 24px; line-height: 34px; letter-spacing: 8px; margin-right: -8px;
+  }
+  .chapter-divider { order: 3; display: block; align-self: center; width: 240px; height: 15px; margin-top: -4px; }
+  .chapter-prompt { order: 4; gap: 4px; }
+  .chapter-prompt__title { font-size: 20px; line-height: 30px; }
+  .chapter-prompt__text { width: 100%; max-width: 420px; font-size: 16px; line-height: 26px; }
+  .chapter-actions { order: 5; gap: 8px; }
+  .chapter-actions .button { width: 100%; max-width: 420px; }
+  .chapter-navigation { order: 6; gap: 8px; margin-top: -4px; }
+  .chapter-direction { width: auto; min-width: 120px; height: 44px; padding: 0 16px; }
+}
+
+@media (max-width: 374px) {
+  .chapter-title .section-heading__zh,
+  .chapter--1 .chapter-title .section-heading__zh { letter-spacing: 4px; margin-right: -4px; }
+}
+
+/* 減少動態偏好（style.css 已關閉所有 transition/animation，這裡再保險一次） */
+@media (prefers-reduced-motion: reduce) {
+  .chapter-hotspot { animation: none; }
+  .chapter-poster { transition: none; }
+}
+
+@media (min-width: 1024px) {
+  .chapter-screen { padding-block: var(--viewport-gutter); }
+  .chapter-content, .chapter[data-step="end"] .chapter-content {
+    min-height: 0;
+    padding-block: 96px 24px;
+    justify-content: center;
+  }
+  .chapter-copy { gap: clamp(20px, 4svh, 56px); }
+  .chapter-back { top: 0; }
+  .chapter-scene {
+    justify-self: center;
+    max-width: calc((100svh - 2 * var(--viewport-gutter)) * 1.0389);
+  }
+}
