@@ -9,15 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base/tokens.css">
-  <link rel="stylesheet" href="css/base/reset.css">
-  <link rel="stylesheet" href="css/base/a11y.css">
-  <link rel="stylesheet" href="css/layout/header.css">
-  <link rel="stylesheet" href="css/components/button.css">
-  <link rel="stylesheet" href="css/layout/footer.css">
-  <link rel="stylesheet" href="css/pages/checkout/shared.css">
-  <link rel="stylesheet" href="css/pages/checkout/review.css">
-  <link rel="stylesheet" href="css/pages/checkout/dialog.css">
+  <link rel="stylesheet" href="../../css/base/tokens.css">
+  <link rel="stylesheet" href="../../css/base/reset.css">
+  <link rel="stylesheet" href="../../css/base/a11y.css">
+  <link rel="stylesheet" href="../../css/layout/header.css">
+  <link rel="stylesheet" href="../../css/components/button.css">
+  <link rel="stylesheet" href="../../css/layout/footer.css">
+  <link rel="stylesheet" href="../../css/pages/checkout/shared.css">
+  <link rel="stylesheet" href="../../css/pages/checkout/review.css">
+  <link rel="stylesheet" href="../../css/pages/checkout/dialog.css">
 </head>
 <body class="checkout-page " data-checkout-page="payment">
   <a class="skip-link" href="#main">跳到主要內容</a>
@@ -25,34 +25,34 @@
   <!-- ===== Header ===== -->
   <header class="site-header">
     <nav class="primary-nav" aria-label="主選單">
-      <a class="header-brand-link" href="index.html" aria-label="香水夢遊 首頁">
-        <img class="header-brand-mark" src="assets/images/header-brand-mark.webp" alt="" width="48" height="30">
+      <a class="header-brand-link" href="../../index.html" aria-label="香水夢遊 首頁">
+        <img class="header-brand-mark" src="../../assets/images/header-brand-mark.webp" alt="" width="48" height="30">
       </a>
       <ul class="primary-nav-list">
-        <li><a href="index.html#brand-story">品牌故事</a></li>
-        <li><a href="story-chapter-1.html">線上互動</a></li>
-        <li><a href="product-lazy-day.html" aria-current="true">選購香水</a></li>
-        <li><a href="index.html#about-us">關於我們</a></li>
+        <li><a href="../../index.html#brand-story">品牌故事</a></li>
+        <li><a href="../story/chapter-1.html">線上互動</a></li>
+        <li><a href="../shop/product-lazy-day.html" aria-current="true">選購香水</a></li>
+        <li><a href="../../index.html#about-us">關於我們</a></li>
       </ul>
       <div class="header-actions">
-        <a class="header-icon-link" href="cart.html" aria-label="購物車">
-          <img src="assets/icons/cart.svg" alt="" width="24" height="24">
+        <a class="header-icon-link" href="../shop/cart.html" aria-label="購物車">
+          <img src="../../assets/icons/cart.svg" alt="" width="24" height="24">
         </a>
-        <a class="header-icon-link header-account-link" href="login.html" aria-label="會員中心" data-account-link>
-          <img src="assets/icons/account.svg" alt="" width="24" height="24">
+        <a class="header-icon-link header-account-link" href="../member/login.html" aria-label="會員中心" data-account-link>
+          <img src="../../assets/icons/account.svg" alt="" width="24" height="24">
         </a>
         <button class="header-icon-link menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-menu">
-          <img src="assets/icons/menu.svg" alt="" width="24" height="24">
+          <img src="../../assets/icons/menu.svg" alt="" width="24" height="24">
         </button>
       </div>
     </nav>
     <div class="mobile-menu" id="mobile-menu" hidden>
       <ul>
-        <li><a href="index.html#brand-story">品牌故事</a></li>
-        <li><a href="story-chapter-1.html">線上互動</a></li>
-        <li><a href="product-lazy-day.html">選購香水</a></li>
-        <li><a href="index.html#about-us">關於我們</a></li>
-        <li><a href="login.html" data-account-link>會員中心</a></li>
+        <li><a href="../../index.html#brand-story">品牌故事</a></li>
+        <li><a href="../story/chapter-1.html">線上互動</a></li>
+        <li><a href="../shop/product-lazy-day.html">選購香水</a></li>
+        <li><a href="../../index.html#about-us">關於我們</a></li>
+        <li><a href="../member/login.html" data-account-link>會員中心</a></li>
       </ul>
     </div>
   </header>
@@ -61,7 +61,7 @@
     <div class="checkout-shell">
       <nav class="checkout-breadcrumb" aria-label="麵包屑">
         <ol>
-          <li><a href="index.html">首頁</a></li>
+          <li><a href="../../index.html">首頁</a></li>
           <li><span aria-current="page">結帳</span></li>
         </ol>
       </nav>
@@ -72,7 +72,7 @@
       <div class="checkout-progress">
         <p class="checkout-steps-status" aria-hidden="true"><span class="checkout-steps-status__count">步驟 3／4</span><span class="checkout-steps-status__name">確認訂單</span></p>
         <ol class="checkout-steps" aria-label="結帳進度">
-          <li class="checkout-step is-complete"><a href="cart.html"><span class="checkout-step__dot" aria-hidden="true">1</span><span class="checkout-step__label">購物車<span class="visually-hidden">（已完成）</span></span></a></li>
+          <li class="checkout-step is-complete"><a href="../shop/cart.html"><span class="checkout-step__dot" aria-hidden="true">1</span><span class="checkout-step__label">購物車<span class="visually-hidden">（已完成）</span></span></a></li>
           <li class="checkout-step is-complete"><a href="checkout.html"><span class="checkout-step__dot" aria-hidden="true">2</span><span class="checkout-step__label">結帳資料<span class="visually-hidden">（已完成）</span></span></a></li>
           <li class="checkout-step is-active" aria-current="step"><span class="checkout-step__dot" aria-hidden="true">3</span><span class="checkout-step__label">確認訂單<span class="visually-hidden">（目前步驟）</span></span></li>
           <li class="checkout-step "><span class="checkout-step__dot" aria-hidden="true">4</span><span class="checkout-step__label">完成<span class="visually-hidden"></span></span></li>
@@ -82,8 +82,8 @@
         <h2 class="checkout-empty__title" id="empty-title" data-empty-title>購物車目前是空的</h2>
         <p class="checkout-empty__text" data-empty-text>還沒有可以結帳的商品。先挑選喜歡的香氣，再回來完成結帳吧。</p>
         <div class="checkout-actions">
-          <a class="checkout-button checkout-button--primary" href="product-lazy-day.html">選購白日慵懶</a>
-          <a class="checkout-button checkout-button--secondary" href="cart.html">查看購物車</a>
+          <a class="checkout-button checkout-button--primary" href="../shop/product-lazy-day.html">選購白日慵懶</a>
+          <a class="checkout-button checkout-button--secondary" href="../shop/cart.html">查看購物車</a>
         </div>
       </section>
       <p class="checkout-intro" data-checkout-content hidden data-payment-intro>訂單已建立，請前往付款頁面完成付款。付款完成後，會自動回到本站並顯示訂單成立。</p>
@@ -110,7 +110,7 @@
       </div>
       <div class="checkout-actions" data-checkout-content hidden>
         <button class="checkout-button checkout-button--primary" type="button" id="open-payment" aria-haspopup="dialog">前往付款</button>
-        <a class="checkout-button checkout-button--secondary" href="account.html" data-pending-only hidden>查看我的訂單</a>
+        <a class="checkout-button checkout-button--secondary" href="../member/account.html" data-pending-only hidden>查看我的訂單</a>
       </div>
     </div>
 
@@ -160,8 +160,8 @@
   <footer class="site-footer">
     <div class="footer-content">
       <div class="footer-brand">
-        <a class="footer-brand-link" href="index.html" aria-label="香水夢遊 首頁">
-          <picture><source srcset="assets/images/footer-brand-mark.avif" type="image/avif"><img src="assets/images/footer-brand-mark.png" alt="" width="149" height="131" loading="lazy" decoding="async"></picture>
+        <a class="footer-brand-link" href="../../index.html" aria-label="香水夢遊 首頁">
+          <picture><source srcset="../../assets/images/footer-brand-mark.avif" type="image/avif"><img src="../../assets/images/footer-brand-mark.png" alt="" width="149" height="131" loading="lazy" decoding="async"></picture>
         </a>
         <p class="footer-tagline">讓香氣，成為記憶的入口。</p>
         <p class="footer-brand-description">探索日常裡的細膩氣味，<br>找到只屬於你的香氣故事。</p>
@@ -170,18 +170,18 @@
         <section class="footer-group">
           <h2 class="footer-group-title">探索香水夢遊</h2>
           <ul class="footer-links">
-            <li><a href="index.html#brand-story">品牌故事</a></li>
-            <li><a href="story-chapter-1.html">線上互動</a></li>
-            <li><a href="product-lazy-day.html">選購香水</a></li>
-            <li><a href="index.html#about-us">關於我們</a></li>
+            <li><a href="../../index.html#brand-story">品牌故事</a></li>
+            <li><a href="../story/chapter-1.html">線上互動</a></li>
+            <li><a href="../shop/product-lazy-day.html">選購香水</a></li>
+            <li><a href="../../index.html#about-us">關於我們</a></li>
           </ul>
         </section>
         <section class="footer-group">
           <h2 class="footer-group-title">會員與訂單</h2>
           <ul class="footer-links">
-            <li><a href="login.html">會員登入</a></li>
-            <li><a href="register.html">建立帳戶</a></li>
-            <li><a href="account.html">訂單紀錄</a></li>
+            <li><a href="../member/login.html">會員登入</a></li>
+            <li><a href="../member/register.html">建立帳戶</a></li>
+            <li><a href="../member/account.html">訂單紀錄</a></li>
           </ul>
         </section>
       </nav>
@@ -190,13 +190,13 @@
         <ul class="footer-links footer-links--social">
           <li>
             <a href="#" aria-label="Instagram">
-              <span class="footer-social-icon"><img src="assets/icons/instagram.svg" alt="" width="48" height="48"></span>
+              <span class="footer-social-icon"><img src="../../assets/icons/instagram.svg" alt="" width="48" height="48"></span>
               Instagram
             </a>
           </li>
           <li>
             <a href="#" aria-label="YouTube">
-              <span class="footer-social-icon"><img src="assets/icons/youtube.svg" alt="" width="48" height="48"></span>
+              <span class="footer-social-icon"><img src="../../assets/icons/youtube.svg" alt="" width="48" height="48"></span>
               YouTube
             </a>
           </li>
@@ -207,10 +207,9 @@
     <p class="footer-copyright">© 2026 香水夢遊 All Rights Reserved.｜版權所有</p>
   </footer>
 
-  <script src="js/core/site.js"></script>
-  <script src="js/components/site-header.js"></script>
-  <script src="js/pages/checkout/shared.js"></script>
-  <script src="js/pages/checkout/payment.js"></script>
-
+  <script src="../../js/core/site.js"></script>
+  <script src="../../js/components/site-header.js"></script>
+  <script src="../../js/pages/checkout/shared.js"></script>
+  <script src="../../js/pages/checkout/payment.js"></script>
 </body>
 </html>

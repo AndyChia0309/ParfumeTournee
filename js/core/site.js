@@ -1,6 +1,6 @@
 /* =========================================================
    全站共用：網站路徑
-   頁面之後會放在不同層的資料夾，
+   頁面放在不同層的資料夾（index.html 在最外層、其他頁在 pages/ 底下），
    JS 裡的連結與圖片一律從「網站根目錄」計算，不受目前頁面位置影響。
    必須比其他 js 先載入。
    ========================================================= */
@@ -10,17 +10,17 @@
 
   const PAGES = {
     home: 'index.html',
-    product: 'product-lazy-day.html',
-    cart: 'cart.html',
-    checkout: 'checkout.html',
-    checkoutLogin: 'checkout-login.html',
-    checkoutConfirm: 'checkout-confirm.html',
-    checkoutPayment: 'checkout-payment.html',
-    checkoutComplete: 'checkout-complete.html',
-    login: 'login.html',
-    register: 'register.html',
-    resetPassword: 'reset-password.html',
-    account: 'account.html',
+    product: 'pages/shop/product-lazy-day.html',
+    cart: 'pages/shop/cart.html',
+    checkout: 'pages/checkout/checkout.html',
+    checkoutLogin: 'pages/checkout/login.html',
+    checkoutConfirm: 'pages/checkout/confirm.html',
+    checkoutPayment: 'pages/checkout/payment.html',
+    checkoutComplete: 'pages/checkout/complete.html',
+    login: 'pages/member/login.html',
+    register: 'pages/member/register.html',
+    resetPassword: 'pages/member/reset-password.html',
+    account: 'pages/member/account.html',
   };
 
   /** 站內路徑（以網站根目錄為準，例如 'assets/images/x.webp'）→ 完整網址；外部網址原樣回傳 */

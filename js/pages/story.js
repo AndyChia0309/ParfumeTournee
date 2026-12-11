@@ -11,7 +11,7 @@
   if (!article) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const REPLAY_ICON = 'assets/icons/story/chapter-replay.svg';
+  const REPLAY_ICON = '../../assets/icons/story/chapter-replay.svg';
 
   /* ---------- 各章步驟資料（文字取自 Figma 設計稿） ---------- */
   const CHAPTERS = {
@@ -31,7 +31,7 @@
       end: {
         poster: 'end',
         text: '窗戶打開了，風把落葉吹進可琳的頭髮。<br>她轉身走向浴室。',
-        links: [{ label: '前往第二章', href: 'story-chapter-2.html', variant: 'primary' }],
+        links: [{ label: '前往第二章', href: 'chapter-2.html', variant: 'primary' }],
       },
     },
     2: {
@@ -46,7 +46,7 @@
       end: {
         poster: 'end',
         text: '毛巾滑下，變成一件浴袍。可琳走向梳妝台。',
-        links: [{ label: '前往第三章', href: 'story-chapter-3.html', variant: 'primary' }],
+        links: [{ label: '前往第三章', href: 'chapter-3.html', variant: 'primary' }],
       },
     },
     3: {
@@ -63,8 +63,8 @@
         poster: 'end',
         text: '霧散了，可琳找回自信。<br>她轉了個圈，笑著送出飛吻。',
         links: [
-          { label: '探索白日慵懶', href: 'product-lazy-day.html', variant: 'primary' },
-          { label: '回到第一章', href: 'story-chapter-1.html', variant: 'secondary' },
+          { label: '探索白日慵懶', href: '../shop/product-lazy-day.html', variant: 'primary' },
+          { label: '回到第一章', href: 'chapter-1.html', variant: 'secondary' },
         ],
       },
     },
