@@ -415,10 +415,10 @@
 .review-deco--script { left: 0; top: 169.17px; width: 238.607px; height: 89.386px; overflow: hidden; }
 .review-deco--script img { position: absolute; max-width: none; left: 0; top: -0.19%; width: 328.17%; height: 546.67%; }
 
+/* =========================================================
+   1024–1439：桌機稿等比收斂
+   ========================================================= */
 @media (max-width: 1439px) {
-  /* =========================================================
-     1024–1439：桌機稿等比收斂
-     ========================================================= */
   .product-hero-inner { grid-template-columns: minmax(0, 1fr) 460px; padding-right: 0; gap: 40px; }
   .product-hero-en { font-size: clamp(72px, 6.4vw, 100px); line-height: 1.25; }
   .product-hero-heading { margin-top: 180px; }
@@ -440,10 +440,10 @@
   .product-options { flex-wrap: wrap; gap: 24px; }
 }
 
+/* =========================================================
+   < 1024：手機版（依 Figma 971:1564）
+   ========================================================= */
 @media (max-width: 1023px) {
-  /* =========================================================
-     < 1024：手機版（依 Figma 971:1564）
-     ========================================================= */
   [data-shop-page="product"] .footer-links--social { flex-wrap: wrap; }
 
   /* 主視覺 */

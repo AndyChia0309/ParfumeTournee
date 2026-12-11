@@ -81,8 +81,8 @@
   height: 56px; padding: 0 24px; border-radius: var(--radius-full);
   font-size: 16px; line-height: 1; font-weight: 600; letter-spacing: 1.2px; text-align: center;
   transition: background-color var(--duration-hover) var(--easing-standard),
-              color var(--duration-hover) var(--easing-standard),
-              box-shadow var(--duration-hover) var(--easing-standard);
+    color var(--duration-hover) var(--easing-standard),
+    box-shadow var(--duration-hover) var(--easing-standard);
 }
 .checkout-button--primary { background: var(--color-burgundy); color: var(--color-on-burgundy); }
 .checkout-button--primary:hover { background: var(--color-burgundy-soft); }
