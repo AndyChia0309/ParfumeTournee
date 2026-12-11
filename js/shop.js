@@ -30,7 +30,26 @@
       window.removeEventListener('message', showViewer);
     }
     window.addEventListener('message', showViewer);
-    viewer.src = viewer.dataset.viewerSrc;
+
+    // 3D 檢視器約 730KB：等首屏內容載完、瀏覽器空閒時在背景載入，不和首屏搶頻寬；
+    // 若使用者在那之前就捲近展示區，立刻開始載入。載入完成前先顯示靜態瓶身圖。
+    let viewerObserver;
+    const loadViewer = () => {
+      if (viewerObserver) viewerObserver.disconnect();
+      if (!viewer.src) viewer.src = viewer.dataset.viewerSrc;
+    };
+    const loadWhenIdle = () => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(loadViewer, { timeout: 2000 });
+      else window.setTimeout(loadViewer, 200);
+    };
+    if (document.readyState === 'complete') loadWhenIdle();
+    else window.addEventListener('load', loadWhenIdle, { once: true });
+    if ('IntersectionObserver' in window) {
+      viewerObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadViewer();
+      }, { rootMargin: '100% 0px' });
+      viewerObserver.observe(viewer);
+    }
   }
 
   const CART_KEY = 'pt-cart';
@@ -644,6 +663,23 @@
   update();
 })();
 
+/* ---------- 前往購買區（主視覺「立即選購」、手機版固定購買列） ---------- */
+(() => {
+  const buy = document.getElementById('buy');
+  if (!buy) return;
+  // 點擊後捲到購買區，並把焦點移到容量選項，方便接著選擇
+  document.querySelectorAll('[data-buy-link]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      buy.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+      const first = buy.querySelector('input[name="variant"]:checked') || buy.querySelector('input, button');
+      if (first) first.focus({ preventScroll: true });
+      history.replaceState(null, '', '#buy');
+    });
+  });
+})();
+
 /* ---------- 手機版固定購買列 ---------- */
 (() => {
   const bar = document.querySelector('[data-buy-bar]');
@@ -669,18 +705,6 @@
     update();
   });
   Object.values(watched).forEach((el) => el && io.observe(el));
-
-  // 點擊後捲到購買區，並把焦點移到容量選項，方便接著選擇
-  cta.addEventListener('click', (e) => {
-    const buy = watched.buy;
-    if (!buy) return;
-    e.preventDefault();
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    buy.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-    const first = buy.querySelector('input[name="variant"]:checked') || buy.querySelector('input, button');
-    if (first) first.focus({ preventScroll: true });
-    history.replaceState(null, '', '#buy');
-  });
 
   /* ---------- 品牌影片：關閉下載 ----------
      控制列的下載鈕由 controlslist="nodownload" 隱藏；這裡再關掉影片上的右鍵選單（另存影片） */

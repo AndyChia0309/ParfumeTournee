@@ -973,9 +973,12 @@
 }
 .product-main > .product-hero .product-hero-inner {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(24px, 3vw, 48px);
   width: 100%; padding: 0; margin: 0 auto;
 }
 .product-main > .product-hero .product-hero-heading { margin: 0; text-align: center; }
+/* 主視覺「立即選購」：比標題晚一點淡入，直接帶到購買區 */
+.product-hero-cta { animation: shop-fade-up 1.2s 0.3s var(--easing-standard) both; }
 
 .product-showcase {
   display: flex; align-items: center; justify-content: center;
