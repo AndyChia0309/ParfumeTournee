@@ -1,152 +1,21 @@
 /* =========================================================
    香水夢遊 Parfum Tournée — 側邊購物車（Cart / Drawer），全站共用
-   - 點頁首購物車圖示：先由右側展開面板；「查看完整購物車」才進入 cart.html。
-     （新分頁、按住 Cmd／Ctrl 等修飾鍵點擊仍直接開 cart.html）
-   - 購物車頁（cart.html）與結帳流程（checkout*.html）不載入本檔，圖示維持一般連結。
-   - 商品頁加入購物車後由 shop.js 呼叫 window.PTCartDrawer.open() 開啟。
-   - 資料：localStorage pt-cart（格式見 js/shop.js 開頭說明）。
-   搭配 css/cart-drawer.css。
+   - 點頁首購物車圖示：先由右側展開面板；「查看完整購物車」才進入購物車頁（pages/shop/cart.html）。
+     （新分頁、按住 Cmd／Ctrl 等修飾鍵點擊仍直接開購物車頁）
+   - 購物車頁與結帳流程（pages/checkout/）不載入本檔，圖示維持一般連結。
+   - 商品頁加入購物車後由 js/pages/shop/product.js 呼叫 window.PTCartDrawer.open() 開啟。
+   - 資料：localStorage pt-cart（格式見 js/core/cart-store.js 開頭說明）。
+   搭配 css/components/cart-drawer.css；需先載入 js/core/cart-store.js、js/components/quantity-stepper.js。
    ========================================================= */
 (() => {
   'use strict';
   if (window.PTCartDrawer) return;
 
-  const CART_KEY = 'pt-cart';
-  const UNSELECTED_KEY = 'pt-cart-unselected';
-  const LATER_KEY = 'pt-cart-later';
-  const THUMB = 'assets/images/shop/lazy-day-thumb.webp';
-
-  const PRODUCTS = {
-    'lazy-day-50ml': { id: 'lazy-day-50ml', name: '白日慵懶', nameEn: 'Lazy in the Day time', variant: '50 ml', price: 999, stock: 10, image: THUMB },
-    'lazy-day-100ml': { id: 'lazy-day-100ml', name: '白日慵懶', nameEn: 'Lazy in the Day time', variant: '100 ml', price: 1599, stock: 10, image: THUMB },
-  };
-  const DEFAULT_STOCK = 10;
-
+  const {
+    CART_KEY, PRODUCTS, formatPrice, stockOf, readCart, writeCart, writeUnselected, restoreLater
+  } = PT.cart;
+  const { createStepper } = PT;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const formatPrice = (n) => `NT$ ${Number(n || 0).toLocaleString('en-US')}`;
-  const stockOf = (id) => (PRODUCTS[id] ? PRODUCTS[id].stock : DEFAULT_STOCK);
-
-  /* ---------- 儲存工具 ---------- */
-  const readJSON = (key, fallback) => {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return fallback;
-      const value = JSON.parse(raw);
-      return value ?? fallback;
-    } catch (err) {
-      return fallback;
-    }
-  };
-  const writeJSON = (key, value) => {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-      return true;
-    } catch (err) {
-      return false;
-    }
-  };
-  const removeKey = (key) => {
-    try { localStorage.removeItem(key); } catch (err) { /* 無法存取時略過 */ }
-  };
-
-  /** 整理購物車資料：過濾格式錯誤的項目、合併重複 id、數量至少 1 */
-  const normalize = (list) => {
-    if (!Array.isArray(list)) return [];
-    const map = new Map();
-    list.forEach((raw) => {
-      if (!raw || typeof raw.id !== 'string') return;
-      const known = PRODUCTS[raw.id];
-      const qty = Math.max(1, parseInt(raw.qty, 10) || 1);
-      const item = {
-        id: raw.id,
-        name: String(raw.name || (known && known.name) || '商品'),
-        variant: String(raw.variant || (known && known.variant) || ''),
-        price: Math.max(0, parseInt(raw.price, 10) || (known && known.price) || 0),
-        qty,
-        image: String(raw.image || (known && known.image) || THUMB),
-      };
-      if (map.has(item.id)) map.get(item.id).qty += qty;
-      else map.set(item.id, item);
-    });
-    return [...map.values()];
-  };
-
-  const readCart = () => normalize(readJSON(CART_KEY, []));
-  const writeCart = (items) => {
-    const ok = writeJSON(CART_KEY, normalize(items));
-    updateBadge();
-    return ok;
-  };
-  const writeUnselected = (set) => {
-    if (set.size) writeJSON(UNSELECTED_KEY, [...set]);
-    else removeKey(UNSELECTED_KEY);
-  };
-
-  /** 前往結帳時暫存的「未勾選商品」合併回購物車 */
-  const restoreLater = () => {
-    const later = normalize(readJSON(LATER_KEY, []));
-    if (!later.length) { removeKey(LATER_KEY); return; }
-    const cart = readCart();
-    later.forEach((item) => {
-      const found = cart.find((c) => c.id === item.id);
-      if (found) found.qty += item.qty;
-      else cart.push(item);
-    });
-    writeCart(cart);
-    removeKey(LATER_KEY);
-  };
-
-  /* ---------- 頁首購物車徽章（同 site-header.js 的規則，面板內改數量時立即更新） ---------- */
-  function updateBadge() {
-    const count = readCart().filter((item) => item.qty > 0).length;
-    document.querySelectorAll('[data-cart-badge]').forEach((badge) => {
-      badge.textContent = count > 99 ? '99+' : String(count);
-      badge.hidden = count === 0;
-    });
-    document.querySelectorAll('[data-cart-link]').forEach((link) => {
-      link.setAttribute('aria-label', count ? `購物車（${count} 項商品）` : '購物車（目前沒有商品）');
-    });
-  }
-
-  /* ---------- 數量選擇器（Shop / QuantityStepper） ---------- */
-  /**
-   * @param {HTMLElement} root  .quantity-stepper
-   * @param {object} opts { value, max, onChange(value), onLimit(), hint }
-   */
-  const createStepper = (root, opts) => {
-    const minus = root.querySelector('[data-step="-1"]');
-    const plus = root.querySelector('[data-step="1"]');
-    const output = root.querySelector('[data-qty]');
-    let value = opts.value || 1;
-    let max = opts.max || DEFAULT_STOCK;
-    const render = () => {
-      output.textContent = String(value);
-      output.value = String(value);
-      minus.setAttribute('aria-disabled', String(value <= 1));
-      minus.classList.toggle('is-limit', value <= 1);
-      plus.setAttribute('aria-disabled', String(value >= max));
-      plus.classList.toggle('is-limit', value >= max);
-    };
-    root.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-step]');
-      if (!btn) return;
-      const step = Number(btn.dataset.step);
-      if (step < 0 && value <= 1) return;
-      if (step > 0 && value >= max) {
-        if (opts.onLimit) opts.onLimit(max);
-        return;
-      }
-      value = Math.min(max, Math.max(1, value + step));
-      render();
-      if (opts.onChange) opts.onChange(value, step);
-    });
-    render();
-    return {
-      get value() { return value; },
-      set(v) { value = Math.min(max, Math.max(1, v)); render(); },
-      setMax(m) { max = m; if (value > max) value = Math.max(1, max); render(); },
-    };
-  };
 
   /* ---------- 面板標記：各頁不必手寫，缺少時自動補在 <body> 最後 ---------- */
   const MARKUP = `
@@ -175,15 +44,15 @@
           </div>
           <p class="cart-drawer__subtotal"><span>商品小計</span><span class="cart-drawer__subtotal-amount" data-drawer-subtotal></span></p>
           <p class="cart-drawer__error" data-drawer-error role="alert" hidden></p>
-          <a class="button button--primary button--lg cart-drawer__checkout" href="checkout.html" data-drawer-checkout>前往結帳</a>
-          <a class="cart-drawer__view-cart" href="cart.html">查看完整購物車</a>
+          <a class="button button--primary button--lg cart-drawer__checkout" href="${PT.page('checkout')}" data-drawer-checkout>前往結帳</a>
+          <a class="cart-drawer__view-cart" href="${PT.page('cart')}">查看完整購物車</a>
         </div>
       </div>
 
       <div class="cart-drawer__empty" data-drawer-empty hidden>
         <h3 class="cart-drawer__empty-title" id="cart-drawer-empty-title" tabindex="-1">購物車目前沒有商品</h3>
         <p class="cart-drawer__empty-text">從《白日慵懶》開始，尋找你的日常香氣。</p>
-        <a class="button button--primary button--lg cart-drawer__shop" href="product-lazy-day.html#buy" data-drawer-shop>前往選購香水</a>
+        <a class="button button--primary button--lg cart-drawer__shop" href="${PT.page('product', '#buy')}" data-drawer-shop>前往選購香水</a>
       </div>
     </aside>
   </div>`;
@@ -255,7 +124,7 @@
 
         const main = el('div', 'drawer-item__main');
         const img = el('img', 'drawer-item__image');
-        img.src = item.image; img.alt = ''; img.width = 116; img.height = 116; img.decoding = 'async';
+        img.src = PT.url(item.image); img.alt = ''; img.width = 116; img.height = 116; img.decoding = 'async';
         const info = el('div', 'drawer-item__info');
         info.append(
           el('h3', 'drawer-item__name', item.name),
@@ -448,7 +317,7 @@
 
     api.open = open;
     api.init = () => {
-      // 頁首購物車圖示：一般點擊開啟面板（新分頁、按住修飾鍵等仍走 cart.html）
+      // 頁首購物車圖示：一般點擊開啟面板（新分頁、按住修飾鍵等仍走購物車頁）
       document.querySelectorAll('.site-header [data-cart-link]').forEach((link) => {
         link.addEventListener('click', (e) => {
           if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

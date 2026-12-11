@@ -6,7 +6,7 @@
   const primaryLinks = [...document.querySelectorAll('.primary-nav-list a')];
   const sections = [...document.querySelectorAll('main > section[id]')];
 
-  /* 手機版選單：統一由 js/site-header.js 處理 */
+  /* 手機版選單：統一由 js/components/site-header.js 處理 */
 
   /* ---------- 目前區塊：側邊圓點＋主選單高亮 ---------- */
   const navMap = {

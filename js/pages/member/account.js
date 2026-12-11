@@ -1,287 +1,14 @@
 /* =========================================================
-   香水夢遊 Parfum Tournée — 會員頁互動（純前端示意）
-   localStorage 約定：
-   - pt-user：{ name, email }（登入狀態；登出即刪除；絕不存密碼）
-   - pt-orders：訂單陣列（由 checkout 組寫入，本頁只讀取）
-   - pt-members：{ [email]: { name, phone } }（member 組自用：記住註冊過的姓名與手機，不含密碼）
-   - pt-addresses：{ [email]: [{ id, name, phone, city, zip, line, isDefault }] }（member 組自用）
+   香水夢遊 Parfum Tournée — 會員中心
+   pages/member/account.html；需先載入 shared.js（未登入時 shared.js 會導向登入頁，本檔不執行）
    ========================================================= */
 (() => {
   'use strict';
 
-  /* ---------- localStorage 工具 ---------- */
-  const store = {
-    get(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (err) {
-        return fallback;
-      }
-    },
-    set(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-        return true;
-      } catch (err) {
-        return false;
-      }
-    },
-    remove(key) {
-      try { localStorage.removeItem(key); } catch (err) { /* 忽略 */ }
-    },
-  };
-
-  const getUser = () => {
-    const user = store.get('pt-user', null);
-    return user && typeof user === 'object' && user.email ? user : null;
-  };
-  const setUser = (name, email) => store.set('pt-user', { name, email });
-  const getMembers = () => {
-    const m = store.get('pt-members', {});
-    return m && typeof m === 'object' && !Array.isArray(m) ? m : {};
-  };
-  const saveMember = (email, data) => {
-    const members = getMembers();
-    members[email] = { ...(members[email] || {}), ...data };
-    store.set('pt-members', members);
-  };
-
-  const page = document.body.dataset.memberPage;
-
-  /* ---------- 會員中心：未登入先導向登入頁 ---------- */
-  if (page === 'account' && !getUser()) {
-    window.location.replace('login.html?next=account');
-    return;
-  }
-
-  /* ---------- 共用：escape 文字，避免把資料當 HTML ---------- */
-  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[c]));
-
-  /* 頁首手機選單：統一由 js/site-header.js 處理 */
-
-  // 已登入時，頁首的會員圖示改連會員中心
-  if (getUser()) {
-    document.querySelectorAll('[data-member-link]').forEach((a) => a.setAttribute('href', 'account.html'));
-  }
-
-  /* =========================================================
-     表單驗證
-     ========================================================= */
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const PHONE_RE = /^09\d{8}$/;
-  const ZIP_RE = /^\d{3}(\d{2,3})?$/;
-  const MIN_PASSWORD = 8;
-
-  const rules = {
-    name: (v) => (!v.trim() ? '請輸入姓名。' : v.trim().length > 40 ? '姓名最多 40 個字，請縮短後再送出。' : ''),
-    email: (v) => {
-      const s = v.trim();
-      if (!s) return '請輸入電子郵件。';
-      if (!EMAIL_RE.test(s)) return '電子郵件格式不正確，請輸入像 name@example.com 的格式（需包含 @ 與網域）。';
-      return '';
-    },
-    loginPassword: (v) => (!v ? '請輸入密碼。' : ''),
-    newPassword: (v) => {
-      if (!v) return '請設定密碼。';
-      if (v.length < MIN_PASSWORD) return `密碼至少需要 ${MIN_PASSWORD} 個字元，目前只有 ${v.length} 個，請再補上 ${MIN_PASSWORD - v.length} 個字元。`;
-      if (/\s/.test(v)) return '密碼不能包含空白，請移除空白字元。';
-      return '';
-    },
-    phoneOptional: (v) => {
-      const s = v.replace(/[\s-]/g, '');
-      if (!s) return '';
-      return PHONE_RE.test(s) ? '' : '手機號碼格式不正確，請輸入 09 開頭的 10 位數字，例如 0912345678。';
-    },
-    phone: (v) => {
-      const s = v.replace(/[\s-]/g, '');
-      if (!s) return '請輸入手機號碼。';
-      return PHONE_RE.test(s) ? '' : '手機號碼格式不正確，請輸入 09 開頭的 10 位數字，例如 0912345678。';
-    },
-    city: (v) => (!v.trim() ? '請輸入縣市與地區，例如「台北市大安區」。' : ''),
-    zip: (v) => {
-      const s = v.trim();
-      if (!s) return '請輸入郵遞區號。';
-      return ZIP_RE.test(s) ? '' : '郵遞區號請輸入 3、5 或 6 位數字，例如 106。';
-    },
-    line: (v) => (!v.trim() ? '請輸入街道、門牌與樓層等詳細地址。' : ''),
-  };
-
-  const fieldOf = (input) => input.closest('.form-field');
-  const errorOf = (input) => document.getElementById(`${input.id}-error`);
-
-  const showError = (input, message) => {
-    const field = fieldOf(input);
-    const error = errorOf(input);
-    if (message) {
-      input.setAttribute('aria-invalid', 'true');
-      field.classList.add('form-field--error');
-      error.textContent = message;
-      error.hidden = false;
-    } else {
-      input.removeAttribute('aria-invalid');
-      field.classList.remove('form-field--error');
-      error.textContent = '';
-      error.hidden = true;
-    }
-  };
-
-  /**
-   * 綁定表單驗證：config = { inputId: validatorFn(value, form) }
-   * - 離開欄位（blur）且有輸入過才檢查；已顯示錯誤時，輸入即時重新檢查（修正後即時移除）
-   * - 送出時全部檢查，焦點移到第一個錯誤欄位
-   */
-  const bindValidation = (form, config, onValid) => {
-    const entries = Object.entries(config).map(([id, fn]) => [document.getElementById(id), fn]);
-    const check = (input, fn) => {
-      const message = fn(input.value, form);
-      showError(input, message);
-      return !message;
-    };
-    entries.forEach(([input, fn]) => {
-      input.addEventListener('blur', () => { if (input.value !== '' || input.dataset.touched) check(input, fn); });
-      input.addEventListener('input', () => {
-        input.dataset.touched = '1';
-        if (input.getAttribute('aria-invalid') === 'true') check(input, fn);
-        // 確認密碼：主密碼變動時同步重新檢查
-        if (input.dataset.pairs) {
-          const other = document.getElementById(input.dataset.pairs);
-          if (other && other.value) check(other, config[other.id]);
-        }
-      });
-    });
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      let firstInvalid = null;
-      entries.forEach(([input, fn]) => {
-        if (!check(input, fn) && !firstInvalid) firstInvalid = input;
-      });
-      if (firstInvalid) {
-        firstInvalid.focus();
-        return;
-      }
-      onValid();
-    });
-    form.addEventListener('reset', () => {
-      entries.forEach(([input]) => { showError(input, ''); delete input.dataset.touched; });
-    });
-  };
-
-  /* ---------- 密碼顯示 / 隱藏 ---------- */
-  document.querySelectorAll('.password-toggle').forEach((btn) => {
-    const input = document.getElementById(btn.getAttribute('aria-controls'));
-    btn.addEventListener('click', () => {
-      const show = btn.getAttribute('aria-pressed') !== 'true';
-      input.type = show ? 'text' : 'password';
-      btn.setAttribute('aria-pressed', String(show));
-      btn.setAttribute('aria-label', show ? '隱藏密碼' : '顯示密碼');
-      btn.textContent = show ? '隱藏' : '顯示';
-    });
-  });
-
-  const nextUrl = () => {
-    const next = new URLSearchParams(window.location.search).get('next');
-    // 只允許站內固定頁面，避免開放式導向
-    const allowed = { account: 'account.html', checkout: 'checkout.html', cart: 'cart.html' };
-    return allowed[next] || 'account.html';
-  };
-
-  const showAlert = (el, message) => {
-    if (!el) return;
-    el.textContent = message;
-    el.hidden = !message;
-  };
-
-  /* =========================================================
-     登入
-     ========================================================= */
-  if (page === 'login') {
-    const form = document.getElementById('login-form');
-    const alertEl = document.getElementById('login-alert');
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('next') === 'account') {
-      showAlert(alertEl, '請先登入會員，才能查看會員中心。');
-    } else if (params.get('loggedout') === '1') {
-      alertEl.classList.add('form-alert--success');
-      showAlert(alertEl, '你已成功登出。');
-      alertEl.setAttribute('role', 'status');
-    }
-    bindValidation(form, {
-      'login-email': rules.email,
-      'login-password': rules.loginPassword,
-    }, () => {
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const known = getMembers()[email];
-      // 示意：沒有後端，不驗證密碼是否正確；姓名取自註冊資料，沒有就用信箱帳號名稱
-      const name = (known && known.name) || email.split('@')[0];
-      if (!setUser(name, email)) {
-        alertEl.classList.remove('form-alert--success');
-        showAlert(alertEl, '瀏覽器無法儲存登入狀態（可能關閉了網站資料儲存），請允許後再試一次。');
-        return;
-      }
-      window.location.href = nextUrl();
-    });
-  }
-
-  /* =========================================================
-     建立帳戶
-     ========================================================= */
-  if (page === 'register') {
-    const form = document.getElementById('register-form');
-    const alertEl = document.getElementById('register-alert');
-    const password = document.getElementById('register-password');
-    password.dataset.pairs = 'register-confirm';
-    bindValidation(form, {
-      'register-name': rules.name,
-      'register-email': (v) => {
-        const base = rules.email(v);
-        if (base) return base;
-        return getMembers()[v.trim().toLowerCase()] ? '這個電子郵件已經註冊過，請直接登入，或改用其他電子郵件。' : '';
-      },
-      'register-password': rules.newPassword,
-      'register-confirm': (v) => {
-        if (!v) return '請再輸入一次密碼，以確認沒有打錯。';
-        return v !== password.value ? '兩次輸入的密碼不一致，請重新輸入確認密碼。' : '';
-      },
-    }, () => {
-      const name = document.getElementById('register-name').value.trim();
-      const email = document.getElementById('register-email').value.trim().toLowerCase();
-      saveMember(email, { name });
-      // 只存姓名與 email，不存密碼
-      if (!setUser(name, email)) {
-        showAlert(alertEl, '瀏覽器無法儲存登入狀態（可能關閉了網站資料儲存），請允許後再試一次。');
-        return;
-      }
-      window.location.href = 'account.html';
-    });
-  }
-
-  /* =========================================================
-     重設密碼（示意：不會真的寄信）
-     ========================================================= */
-  if (page === 'reset') {
-    const form = document.getElementById('reset-form');
-    const sent = document.getElementById('reset-sent');
-    const section = document.getElementById('reset-section');
-    const title = document.getElementById('reset-title');
-    const titleEn = document.getElementById('reset-title-en');
-    const back = document.getElementById('reset-back');
-    const prefill = getUser();
-    if (prefill) document.getElementById('reset-email').value = prefill.email;
-
-    bindValidation(form, { 'reset-email': rules.email }, () => {
-      const email = document.getElementById('reset-email').value.trim();
-      form.hidden = true;
-      section.classList.add('member-auth-content--sent');
-      titleEn.textContent = 'Check Your Inbox';
-      title.textContent = '已送出重設申請';
-      sent.innerHTML = `<p class="reset-sent-text">已寄出重設信到 <strong>${esc(email)}</strong>。<br>請在 30 分鐘內點擊信中的連結設定新密碼；若沒有收到，請檢查垃圾郵件匣。</p>`;
-      back.className = 'button button--primary button--block';
-      title.focus();
-    });
-  }
+  if (!window.PT.member) return;
+  const {
+    store, getUser, setUser, getMembers, saveMember, page, esc, rules, bindValidation
+  } = PT.member;
 
   /* =========================================================
      會員中心
@@ -346,7 +73,7 @@
     /* ---------- 登出 ---------- */
     document.getElementById('logout-button').addEventListener('click', () => {
       store.remove('pt-user');
-      window.location.href = 'index.html';
+      window.location.href = PT.page('home');
     });
 
     // 手機版：登出移到頁面內容最下方；實際搬動 DOM，讓鍵盤與螢幕報讀的順序和畫面一致
@@ -428,8 +155,8 @@
     const formatDate = (d) => String(d || '').slice(0, 10).replace(/-/g, '/');
     const safeImage = (src) => {
       // 只接受站內相對路徑，避免載入外部或 javascript: 網址
-      if (typeof src !== 'string' || !src || /^[a-z]+:|^\/\//i.test(src)) return FALLBACK_THUMB;
-      return src;
+      if (typeof src !== 'string' || !src || /^[a-z]+:|^\/\//i.test(src)) return PT.url(FALLBACK_THUMB);
+      return PT.url(src);
     };
     const shippingRows = (shipping) => {
       if (!shipping || typeof shipping !== 'object') return '';
@@ -455,7 +182,7 @@
             <p class="member-empty__title">目前還沒有訂單</p>
             <p class="member-empty__text">完成結帳後，訂單會自動出現在這裡，<br>你可以隨時回來查看付款與配送進度。</p>
             <span class="member-empty__rule" aria-hidden="true"></span>
-            <a class="button button--primary" href="product-lazy-day.html">選購白日慵懶</a>
+            <a class="button button--primary" href="${PT.page('product')}">選購白日慵懶</a>
           </div>`;
         return;
       }

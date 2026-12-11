@@ -1,0 +1,256 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 購物車頁
+   pages/shop/cart.html：商品勾選、數量、禮物包裝、小計與前往結帳
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const {
+    CART_KEY, LATER_KEY, PRODUCTS, formatPrice, stockOf, writeJSON, readCart, writeCart,
+    readUnselected, writeUnselected, restoreLater, updateBadge
+  } = PT.cart;
+  const { createStepper } = PT;
+  const GIFT_KEY = 'pt-gift-wrap';
+
+  /* =========================================================
+     購物車頁
+     ========================================================= */
+  const initCartPage = () => {
+    const filled = document.querySelector('[data-cart-filled]');
+    const empty = document.querySelector('[data-cart-empty]');
+    const list = document.querySelector('[data-cart-list]');
+    const selectAll = document.querySelector('[data-select-all]');
+    const gift = document.querySelector('[data-gift-wrap]');
+    const selectedCount = document.querySelector('[data-selected-count]');
+    const subtotalEl = document.querySelector('[data-subtotal]');
+    const totalEl = document.querySelector('[data-total]');
+    const checkout = document.querySelector('[data-checkout]');
+    const checkoutError = document.querySelector('[data-checkout-error]');
+    const announcer = document.querySelector('[data-cart-announcer]');
+    if (!list) return;
+
+    try { gift.checked = localStorage.getItem(GIFT_KEY) === '1'; } catch (err) { /* 略過 */ }
+    gift.addEventListener('change', () => {
+      try { localStorage.setItem(GIFT_KEY, gift.checked ? '1' : '0'); } catch (err) { /* 略過 */ }
+      announce(gift.checked ? '已加購禮物包裝（免費）' : '已取消禮物包裝');
+    });
+
+    const announce = (text) => {
+      announcer.textContent = '';
+      // 換一個 tick 再寫入，讓螢幕閱讀器確實播報
+      setTimeout(() => { announcer.textContent = text; }, 30);
+    };
+
+    const el = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+
+    /** 依 pt-cart 重新繪製列表 */
+    const render = (focusId, focusSelector) => {
+      const cart = readCart();
+      const unselected = readUnselected();
+      filled.hidden = cart.length === 0;
+      empty.hidden = cart.length !== 0;
+      list.textContent = '';
+
+      cart.forEach((item) => {
+        const known = PRODUCTS[item.id];
+        const stock = stockOf(item.id);
+        const label = `${item.name} ${item.variant}`.trim();
+        const errorId = `cart-error-${item.id}`;
+
+        const li = el('li', 'cart-item');
+        li.dataset.id = item.id;
+
+        const check = el('label', 'checkbox cart-item__check');
+        const input = el('input');
+        input.type = 'checkbox';
+        input.checked = !unselected.has(item.id);
+        input.dataset.selectItem = item.id;
+        input.setAttribute('aria-label', `選取 ${label}`);
+        const box = el('span', 'checkbox__box');
+        box.setAttribute('aria-hidden', 'true');
+        check.append(input, box);
+
+        const info = el('div', 'cart-item__info');
+        const figure = el('div', 'cart-item__image');
+        const img = el('img');
+        img.src = PT.url(item.image);
+        img.alt = '';
+        img.width = 360;
+        img.height = 504;
+        img.decoding = 'async';
+        figure.append(img);
+        const copy = el('div', 'cart-item__copy');
+        copy.append(
+          el('h3', 'cart-item__name', item.name),
+          el('p', 'cart-item__meta', `${known ? known.nameEn + ' · ' : ''}${item.variant}`),
+        );
+        const remove = el('button', 'cart-item__remove', '移除');
+        remove.type = 'button';
+        remove.dataset.remove = item.id;
+        remove.setAttribute('aria-label', `移除 ${label}`);
+        copy.append(remove);
+        info.append(figure, copy);
+
+        const price = el('p', 'cart-item__price');
+        price.append(el('span', 'cart-item__price-label', '單價 '), document.createTextNode(formatPrice(item.price)));
+
+        const stepperWrap = el('div', 'cart-item__qty');
+        stepperWrap.append(el('span', 'cart-item__qty-label', '數量'));
+        const stepper = el('div', 'quantity-stepper');
+        stepper.setAttribute('role', 'group');
+        stepper.setAttribute('aria-label', `${label} 數量`);
+        const minus = el('button', 'quantity-stepper__btn', '−');
+        minus.type = 'button';
+        minus.dataset.step = '-1';
+        minus.setAttribute('aria-label', `減少 ${label} 數量`);
+        const output = el('output', 'quantity-stepper__value', String(item.qty));
+        output.dataset.qty = '';
+        output.setAttribute('aria-live', 'polite');
+        const plus = el('button', 'quantity-stepper__btn', '+');
+        plus.type = 'button';
+        plus.dataset.step = '1';
+        plus.setAttribute('aria-label', `增加 ${label} 數量`);
+        stepper.append(minus, output, plus);
+        stepperWrap.append(stepper);
+
+        const error = el('p', 'cart-item__error');
+        error.id = errorId;
+        error.hidden = item.qty <= stock;
+        if (item.qty > stock) {
+          error.textContent = `目前庫存僅剩 ${stock} 件，請將數量減少至 ${stock} 件以內再結帳。`;
+          stepper.setAttribute('aria-describedby', errorId);
+        }
+
+        li.append(check, info, price, stepperWrap, error);
+        list.append(li);
+
+        createStepper(stepper, {
+          value: item.qty,
+          max: Math.max(stock, item.qty),
+          onChange: (value, step) => {
+            const current = readCart();
+            const target = current.find((c) => c.id === item.id);
+            if (!target) return;
+            target.qty = value;
+            writeCart(current);
+            render(item.id, `[data-step="${step}"]`);
+            announce(`${label} 數量更新為 ${value}，商品小計 ${formatPrice(totals().subtotal)}`);
+          },
+          onLimit: (max) => {
+            error.hidden = false;
+            error.textContent = `庫存不足：${label} 目前最多可購買 ${max} 件。`;
+            stepper.setAttribute('aria-describedby', errorId);
+          },
+        });
+      });
+
+      updateSummary();
+
+      if (focusId) {
+        const row = list.querySelector(`[data-id="${CSS.escape(focusId)}"]`);
+        const target = row && (focusSelector ? row.querySelector(focusSelector) : null);
+        if (target) target.focus();
+      }
+    };
+
+    const totals = () => {
+      const cart = readCart();
+      const unselected = readUnselected();
+      const selected = cart.filter((i) => !unselected.has(i.id));
+      const subtotal = selected.reduce((s, i) => s + i.price * i.qty, 0);
+      const overStock = selected.some((i) => i.qty > stockOf(i.id));
+      return { cart, selected, subtotal, overStock };
+    };
+
+    const updateSummary = () => {
+      const { cart, selected, subtotal, overStock } = totals();
+      selectedCount.textContent = String(selected.length);
+      subtotalEl.textContent = formatPrice(subtotal);
+      totalEl.textContent = formatPrice(subtotal);
+      selectAll.checked = cart.length > 0 && selected.length === cart.length;
+      selectAll.indeterminate = selected.length > 0 && selected.length < cart.length;
+
+      let reason = '';
+      if (!selected.length) reason = '請至少勾選一項商品再結帳';
+      else if (overStock) reason = '請先調整商品數量';
+      checkout.classList.toggle('is-disabled', Boolean(reason));
+      checkout.setAttribute('aria-disabled', String(Boolean(reason)));
+      checkout.textContent = reason && overStock ? '請先調整商品數量' : '前往結帳';
+      checkoutError.hidden = !reason;
+      checkoutError.textContent = reason ? `${reason}。` : '';
+    };
+
+    /* 勾選 */
+    list.addEventListener('change', (e) => {
+      const id = e.target.dataset.selectItem;
+      if (!id) return;
+      const set = readUnselected();
+      if (e.target.checked) set.delete(id); else set.add(id);
+      writeUnselected(set);
+      updateSummary();
+    });
+    selectAll.addEventListener('change', () => {
+      const set = selectAll.checked ? new Set() : new Set(readCart().map((i) => i.id));
+      writeUnselected(set);
+      list.querySelectorAll('[data-select-item]').forEach((box) => { box.checked = selectAll.checked; });
+      updateSummary();
+    });
+
+    /* 移除 */
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove]');
+      if (!btn) return;
+      const id = btn.dataset.remove;
+      const cart = readCart();
+      const index = cart.findIndex((i) => i.id === id);
+      if (index < 0) return;
+      const [removed] = cart.splice(index, 1);
+      writeCart(cart);
+      const set = readUnselected();
+      set.delete(id);
+      writeUnselected(set);
+      const nextItem = cart[index] || cart[index - 1];
+      render(nextItem ? nextItem.id : null, nextItem ? '[data-remove]' : null);
+      announce(`已移除 ${removed.name} ${removed.variant}${cart.length ? '' : '，購物車目前沒有商品'}`);
+      if (!nextItem) {
+        const title = document.getElementById('cart-empty-title');
+        title.setAttribute('tabindex', '-1');
+        title.focus();
+      }
+    });
+
+    /* 前往結帳：只帶走勾選的商品，未勾選的先暫存 */
+    checkout.addEventListener('click', (e) => {
+      const { cart, selected } = totals();
+      if (checkout.getAttribute('aria-disabled') === 'true') {
+        e.preventDefault();
+        checkoutError.hidden = false;
+        return;
+      }
+      const later = cart.filter((i) => !selected.includes(i));
+      if (later.length) {
+        writeJSON(LATER_KEY, later);
+        writeCart(selected);
+        writeUnselected(new Set(later.map((i) => i.id)));
+      }
+    });
+
+    // 從結帳頁返回（bfcache）時重新整理
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) { restoreLater(); render(); }
+    });
+
+    render();
+  };
+
+  /* ---------- 啟動 ---------- */
+  restoreLater();
+  updateBadge();
+  window.addEventListener('storage', (e) => { if (e.key === CART_KEY) updateBadge(); });
+  initCartPage();
+})();

@@ -11,10 +11,10 @@
     }
   };
 
-  const cartLinks = [...document.querySelectorAll('.site-header a[href="cart.html"]')];
+  const cartLinks = [...document.querySelectorAll('.site-header a[href$="cart.html"]')];
   const accountLinks = [...document.querySelectorAll('.site-header .header-account-link')];
 
-  // 沒有徽章的頁面補上（與 product-lazy-day.html 相同的標記）
+  // 沒有徽章的頁面補上（與商品頁相同的標記）
   cartLinks.forEach((link) => {
     link.classList.add('header-cart-link');
     link.setAttribute('data-cart-link', '');
@@ -50,10 +50,10 @@
     // 頂列：Logo＋關閉
     const top = el('div', 'mobile-menu__header');
     const brand = el('a', 'mobile-menu__brand');
-    brand.href = 'index.html';
+    brand.href = PT.page('home');
     brand.setAttribute('aria-label', '香水夢遊 首頁');
     const logo = el('img');
-    logo.src = 'assets/images/header-brand-mark.webp'; logo.alt = ''; logo.width = 48; logo.height = 30;
+    logo.src = PT.url('assets/images/header-brand-mark.webp'); logo.alt = ''; logo.width = 48; logo.height = 30;
     brand.append(logo);
     const close = el('button', 'mobile-menu__close');
     close.type = 'button';
@@ -86,16 +86,15 @@
     memberTitle.id = 'mobile-menu-member-title';
     const memberList = el('ul', 'mobile-menu__links');
     member.append(memberTitle, memberList);
-    const here = location.pathname.split('/').pop() || 'index.html';
     renderMenuMember = (loggedIn) => {
       const items = loggedIn
-        ? [['會員中心', 'account.html'], ['訂單紀錄', 'account.html'], ['購物車', 'cart.html']]
-        : [['會員登入', 'login.html'], ['建立帳戶', 'register.html'], ['訂單紀錄', 'account.html'], ['購物車', 'cart.html']];
+        ? [['會員中心', PT.page('account')], ['訂單紀錄', PT.page('account')], ['購物車', PT.page('cart')]]
+        : [['會員登入', PT.page('login')], ['建立帳戶', PT.page('register')], ['訂單紀錄', PT.page('account')], ['購物車', PT.page('cart')]];
       memberList.textContent = '';
       items.forEach(([label, href], i) => {
         const a = el('a', 'mobile-menu__link', label);
         a.href = href;
-        if (href === here && items.findIndex((it) => it[1] === href) === i) a.setAttribute('aria-current', 'page');
+        if (PT.isCurrent(href) && items.findIndex((it) => it[1] === href) === i) a.setAttribute('aria-current', 'page');
         const li = el('li');
         li.append(a);
         memberList.append(li);
@@ -185,7 +184,7 @@
     const user = read('pt-user', null);
     const loggedIn = !!(user && user.email);
     accountLinks.forEach((link) => {
-      link.setAttribute('href', loggedIn ? 'account.html' : 'login.html');
+      link.setAttribute('href', loggedIn ? PT.page('account') : PT.page('login'));
       link.setAttribute('aria-label', loggedIn ? '會員中心' : '會員登入');
     });
     renderMenuMember(loggedIn);
