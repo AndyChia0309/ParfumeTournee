@@ -432,7 +432,10 @@
 /* 07 顧客評論 */
 .fragrance-reviews { padding-inline: 40px; background: var(--shop-surface); }
 .review-layout { display: flex; flex-direction: column; gap: 40px; margin: 0 auto; }
-.review-summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+/* 桌機：平均分數置中，撰寫評論與左右切換維持在右側 */
+.review-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; }
+.review-summary > .review-score { grid-column: 2; }
+.review-summary > .review-actions { grid-column: 3; justify-self: end; }
 .review-score { display: flex; align-items: center; gap: 16px; }
 .review-average { font-size: 40px; line-height: 52px; font-weight: 600; color: var(--color-ink); }
 .review-score-meta { display: flex; flex-direction: column; gap: 4px; }
@@ -666,7 +669,8 @@
   .scent-timeline { display: flex; flex-direction: column; gap: 32px; }
   .scent-heading-en { font-size: 32px; line-height: 1.25; }
   .scent-heading-zh { font-size: 20px; line-height: 44px; letter-spacing: 4px; margin-right: -4px; }
-  .scent-timeline-body { height: auto; margin: 0; }
+  /* 內容維持靠左對齊，整組依內容寬度在畫面中置中（窄螢幕時撐滿可用寬度） */
+  .scent-timeline-body { height: auto; margin: 0 auto; width: fit-content; max-width: 100%; }
   .scent-timeline-list { display: flex; flex-direction: column; gap: 32px; }
   .scent-timeline-track, .scent-timeline-progress { left: 7px; top: 8px; height: calc(100% - 16px); }
   .scent-timeline-track { background: var(--shop-hairline); }
@@ -894,20 +898,27 @@
     min-width: 0;
     width: auto;
   }
+  /* 縮圖：四張等高、間距 8，剛好排滿主圖高度，不出現垂直捲軸 */
   .product-thumbnails {
     width: clamp(72px, 9vw, 146px);
     height: var(--product-gallery-height);
     padding-right: 0;
+    overflow: visible;
   }
   .product-thumb {
     width: 100%;
-    height: calc((var(--product-gallery-height) - 24px) / 4);
+    height: calc((var(--product-gallery-height) - 3 * 8px) / 4);
   }
-  .product-details { justify-content: center; gap: var(--product-desktop-gap); }
-  .product-heading { gap: 4px; }
+  /* 文字區同 Figma：與主圖等高，內容由頂端排到底部（標題貼齊上緣、加入購物車貼齊下緣） */
+  .product-details {
+    justify-content: space-between;
+    gap: var(--product-desktop-gap);
+    height: var(--product-gallery-height);
+  }
+  .product-heading { gap: clamp(4px, 2.2svh, 24px); }
   .product-heading__en {
-    font-size: clamp(36px, min(5.1svh, 4.5vw), 64px);
-    line-height: 1.15;
+    font-size: clamp(36px, min(6.67svh, 4.5vw), 72px);
+    line-height: 1.25;
     white-space: normal;
   }
   .product-heading__zh { line-height: 1.35; }
