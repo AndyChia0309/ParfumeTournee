@@ -1,0 +1,59 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 頁尾
+   全站共用頁尾
+   ========================================================= */
+
+/* =========================================================
+   Footer
+   ========================================================= */
+.site-footer {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 32px;
+  padding: 32px 80px;
+  background: var(--color-burgundy);
+  color: var(--color-rose-paper);
+}
+.footer-content {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 32px;
+  width: 100%; max-width: var(--content-max-width);
+}
+.footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; width: 320px; padding-right: 120px; }
+.footer-brand-link img { width: 149px; height: 130.9px; object-fit: contain; }
+.footer-tagline { font-size: 24px; line-height: 36px; white-space: nowrap; }
+.footer-brand-description { width: 240px; padding-top: 10px; font-size: 20px; line-height: 32px; }
+.footer-columns { display: contents; }
+.footer-group { display: flex; flex-direction: column; gap: 16px; padding-top: 32px; width: 188px; }
+.footer-columns .footer-group:nth-child(2), .footer-social { width: 192px; }
+.footer-group-title { font-weight: 400; font-size: 24px; line-height: 36px; color: var(--color-white); white-space: nowrap; }
+.footer-links a {
+  display: flex; align-items: center; width: fit-content; height: 44px;
+  font-size: 20px; line-height: 32px;
+  transition: color var(--duration-hover) var(--easing-standard);
+}
+.footer-links a:hover { color: var(--color-white); }
+.footer-links--social { display: flex; flex-direction: column; gap: 8px; }
+.footer-links--social a { gap: 8px; height: auto; }
+.footer-social-icon { display: block; width: 48px; height: 48px; }
+.footer-social-icon img { width: 48px; height: 48px; }
+.footer-divider {
+  width: 100%; max-width: var(--content-max-width); height: 1px; margin: 0;
+  border: 0; background: var(--color-rose-paper);
+}
+.footer-copyright { font-size: 16px; line-height: 26px; text-align: center; }
+
+@media (max-width: 1023px) {
+  /* Footer（Figma：Navigation / Footer 尺寸=Mobile，置中排版） */
+  .site-footer { padding: 48px 16px; }
+  .footer-content { flex-direction: column; gap: 40px; }
+  .footer-brand { align-items: center; width: 100%; padding-right: 0; }
+  .footer-tagline { width: 100%; white-space: normal; text-align: center; }
+  .footer-brand-description { height: 80px; }
+  .footer-columns { display: flex; align-items: flex-start; gap: 24px; width: 100%; }
+  .footer-group { align-items: center; }
+  .footer-columns .footer-group { flex: 1; width: auto; padding-top: 0; }
+  .footer-links { width: fit-content; }
+  .footer-social { width: 100%; padding-top: 0; }
+
+  /* Instagram、YouTube 橫排置中，間距 24 */
+  .footer-links--social { flex-direction: row; justify-content: center; align-items: center; gap: 24px; width: 100%; }
+}

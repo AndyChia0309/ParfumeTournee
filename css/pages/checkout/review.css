@@ -1,0 +1,53 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 確認／付款／完成
+   pages/checkout/confirm.html、payment.html、complete.html 的訂單明細與金額
+   ========================================================= */
+
+/* ---------- 確認／付款／完成頁 Checkout / Review ---------- */
+.order-review { display: grid; grid-template-columns: minmax(0, 794fr) minmax(320px, 576fr); gap: 30px; margin-top: 47px; align-items: stretch; }
+.order-detail { padding: 25px 36px 40px; }
+.order-detail .hairline { margin-top: 20px; }
+.order-detail__list { margin: 0; }
+.order-detail__row { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 14px 5px 14px 0; }
+.order-detail__row dt { flex-shrink: 0; font-size: 16px; color: var(--color-secondary); }
+.order-detail__row dd { margin: 0; font-size: 16px; line-height: 1.5; text-align: right; color: var(--color-ink); overflow-wrap: anywhere; }
+.order-detail__row--id { padding: 20px 5px 14px 0; border-bottom: 1px solid var(--color-hairline); margin-bottom: 14px; }
+.order-detail__row--id dd { font-size: 20px; font-weight: 600; color: var(--color-burgundy); }
+.order-detail__row--strong dd { font-weight: 600; color: var(--color-burgundy); }
+.order-detail__list + .hairline { margin-top: 14px; }
+.order-detail__note { margin-top: 40px; font-size: 16px; line-height: 1.6; color: var(--color-secondary); }
+
+.order-summary { padding: 25px 30px 30px; }
+.order-summary .hairline { margin-top: 22px; }
+.order-summary .summary-items { padding: 20px 0; gap: 16px; }
+.order-summary .summary-item { grid-template-columns: 114px 1fr; column-gap: 21px; min-height: 114px; }
+.order-summary .summary-item__image { width: 114px; height: 114px; }
+.order-summary .summary-item__name { padding-top: 15px; }
+.order-summary .summary-item__price { right: 3px; bottom: 6px; }
+.order-summary .hairline + .order-totals { margin-top: 0; }
+.order-totals { margin: 0; padding: 14px 3px 0 0; }
+.order-totals__row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+.order-totals__row dt { font-size: 16px; }
+.order-totals__row dd { margin: 0; font-size: 20px; }
+.order-totals__row--total { margin-top: 14px; padding-top: 26px; border-top: 1px solid var(--color-hairline); }
+.order-totals__row--total dt { font-size: 20px; font-weight: 600; }
+.order-totals__row--total dd { font-size: 24px; font-weight: 600; color: var(--color-burgundy); }
+.order-totals__row[hidden] { display: none; }
+
+.payment-status-error { color: var(--color-error) !important; }
+
+@media (max-width: 1023px) {
+  /* 確認／付款／完成 */
+  .order-review { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+  .order-detail { padding: 20px 16px 24px; }
+  .order-detail__row { padding-right: 0; flex-wrap: wrap; gap: 4px 16px; }
+
+  /* 地址類長字串：手機改為標籤在上、內容在下並靠左，避免換行後只剩一兩個字靠右 */
+  .order-detail__row--stack dd { flex-basis: 100%; text-align: left; }
+  .order-detail__note { margin-top: 20px; font-size: 15px; }
+  .order-summary { padding: 20px 16px 24px; }
+  .order-summary .summary-item { grid-template-columns: 80px 1fr; column-gap: 12px; min-height: 80px; }
+  .order-summary .summary-item__image { width: 80px; height: 80px; }
+  .order-summary .summary-item__name { padding-top: 0; font-size: 16px; line-height: 26px; }
+  .order-summary .summary-item__price { position: static; grid-column: 2; font-size: 16px; }
+}

@@ -1,0 +1,21 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 下滑提示
+   「往下捲動」文字與跳動箭頭（首頁、商品頁）
+   ========================================================= */
+
+/* Scroll hints */
+.scroll-hint {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 8px; font-size: 16px; line-height: 26px;
+  transition: opacity 0.3s var(--easing-standard), visibility 0.3s;
+}
+
+/* 往下捲動後隱藏（js/components/site-header.js） */
+.scroll-hint--down.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.scroll-hint-arrows { position: relative; width: 8px; height: 24px; }
+.scroll-hint-arrows img { position: absolute; left: -1.7px; width: 11.3px; height: 11.3px; }
+.scroll-hint-arrows img:nth-child(1) { top: -1.7px; }
+.scroll-hint-arrows img:nth-child(2) { top: 6.3px; }
+.scroll-hint-arrows img:nth-child(3) { top: 14.3px; }
+.scroll-hint--down .scroll-hint-arrows { animation: hint-down 1.8s ease-in-out infinite; }
+@keyframes hint-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }

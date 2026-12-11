@@ -1,0 +1,386 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 首頁
+   index.html：Hero、品牌故事、故事流程、角色介紹、線上互動、香水主視覺、關於我們
+   ========================================================= */
+
+/* =========================================================
+   Shared
+   ========================================================= */
+.section {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 120px 40px;
+}
+.section--dark { color: var(--color-white); }
+
+.brand-ornament { width: 100%; max-width: 619px; height: 40px; object-fit: cover; }
+
+/* =========================================================
+   01 Hero
+   ========================================================= */
+.home-hero {
+  position: relative;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px;
+  padding: calc(var(--header-height) + 24px) 40px 120px;
+}
+.home-hero-logo {
+  width: auto; height: min(579px, 54vh);
+  aspect-ratio: 658.75 / 579; object-fit: contain;
+  animation: fade-up 1.2s var(--easing-standard) both;
+}
+.home-hero-tagline { display: none; font-size: 16px; line-height: 26px; text-align: center; }
+.home-hero-actions {
+  display: flex; gap: 24px;
+  margin-top: 24px; /* 與上方 Logo 拉開距離（加上 Hero 的 32px gap） */
+  animation: fade-up 1.2s 0.25s var(--easing-standard) both;
+}
+.home-hero .scroll-hint {
+  position: absolute; left: 40px; bottom: 24px; /* 桌機：左下角（手機版另外置中） */
+  color: var(--color-ink-soft);
+}
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* =========================================================
+   02 Brand story
+   ========================================================= */
+.brand-story-layout {
+  display: flex; align-items: center; justify-content: center; gap: 80px;
+  width: 100%; max-width: var(--content-max-width);
+}
+.brand-story-artwork { position: relative; width: 401.1px; flex-shrink: 0; }
+.brand-story-artwork-backdrop {
+  position: absolute; left: 63px; top: 81px; width: 310px; height: 399.8px;
+  background: var(--color-paper);
+}
+.brand-story-illustration { position: relative; width: 100%; height: auto; aspect-ratio: 401.1 / 523.8; object-fit: cover; }
+.brand-story-copy {
+  display: flex; flex-direction: column; align-items: center; gap: 40px; /* 花紋與上方標題、下方文字距離相同 */
+  width: 619px; max-width: 100%;
+}
+.brand-story-copy .section-heading { gap: 24px; }
+.brand-story-ornament { display: block; width: 100%; line-height: 0; }
+.brand-story-ornament .brand-ornament { display: block; margin: 0 auto; }
+.brand-story-description {
+  width: 460px; max-width: 100%; padding-top: 0;
+  font-size: 20px; line-height: 32px; text-align: center;
+}
+
+/* =========================================================
+   03 Story flow
+   ========================================================= */
+.story-flow { background: var(--color-burgundy); }
+.story-flow-layout {
+  display: flex; flex-direction: column; align-items: center; gap: 80px;
+  width: 100%; max-width: var(--content-max-width);
+}
+.story-steps {
+  display: flex; align-items: flex-start; justify-content: center;
+  gap: clamp(64px, 11.7vw, 224px);
+  padding: 0 48px;
+}
+.story-step { display: flex; flex-direction: column; align-items: center; gap: 32px; width: 220px; }
+.story-carousel { position: relative; width: 100%; }
+.story-carousel__arrow, .story-carousel__dots { display: none; }
+.story-step-illustration {
+  width: 220px; height: 220px; object-fit: contain;
+  transition: transform 0.4s var(--easing-standard);
+}
+.story-step:hover .story-step-illustration { transform: translateY(-6px) rotate(-2deg); }
+.story-step-copy { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; padding: 0 16px; }
+.story-step:last-child .story-step-copy { padding: 0; }
+.story-step:last-child .story-step-divider { width: 185px; }
+.story-step-title { font-weight: 400; font-size: 24px; line-height: 36px; text-align: center; }
+.story-step-divider { display: block; width: 100%; height: 2px; border-top: 1px solid #bdbdbd; }
+.story-step-text { font-size: 20px; line-height: 32px; text-align: center; white-space: nowrap; }
+
+/* =========================================================
+   04 Character profile（等比例縮放的拼貼版面）
+   ========================================================= */
+.character-profile { gap: 80px; }
+.character-profile-layout {
+  container-type: inline-size;
+  position: relative;
+  width: 100%; max-width: var(--content-max-width);
+  aspect-ratio: 1440 / 624.56;
+}
+.character-portrait {
+  position: absolute; z-index: 1;
+  left: 43.04%; top: 5.99%; width: 13.93%;
+}
+.character-illustration { width: 100%; height: auto; aspect-ratio: 200.614 / 517.408; object-fit: cover; }
+.character-portrait-ribbon {
+  position: absolute; z-index: 2;
+  left: 17.69%; top: 5.79%; width: 64.63%; height: 86.59%;
+  object-fit: cover; pointer-events: none;
+}
+.character-traits { position: absolute; inset: 0; z-index: 3; }
+.character-trait {
+  position: absolute;
+  width: 19.98%; height: 31.46%;
+  overflow: hidden;
+  display: flex; justify-content: center;
+  transform: rotate(var(--rot, 0deg));
+  transition: transform 0.35s var(--easing-standard);
+}
+.character-trait::before {
+  content: "";
+  position: absolute; left: -24.5%; top: -22.73%; width: 149%; height: 145.47%;
+  background: url("../../assets/images/trait-cloud.png") center / 100% 100% no-repeat;
+  background-image: image-set(url("../../assets/images/trait-cloud.avif") type("image/avif"), url("../../assets/images/trait-cloud.png") type("image/png"));
+}
+.character-trait:hover { transform: rotate(var(--rot, 0deg)) scale(1.05); }
+.character-trait span {
+  position: absolute; top: 43.45%;
+  padding: 0.278cqw;
+  border-radius: var(--radius-full);
+  background: var(--color-paper);
+  font-size: max(11px, 1.111cqw); line-height: 1.625;
+  white-space: nowrap;
+}
+.character-trait--sleepy      { left: 20.08%; top: 1.97%; }
+.character-trait--relaxed     { left: 59.90%; top: 0.07%; }
+.character-trait--sensitive   { left: 1.33%;  top: 43.78%; --rot: -8.97deg; }
+.character-trait--appearance  { left: 77.50%; top: 33.27%; --rot: 10.02deg; }
+.character-trait--willful     { left: 24.42%; top: 59.77%; --rot: 11.01deg; }
+.character-trait--imaginative { left: 61.03%; top: 64.27%; --rot: -11.01deg; }
+
+/* =========================================================
+   05 Interactive story
+   ========================================================= */
+.interactive-story { background: var(--color-burgundy-soft); overflow: hidden; }
+.interactive-story-decoration {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; mix-blend-mode: hard-light; opacity: 0.36;
+  pointer-events: none;
+}
+.interactive-story-layout {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 24px;
+  width: 100%; max-width: var(--content-max-width);
+}
+.interactive-preview { width: 659.3px; max-width: 100%; height: auto; aspect-ratio: 659.3 / 494.5; object-fit: cover; }
+.interactive-story-actions { display: flex; flex-direction: column; align-items: center; gap: 40px; width: 100%; max-width: 360px; }
+.interactive-story-description { font-size: 20px; line-height: 32px; text-align: center; white-space: nowrap; }
+
+/* =========================================================
+   06 Fragrance hero
+   ========================================================= */
+.fragrance-hero { background: #5e1317; overflow: hidden; }
+.fragrance-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* 模糊已預先做在 fragrance-bg-blur 圖檔裡，這層只負責酒紅色調，避免捲動時即時運算整個畫面的 blur */
+.fragrance-hero-overlay {
+  position: absolute; inset: 0;
+  background: rgba(94, 19, 23, 0.4);
+}
+.fragrance-hero-content {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 24px;
+  width: 100%; max-width: 727px;
+  padding: 48px 32px;
+  border-radius: 40px;
+  background: var(--color-burgundy);
+}
+.fragrance-hero-content .section-heading { gap: 16px; }
+.fragrance-description { padding-top: 5px; font-size: 20px; line-height: 32px; text-align: center; }
+
+/* =========================================================
+   07 About us
+   ========================================================= */
+.about-us { gap: 80px; padding-left: 0; padding-right: 0; }
+.about-us-exhibition {
+  position: relative; width: 100%; overflow: hidden;
+  aspect-ratio: 1920 / 643.594;
+}
+.about-us-exhibition img {
+  position: absolute; left: 0; top: -15.37%;
+  width: 100%; height: 120.54%; max-width: none;
+}
+
+/* Reveal on scroll */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--easing-standard), transform 0.8s var(--easing-standard); }
+.reveal.is-visible { opacity: 1; transform: none; }
+.story-steps .reveal:nth-child(2) { transition-delay: 0.12s; }
+.story-steps .reveal:nth-child(3) { transition-delay: 0.24s; }
+
+@media (max-width: 1439px) {
+  .brand-story-layout { gap: 56px; }
+}
+
+@media (max-width: 1023px) {
+  .section { min-height: 0; padding: 64px 16px; gap: 24px; }
+
+  .brand-ornament { width: 280px; height: 18px; }
+
+  /* Hero */
+  /* 手機版 Hero 占滿一個視窗高度（svh：網址列顯示時也完整可見），下滑提示固定在畫面底部 */
+  .home-hero { min-height: 100vh; min-height: 100svh; padding: calc(var(--header-height) + 24px) 16px calc(88px + env(safe-area-inset-bottom)); gap: 32px; }
+
+  /* Logo 與下方按鈕同寬（按鈕最寬 420px）；矮螢幕時依剩餘高度縮小，維持一個視窗高 */
+  .home-hero-logo {
+    width: min(100%, 420px, calc((100svh - var(--header-height) - 24px - 88px - 64px - 24px - 108px - env(safe-area-inset-bottom)) * 658.75 / 579));
+    height: auto;
+  }
+  .home-hero-tagline { display: block; }
+
+  /* 按鈕寬度貼合文字（左右留 32px），兩顆等寬置中 */
+  .home-hero-actions { display: grid; grid-auto-rows: 48px; gap: 12px; width: auto; justify-items: stretch; }
+  .home-hero-actions .button { width: auto; padding: 0 32px; }
+
+  /* 手機與桌機統一：文字＋三個跳動箭頭，僅字級略小 */
+  .home-hero .scroll-hint { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); gap: 4px; padding: 4px; color: var(--color-ink-soft); font-size: 14px; line-height: 22px; }
+
+  /* Brand story */
+  .brand-story-layout, .brand-story-copy { display: contents; }
+  .brand-story-copy .section-heading { order: -1; }
+  .brand-story-artwork { width: 200px; }
+  .brand-story-artwork-backdrop { left: 15.7%; top: 15.5%; width: 77.3%; height: 76.3%; }
+  .brand-story-description { width: 100%; max-width: 460px; padding: 0; font-size: 16px; line-height: 26px; }
+
+  /* Story flow */
+  .story-flow-layout { gap: 24px; }
+  .story-steps { flex-direction: column; align-items: center; gap: 40px; padding: 0; width: 100%; }
+  .story-step { width: 100%; gap: 12px; }
+  .story-step-illustration { width: 140px; height: 140px; }
+  .story-step-copy, .story-step:last-child .story-step-copy { gap: 0; padding: 0; }
+  .story-step-title { font-size: 20px; line-height: 32px; font-weight: 600; }
+  .story-step-divider { display: none; }
+  .story-step-text { font-size: 16px; line-height: 26px; white-space: normal; margin-top: 12px; }
+
+  /* Character profile：改為插畫＋標籤列表 */
+  .character-profile-layout {
+    aspect-ratio: auto; container-type: normal;
+    display: flex; flex-direction: column; align-items: center; gap: 24px;
+  }
+  .character-portrait { position: static; width: 120px; }
+  .character-portrait-ribbon { display: none; }
+  .character-traits {
+    position: static;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    max-width: 420px;
+  }
+  .character-trait {
+    position: static; width: auto; height: auto; overflow: visible;
+    transform: none !important;
+    padding: 8px 16px; border-radius: var(--radius-full);
+    background: var(--color-rose-paper);
+  }
+  .character-trait::before { display: none; }
+  .character-trait span { position: static; padding: 0; background: none; font-size: 16px; line-height: 26px; }
+
+  /* Interactive */
+  .interactive-story-layout { gap: 24px; }
+  .interactive-preview { width: 100%; max-width: 560px; }
+  .interactive-story-actions { gap: 24px; max-width: none; }
+  .interactive-story-description { font-size: 16px; line-height: 26px; white-space: normal; }
+
+  /* Fragrance */
+  .fragrance-hero { padding: 160px 16px 48px; }
+
+  /* 酒紅色遮罩：手機同桌機（rgba(94,19,23,.4)） */
+  .fragrance-hero-content { max-width: 480px; gap: 16px; padding: 32px 24px; border-radius: 24px; opacity: 0.94; }
+  .fragrance-hero-content .section-heading__en { color: var(--color-rose-paper); }
+  .fragrance-hero-content .section-heading__zh { color: var(--color-on-burgundy) !important; }
+  .fragrance-hero-content .brand-ornament { display: none; }
+  .fragrance-description { padding: 0; font-size: 16px; line-height: 26px; color: var(--color-on-burgundy); }
+
+  /* About */
+  .about-us { padding: 64px 16px; }
+  .about-us-exhibition { aspect-ratio: 343 / 220; }
+  .about-us-exhibition img { top: 0; height: 100%; object-fit: cover; object-position: center; }
+
+  /* 首頁各區塊（同桌機）：至少一個視窗高，上下留白相同，內容垂直置中；
+       內容較高的區塊依視窗高度縮小插圖，盡量放進一個畫面（放不下時區塊自然變高） */
+  .site-content > .section {
+    --avail: calc(100svh - 2 * (var(--header-height) + 16px));
+    min-height: 100vh; min-height: 100svh;
+    padding-block: calc(var(--header-height) + 16px);
+    justify-content: center;
+  }
+  .site-content > .fragrance-hero { padding-inline: 16px; }
+
+  /* 故事流程改為左右滑動後內容不多，不必撐滿一個視窗高 */
+  .site-content > .story-flow { min-height: 0; padding-block: 64px; }
+
+  /* 故事流程：手機改為水平滑動，一次一個階段，左右箭頭＋頁點 */
+  .story-flow-layout { gap: 32px; }
+  .story-steps {
+    flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .story-steps::-webkit-scrollbar { display: none; }
+  .story-step { flex: 0 0 100%; scroll-snap-align: center; gap: 16px; padding: 0 48px; }
+  .story-steps .story-step.reveal { opacity: 1; transform: none; }
+  /* 畫面外的卡片也要看得到 */
+  .story-step-illustration { width: min(200px, 56vw); height: auto; aspect-ratio: 1; }
+  .story-step-text { margin-top: 8px; }
+  .story-carousel__arrow {
+    position: absolute; top: calc(min(200px, 56vw) / 2); transform: translateY(-50%);
+    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.45); border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.1); color: var(--color-on-burgundy, #fff);
+    cursor: pointer; transition: opacity 0.2s, background-color 0.2s;
+  }
+  .story-carousel__arrow:active { background: rgba(255, 255, 255, 0.22); }
+  .story-carousel__arrow:disabled { opacity: 0.3; cursor: default; }
+  .story-carousel__arrow--prev { left: 0; }
+  .story-carousel__arrow--next { right: 0; }
+  .story-carousel__dots { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
+  .story-carousel__dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); transition: width 0.25s, background-color 0.25s; }
+  .story-carousel__dots span.is-current { width: 18px; border-radius: 3px; background: #fff; }
+
+  /* 434px ≈ 標題＋特質標籤與間距的固定高度 */
+  .character-profile { gap: 16px; }
+  .character-portrait { width: clamp(80px, calc((var(--avail) - 434px) * 200.614 / 517.408), 120px); }
+  .interactive-preview { width: min(100%, 560px, calc((var(--avail) - 230px) * 659.3 / 494.5)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+}
+
+@media (min-width: 1024px) {
+  .site-content > :is(.section, .home-hero) {
+    min-height: 100svh;
+    padding-block: calc(var(--header-height) + var(--viewport-gutter)) var(--viewport-gutter);
+  }
+
+  /* 底部多留空間，讓 Logo＋按鈕整組往上移，也和下滑提示拉開距離 */
+  .site-content > .home-hero { --hero-bottom: max(40px, var(--viewport-gutter)); padding-bottom: var(--hero-bottom); }
+
+  /* 桌機：由上到下 Logo → 按鈕 → 下滑提示，提示與按鈕的距離同 Logo 與按鈕（56px） */
+  .home-hero .scroll-hint { position: static; margin-top: 24px; }
+
+  /* 矮螢幕時 Logo 依剩餘高度縮小，維持一個視窗高
+       （266px = 隱藏標題 gap 32＋間距 56＋按鈕 48＋間距 56＋提示 74） */
+  .home-hero-logo { height: min(579px, 51svh, calc(100svh - var(--header-height) - var(--viewport-gutter) - var(--hero-bottom) - 266px)); }
+
+  /* 品牌故事：上下留白相同，左右兩欄內容垂直置中於視窗正中央；矮螢幕時插畫依高度縮小以維持一個視窗高 */
+  /* 首頁各區塊（Hero 除外）：上下留白相同，內容垂直置中於視窗正中央 */
+  .site-content > .section { padding-block: calc(var(--header-height) + var(--viewport-gutter)); }
+
+  /* 內容較高的區塊依視窗高度縮放，讓每個區塊都能完整放進一個畫面
+       --avail：扣掉上下留白後的可用高度；--sgap：標題與內容的間距（矮螢幕自動縮小）；
+       --hd：區塊標題（英文＋中文）高度 */
+  .site-content {
+    --avail: calc(100svh - 2 * (var(--header-height) + var(--viewport-gutter)));
+    --sgap: clamp(32px, 5svh, 80px);
+    --hd: 146px;
+  }
+  .story-flow-layout, .character-profile, .about-us { gap: var(--sgap); }
+  .story-step-illustration { width: min(220px, calc(var(--avail) - var(--hd) - var(--sgap) - 200px)); height: auto; aspect-ratio: 1; }
+  .character-profile-layout { max-width: min(var(--content-max-width), calc((var(--avail) - var(--hd) - var(--sgap)) * 1440 / 624.56)); }
+  .interactive-story-actions { gap: 24px; }
+
+  /* 鏡框插圖：在一個畫面內盡量放大（扣掉標題、兩段間距 24px 與按鈕區），最大為原尺寸 659px */
+  .interactive-preview { width: min(659.3px, calc((var(--avail) - var(--hd) - 48px - 118px) * 659.3 / 494.5)); }
+  .about-us-exhibition { width: min(100%, calc((var(--avail) - var(--hd) - var(--sgap)) * 1920 / 643.594)); }
+  .fragrance-hero-content { padding-block: clamp(24px, 4svh, 48px); }
+  .brand-story-artwork { width: min(401.1px, calc((100svh - 2 * (var(--header-height) + var(--viewport-gutter))) * 401.1 / 523.8)); }
+  .brand-story-artwork-backdrop { left: 15.7%; top: 15.5%; width: 77.3%; height: 76.3%; }
+}

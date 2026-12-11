@@ -1,0 +1,26 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 區塊標題
+   英文花體＋中文字距標題（首頁、線上互動章節）
+   ========================================================= */
+
+.section-heading { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.section-heading__en {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: 72px; line-height: 90px;
+  color: var(--color-accent);
+}
+.section-heading__en--burgundy { color: var(--color-burgundy); }
+.section-heading__zh {
+  font-weight: 400; font-size: 40px; line-height: 56px;
+  letter-spacing: 28.4px; margin-right: -28.4px; /* 抵銷最後一字的字距，讓文字置中 */
+  color: var(--color-ink);
+}
+.section-heading--light .section-heading__en,
+.section-heading--light .section-heading__zh { color: var(--color-white); }
+.section-heading__zh--rose { color: var(--color-rose-paper) !important; }
+
+@media (max-width: 1023px) {
+  .section-heading { gap: 4px !important; }
+  .section-heading__en { font-size: 32px; line-height: 1.25; }
+  .section-heading__zh { font-size: 20px; line-height: 1.5; letter-spacing: 4px; margin-right: -4px; }
+}

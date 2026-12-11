@@ -1,0 +1,40 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 設計變數
+   顏色、字體、尺寸、動態等全站共用的 CSS 變數（取自 Figma 設計系統）
+   ========================================================= */
+
+:root {
+  /* Color */
+  --color-paper: #f4efea;
+  --color-rose-paper: #f5e5d6;
+  --color-ink: #362926;
+  --color-ink-soft: #404040;
+  --color-secondary: #66524c;
+  --color-accent: #984444;
+  --color-burgundy: #611317;
+  --color-burgundy-soft: #712125;
+  --color-on-burgundy: #fff8ef;
+  --color-white: #ffffff;
+
+  /* Type */
+  --font-zh: "GenRyuMin2 TW", "GenRyuMin TW", "源流明體", "Noto Serif TC", "Songti TC", serif;
+  --font-display: "MonteCarlo", cursive;
+
+  /* Space & layout */
+  --content-max-width: 1440px;
+  --header-height: 88px;
+  --radius-full: 999px;
+
+  /* Motion */
+  --duration-hover: 150ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 1023px) {
+  /* Tablet & mobile：< 1024px 使用手機版選單 */
+  :root { --header-height: 72px; }
+}
+
+@media (min-width: 1024px) {
+  :root { --viewport-gutter: clamp(16px, 3svh, 40px); }
+}

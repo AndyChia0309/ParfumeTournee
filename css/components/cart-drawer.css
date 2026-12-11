@@ -1,8 +1,8 @@
 /* =========================================================
    香水夢遊 Parfum Tournée — 側邊購物車（Cart / Drawer）
-   全站共用：點頁首購物車圖示時由右側滑出；「查看完整購物車」才進入 cart.html。
-   依賴 style.css 的 :root 設計值與 .button / .button--primary。
-   搭配 js/cart-drawer.js（面板標記由 JS 自動補上）。
+   全站共用：點頁首購物車圖示時由右側滑出；「查看完整購物車」才進入購物車頁。
+   依賴 css/base/tokens.css 的設計值與 css/components/button.css 的 .button / .button--primary。
+   搭配 js/components/cart-drawer.js（面板標記由 JS 自動補上）。
    ========================================================= */
 .cart-drawer-root {
   --shop-surface: #fcf9f5;
@@ -140,7 +140,7 @@
 .cart-drawer__empty-text { font-size: 16px; line-height: 26px; color: var(--color-secondary); }
 .cart-drawer__shop { width: 100%; margin-top: 16px; }
 /* 開啟時鎖住背景捲動。捲軸消失會讓整頁變寬、重新排版而閃一下，
-   所以用等寬的 padding 補回（寬度由 js/cart-drawer.js 量測後寫入），固定定位的頁首與購買列一起補 */
+   所以用等寬的 padding 補回（寬度由 js/components/cart-drawer.js 量測後寫入），固定定位的頁首與購買列一起補 */
 html.has-cart-drawer { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
 html.has-cart-drawer .site-header,
 html.has-cart-drawer .buy-bar { right: var(--scrollbar-compensation, 0px); }

@@ -1,0 +1,183 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 頁首
+   桌機導覽列、購物車徽章、手機版全螢幕選單（js/components/site-header.js）
+   ========================================================= */
+
+/* =========================================================
+   Header（glass/header）
+   ========================================================= */
+.site-header {
+  position: fixed; inset: 0 0 auto 0; z-index: 100;
+  padding: 16px 40px;
+  pointer-events: none;
+  transition: transform 0.35s var(--easing-standard);
+}
+
+/* 桌機往下捲動時收合（js/components/site-header.js 切換） */
+.site-header.is-collapsed { transform: translateY(calc(-100% - 8px)); }
+.primary-nav {
+  pointer-events: auto;
+  position: relative;
+  display: flex; align-items: center; gap: 16px;
+  max-width: var(--content-max-width); height: 56px; margin: 0 auto;
+  padding: 8px 32px;
+  border: 1px solid transparent; /* 佔位 1px，與 Figma 描邊計入排版一致；實際描邊由 ::before 繪製 */
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.56) 50%, rgba(255,255,255,0.46) 100%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 8px 24px rgba(54, 41, 38, 0.08);
+  transition: background 0.3s var(--easing-standard);
+}
+
+/* 1px 漸層描邊（Figma：白 90% → 25%，由上而下，描邊在內側） */
+.primary-nav::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1;
+  padding: 1px; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.25));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.header-brand-link { display: flex; align-items: center; width: 104px; height: 44px; }
+.header-brand-mark { width: 48px; height: 30.4px; object-fit: cover; }
+.primary-nav-list {
+  flex: 1; display: flex; justify-content: center; gap: 48px;
+}
+.primary-nav-list a {
+  display: flex; align-items: center; justify-content: center;
+  width: 96px; height: 44px; padding: 0 8px;
+  font-size: 20px; line-height: 32px; color: var(--color-ink);
+  transition: color var(--duration-hover) var(--easing-standard);
+}
+.primary-nav-list a:hover,
+.primary-nav-list a[aria-current="true"] { color: var(--color-accent); }
+.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 104px; }
+.header-icon-link {
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: var(--radius-full);
+  transition: background-color var(--duration-hover) var(--easing-standard);
+}
+.header-icon-link:hover { background: rgba(97, 19, 23, 0.06); }
+.header-icon-link img { width: 24px; height: 24px; }
+
+@media (min-width: 1024px) {
+  /* Figma：購物車 48×44（左內距 12）、會員 48×44 */
+  .header-icon-link { width: 48px; }
+  .header-cart-link { padding-left: 4px; }
+}
+
+/* 深色區塊上的頁首（Figma：背景=深色；js/components/site-header.js 依頁首下方的區塊切換） */
+.header-icon-link { position: relative; }
+.header-cart-link { --header-icon: url("../../assets/icons/cart.svg"); }
+.header-account-link { --header-icon: url("../../assets/icons/account.svg"); }
+.menu-toggle { --header-icon: url("../../assets/icons/menu.svg"); }
+.site-header--on-dark .primary-nav {
+  background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.06) 100%);
+}
+.site-header--on-dark .primary-nav::before { background: linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0.1)); }
+.site-header--on-dark .primary-nav-list a { color: var(--color-on-burgundy); }
+.site-header--on-dark .primary-nav-list a:hover,
+.site-header--on-dark .primary-nav-list a[aria-current] { color: var(--color-rose-paper); text-decoration: underline; text-underline-offset: 6px; }
+.site-header--on-dark .header-icon-link:hover { background: rgba(255, 248, 239, 0.12); }
+.site-header--on-dark .header-icon-link img { visibility: hidden; }
+.site-header--on-dark .header-icon-link::after {
+  content: ""; position: absolute; top: 10px; left: calc(50% - 12px); width: 24px; height: 24px;
+  background: var(--color-on-burgundy);
+  -webkit-mask: var(--header-icon) center / 24px 24px no-repeat;
+  mask: var(--header-icon) center / 24px 24px no-repeat;
+}
+
+@media (min-width: 1024px) {
+  .site-header--on-dark .header-cart-link::after { left: 14px; }
+}
+.menu-toggle { display: none; }
+
+/* 購物車數量徽章（js/components/site-header.js 產生） */
+.header-cart-link { position: relative; }
+.cart-badge {
+  position: absolute; top: 2px; right: 0;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-burgundy); color: var(--color-on-burgundy);
+  font-size: 11px; line-height: 18px; font-weight: 700; text-align: center;
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+.cart-badge[hidden] { display: none; }
+
+/* 手機版選單（Figma：Navigation / Mobile Menu）
+   全螢幕、由右滑入 300ms；結構由 js/components/site-header.js 產生，並移到 <body> 底下 */
+.mobile-menu {
+  position: fixed; inset: 0; z-index: 170;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--color-paper);
+  transform: translateX(100%);
+  transition: transform 0.3s var(--easing-exit, var(--easing-standard));
+}
+.mobile-menu[hidden] { display: none; }
+.mobile-menu.is-open { transform: none; transition-timing-function: var(--easing-enter, var(--easing-standard)); }
+.mobile-menu__inner {
+  display: flex; flex-direction: column; gap: 32px;
+  min-height: 100%;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+}
+.mobile-menu__header {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 72px; padding: 0 16px 0 32px; flex-shrink: 0;
+}
+.mobile-menu__brand { display: flex; align-items: center; padding: 8px 0; }
+.mobile-menu__brand img { width: 48px; height: 30px; }
+.mobile-menu__close {
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: var(--radius-full);
+  color: var(--color-ink);
+  transition: background-color var(--duration-hover) var(--easing-standard);
+}
+.mobile-menu__close:hover { background: rgba(97, 19, 23, 0.06); }
+.mobile-nav-list { padding: 0 32px; }
+.mobile-nav-link {
+  display: flex; flex-direction: column;
+  padding: 16px 0;
+  border-bottom: 1px solid #d8c8bc;
+}
+.mobile-nav-link__en {
+  font-family: var(--font-display); font-size: 24px; line-height: 36px; font-weight: 400;
+  color: var(--color-accent);
+}
+.mobile-nav-link__zh { font-size: 24px; line-height: 36px; font-weight: 600; color: var(--color-ink); }
+.mobile-nav-link[aria-current] .mobile-nav-link__zh,
+.mobile-nav-link:hover .mobile-nav-link__zh { color: var(--color-accent); }
+.mobile-menu__member { display: flex; flex-direction: column; gap: 4px; margin-bottom: 33px; padding: 0 32px; }
+.mobile-menu__label { font-size: 13px; line-height: 21px; font-weight: 400; color: var(--color-secondary); }
+.mobile-menu__links { display: flex; flex-direction: column; gap: 4px; }
+.mobile-menu__link { display: flex; align-items: center; min-height: 44px; font-size: 16px; line-height: 26px; color: var(--color-ink); }
+.mobile-menu__link[aria-current],
+.mobile-menu__link:hover { color: var(--color-accent); }
+.mobile-menu__social { display: flex; gap: 24px; margin-top: auto; padding: 0 32px; }
+.mobile-menu__social a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: 13px; line-height: 21px; color: var(--color-ink-soft);
+}
+
+/* 鎖住背景捲動，並用等寬 padding 補回消失的捲軸，避免整頁變寬閃一下（寬度由 js/components/site-header.js 寫入） */
+html.has-mobile-menu { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
+html.has-mobile-menu .site-header,
+html.has-mobile-menu .buy-bar { right: var(--scrollbar-compensation, 0px); }
+
+@media (min-width: 1024px) {
+  .mobile-menu { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu { transition: none; }
+}
+
+@media (max-width: 1023px) {
+  .site-header { padding: 12px 16px; }
+  .primary-nav { height: 48px; padding: 0 8px 0 20px; justify-content: space-between; }
+  .header-brand-link { width: auto; height: 46px; }
+  .primary-nav-list, .header-account-link { display: none; }
+  .header-actions { width: auto; gap: 0; }
+  .menu-toggle { display: flex; }
+}

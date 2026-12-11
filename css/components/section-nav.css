@@ -1,0 +1,65 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 區塊圓點導覽
+   畫面左側的區塊圓點導覽（首頁、商品頁）
+   ========================================================= */
+
+/* =========================================================
+   Section dots nav
+   ========================================================= */
+.section-nav {
+  position: fixed; left: 16px; top: 50%; z-index: 90;
+  transform: translateY(-50%);
+}
+.section-nav-list a {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px;
+}
+.section-nav__dot {
+  width: 8px; height: 8px;
+  background: url("../../assets/icons/nav-dot.svg") center / 100% 100% no-repeat;
+  transition: transform var(--duration-hover) var(--easing-standard);
+}
+.section-nav-list a:hover .section-nav__dot { transform: scale(1.25); }
+.section-nav-list a.is-active .section-nav__dot {
+  width: 10px; height: 10px;
+  background-image: url("../../assets/icons/nav-dot-active.svg");
+}
+
+/* 只顯示圓點（區塊名稱保留在 aria-label 給螢幕閱讀器）；
+   外框與鏡面玻璃效果同上方導覽列 .primary-nav，在深色區塊上也維持淺色底，圓點不需反白 */
+.section-nav-list {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 6px 0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.56) 50%, rgba(255,255,255,0.46) 100%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 8px 24px rgba(54, 41, 38, 0.08);
+}
+.section-nav-list a { width: 40px; height: 36px; }
+
+/* 滑鼠移上（或鍵盤聚焦）時，在圓點右側顯示區塊標題小標籤，樣式同導覽列玻璃 */
+.section-nav-list a::after {
+  content: attr(data-label);
+  position: absolute; left: calc(100% + 12px); top: 50%;
+  padding: 4px 14px; width: max-content;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.74) 100%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(54, 41, 38, 0.1);
+  color: var(--color-burgundy);
+  font-size: 14px; line-height: 22px; font-weight: 600;
+  opacity: 0; transform: translate(-4px, -50%);
+  pointer-events: none;
+  transition: opacity 0.18s var(--easing-standard), transform 0.18s var(--easing-standard);
+}
+.section-nav-list a:hover::after,
+.section-nav-list a:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+
+@media (max-width: 1023px) {
+  .section-nav { display: none; }
+}

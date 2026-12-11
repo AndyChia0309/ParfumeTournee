@@ -1,0 +1,118 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 購物共用
+   商品頁與購物車共用：設計變數、區塊標題、欄位、數量增減、勾選框
+   ========================================================= */
+
+.shop-page {
+  --shop-surface: #fcf9f5;
+  --shop-hairline: #d8c8bc;
+  --shop-field-border: #8c776c;
+  --shop-rose-dust: #873f4a;
+  --shop-hero-bg: #faf9f7;
+  --shop-hero-ink: #5c181a;
+  --shop-thumb-dim: rgba(227, 227, 227, 0.7);
+}
+
+/* 頁首：目前頁面、購物車徽章 */
+.shop-page .primary-nav-list a[aria-current] { color: var(--color-accent); }
+.header-cart-link { position: relative; }
+.cart-badge {
+  position: absolute; top: 2px; right: 0;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-burgundy); color: var(--color-on-burgundy);
+  font-size: 11px; line-height: 18px; font-weight: 700; text-align: center;
+  box-shadow: 0 0 0 2px var(--shop-surface);
+}
+.cart-badge.is-bump { animation: badge-bump 0.4s var(--easing-standard); }
+@keyframes badge-bump { 50% { transform: scale(1.25); } }
+
+.desktop-br { display: inline; }
+
+/* picture 為 display:contents 時，<source> 不可成為 grid/flex 項目 */
+.shop-page picture > source { display: none; }
+.shop-page [hidden] { display: none !important; }
+
+/* 共用：區塊標題（英文花體＋中文字距標題） */
+.shop-heading { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.shop-heading__en {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: 72px; line-height: 90px; color: var(--color-accent);
+}
+.shop-heading__zh {
+  font-weight: 600; font-size: 40px; line-height: 56px;
+  letter-spacing: 28px; margin-right: -28px; color: var(--color-ink);
+}
+
+/* 共用：欄位標籤、提示 */
+.field-label { display: block; padding: 0; font-size: 15px; line-height: 24px; font-weight: 600; color: var(--color-ink); }
+.field-hint { min-height: 0; font-size: 14px; line-height: 22px; color: var(--color-accent); }
+.field-hint:empty { display: none; }
+
+/* 共用：Button / Primary 大尺寸、停用 */
+.button--lg { height: 54px; font-size: 16px; letter-spacing: 1.2px; }
+.button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: var(--radius-full); }
+.button--primary.is-disabled,
+.button--primary[aria-disabled="true"] { opacity: 0.49; cursor: not-allowed; }
+.button--primary.is-disabled:hover { background: var(--color-burgundy); }
+
+/* 共用：Shop / QuantityStepper */
+.quantity-stepper {
+  display: grid; grid-template-columns: 48px 1fr 48px;
+  width: 150px; height: 44px;
+  /* 用內側外框取代 border：外觀相同，但按鈕可點高度從 42px 變成完整的 44px */
+  border: 0; border-radius: 22px;
+  outline: 1px solid var(--shop-hairline); outline-offset: -1px;
+  background: var(--shop-surface);
+  overflow: hidden;
+}
+.quantity-stepper__btn {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%;
+  font-size: 20px; font-weight: 600; color: var(--color-accent);
+  transition: background-color var(--duration-hover) var(--easing-standard);
+}
+.quantity-stepper__btn:hover { background: var(--color-rose-paper); }
+.quantity-stepper__btn:focus-visible { outline-offset: -3px; }
+.quantity-stepper__btn.is-limit { opacity: 0.35; }
+.quantity-stepper__btn.is-limit:hover { background: none; }
+.quantity-stepper__btn[data-step="-1"] { border-right: 1px solid var(--shop-hairline); }
+.quantity-stepper__btn[data-step="1"] { border-left: 1px solid var(--shop-hairline); }
+.quantity-stepper__value {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--color-ink);
+}
+
+/* 共用：Form / Checkbox */
+.checkbox { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.checkbox input { position: absolute; left: 0; top: 50%; width: 44px; height: 44px; margin: 0; transform: translateY(-50%); opacity: 0; cursor: pointer; }
+.checkbox__box {
+  flex-shrink: 0; width: 20px; height: 20px; margin-right: 24px;
+  border: 1.5px solid var(--shop-field-border); border-radius: 4px;
+  background: var(--shop-surface) center / 14px 14px no-repeat;
+  transition: background-color var(--duration-hover), border-color var(--duration-hover);
+}
+.checkbox input:checked + .checkbox__box {
+  border-color: var(--color-burgundy);
+  background-color: var(--color-burgundy);
+  background-image: url("../../../assets/icons/shop/check.svg");
+}
+.checkbox input:indeterminate + .checkbox__box {
+  border-color: var(--color-burgundy);
+  background: var(--color-burgundy) linear-gradient(#fff, #fff) center / 10px 2px no-repeat;
+}
+.checkbox input:focus-visible + .checkbox__box { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.checkbox:hover .checkbox__box { border-color: var(--color-burgundy); }
+
+/* 內頁 main：留出固定頁首 */
+.shop-main { display: block; }
+
+@media (max-width: 1023px) {
+  .desktop-br { display: none; }
+  .cart-badge { top: 0; right: -2px; }
+
+  .shop-heading { gap: 4px; }
+  .shop-heading__en { font-size: 32px; line-height: 1.25; }
+  .shop-heading__zh { font-size: 20px; line-height: 1.5; letter-spacing: 4px; margin-right: -4px; }
+  .checkbox__box { margin-right: 12px; }
+}

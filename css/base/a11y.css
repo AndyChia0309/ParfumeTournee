@@ -1,0 +1,26 @@
+/* =========================================================
+   香水夢遊 Parfum Tournée — 無障礙與觸控輔助
+   螢幕閱讀器專用文字、跳到主要內容連結、擴大點擊範圍、取消雙擊縮放延遲
+   ========================================================= */
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.skip-link {
+  position: fixed; left: 16px; top: -60px; z-index: 200;
+  padding: 8px 16px; background: var(--color-burgundy); color: var(--color-white);
+  border-radius: 8px; font-size: 16px; transition: top 0.2s;
+}
+.skip-link:focus { top: 16px; }
+
+/* 擴大小型連結的點擊範圍：外觀與排版不變，只把可點區域補到至少 44×44 */
+:where(.breadcrumb a, .checkout-breadcrumb a, .text-link, .cart-item__remove, .scroll-hint) { position: relative; }
+.breadcrumb a::after, .checkout-breadcrumb a::after, .text-link::after, .cart-item__remove::after, .scroll-hint::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: max(100%, 44px); height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* 手機點擊：取消雙擊縮放的等待，點下去立即反應（不影響兩指縮放） */
+:where(a, button, input, select, textarea, label, summary, [role="tab"]) { touch-action: manipulation; }
