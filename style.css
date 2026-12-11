@@ -364,9 +364,7 @@ html.has-mobile-menu .buy-bar { right: var(--scrollbar-compensation, 0px); }
 .scroll-hint-arrows img:nth-child(2) { top: 6.3px; }
 .scroll-hint-arrows img:nth-child(3) { top: 14.3px; }
 .scroll-hint--down .scroll-hint-arrows { animation: hint-down 1.8s ease-in-out infinite; }
-.scroll-hint--top .scroll-hint-arrows { animation: hint-up 1.8s ease-in-out infinite; }
 @keyframes hint-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
-@keyframes hint-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
 /* =========================================================
    01 Hero
@@ -587,10 +585,6 @@ html.has-mobile-menu .buy-bar { right: var(--scrollbar-compensation, 0px); }
   border: 0; background: var(--color-rose-paper);
 }
 .footer-copyright { font-size: 16px; line-height: 26px; text-align: center; }
-.site-footer .scroll-hint {
-  position: absolute; right: 46px; bottom: 26px;
-  color: var(--color-rose-paper);
-}
 
 /* Reveal on scroll */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--easing-standard), transform 0.8s var(--easing-standard); }
@@ -754,7 +748,6 @@ html.has-mobile-menu .buy-bar { right: var(--scrollbar-compensation, 0px); }
   .footer-social { width: 100%; padding-top: 0; }
   /* Instagram、YouTube 橫排置中，間距 24 */
   .footer-links--social { flex-direction: row; justify-content: center; align-items: center; gap: 24px; width: 100%; }
-  .site-footer .scroll-hint { display: none; }
 }
 
 /* 減少動態偏好 */
