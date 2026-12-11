@@ -342,7 +342,8 @@
 }
 .product-gallery { display: flex; align-items: center; flex-shrink: 0; width: 759px; }
 .product-image { width: 601px; height: 580px; flex-shrink: 0; }
-.product-image img { width: 100%; height: 100%; object-fit: cover; }
+/* 商品圖為透明背景：一律 contain，任何裝置都完整呈現瓶身，不裁切 */
+.product-image img { width: 100%; height: 100%; object-fit: contain; }
 .product-thumbnails {
   display: flex; flex-direction: column; gap: 8px;
   width: 158px; height: 580px; padding-right: 12px;
@@ -354,7 +355,7 @@
 .product-thumbnails::-webkit-scrollbar-thumb { background: var(--color-secondary); border-radius: 2px; }
 .product-thumbnails li { flex-shrink: 0; }
 .product-thumb { position: relative; display: block; width: 146px; height: 180px; overflow: hidden; }
-.product-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.product-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .product-thumb::after {
   content: ""; position: absolute; inset: 0;
   background: var(--shop-thumb-dim);
@@ -712,7 +713,8 @@
   .fragrance-product { padding-inline: 16px; }
   .product-content { flex-direction: column; gap: 24px; }
   .product-gallery { flex-direction: column; align-items: stretch; gap: 24px; width: 100%; }
-  .product-image { width: 100%; max-width: none; height: 331px; aspect-ratio: auto; flex: none; border-radius: 16px; overflow: hidden; }
+  /* 依原圖比例縮放；平板上限制最大高度，避免主圖大過一個畫面 */
+  .product-image { width: 100%; max-width: none; height: auto; aspect-ratio: 601 / 580; max-height: min(560px, 70svh); flex: none; border-radius: 16px; overflow: hidden; }
   .product-thumbnails { flex-direction: row; width: 100%; height: auto; padding: 0; overflow: visible; }
   .product-thumbnails li { flex: 1; min-width: 0; }
   .product-thumb { width: 100%; height: 98px; border-radius: 12px; border: 2px solid transparent; }
@@ -892,7 +894,6 @@
     min-width: 0;
     width: auto;
   }
-  .product-image img { object-fit: contain; }
   .product-thumbnails {
     width: clamp(72px, 9vw, 146px);
     height: var(--product-gallery-height);
