@@ -293,6 +293,7 @@
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const hashMap = { profile: 'tab-profile', orders: 'tab-orders', addresses: 'tab-addresses', payments: 'tab-payments' };
 
+    const reduceMotionTabs = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const selectTab = (tab, { focusTab = false, focusHeading = false, updateHash = true } = {}) => {
       tabs.forEach((t) => {
         const selected = t === tab;
@@ -300,7 +301,16 @@
         t.tabIndex = selected ? 0 : -1;
         document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
       });
-      if (focusTab) tab.focus();
+      // 手機版分頁為水平捲動列：把選到的分頁捲進可視範圍
+      const list = tab.parentElement;
+      if (list.scrollWidth > list.clientWidth) {
+        const left = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+        list.scrollTo({ left, behavior: reduceMotionTabs ? 'auto' : 'smooth' });
+      }
+      // 桌機版內容區自己捲動：換分頁時回到最上方
+      const panels = document.querySelector('.member-panels');
+      if (panels) panels.scrollTop = 0;
+      if (focusTab) tab.focus({ preventScroll: true });
       if (focusHeading) {
         const heading = document.getElementById(tab.getAttribute('aria-controls')).querySelector('.member-heading__zh');
         heading && heading.focus({ preventScroll: true });
@@ -338,6 +348,20 @@
       store.remove('pt-user');
       window.location.href = 'index.html';
     });
+
+    // 手機版：登出移到頁面內容最下方；實際搬動 DOM，讓鍵盤與螢幕報讀的順序和畫面一致
+    const logoutBlock = document.querySelector('.member-sidebar__footer');
+    const sidebarInner = document.querySelector('.member-sidebar__inner');
+    const accountLayout = document.querySelector('.member-account');
+    const mobileQuery = window.matchMedia('(max-width: 1023px)');
+    const placeLogout = () => {
+      if (!logoutBlock || !sidebarInner || !accountLayout) return;
+      if (mobileQuery.matches) accountLayout.append(logoutBlock);
+      else sidebarInner.append(logoutBlock);
+      logoutBlock.classList.toggle('member-sidebar__footer--bottom', mobileQuery.matches);
+    };
+    placeLogout();
+    mobileQuery.addEventListener('change', placeLogout);
 
     /* ---------- 個人資料 ---------- */
     const profileForm = document.getElementById('profile-form');

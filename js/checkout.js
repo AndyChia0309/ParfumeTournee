@@ -647,7 +647,7 @@
       document.querySelector('[data-heading-en]').textContent = failed ? 'Payment incomplete' : 'Payment pending';
       document.getElementById('payment-title').textContent = failed ? '付款未完成' : '請前往付款';
       document.querySelector('[data-payment-intro]').textContent = failed
-        ? '付款未完成，訂單已保留為待付款。你可以重新付款，或稍後到「我的帳戶 → 訂單紀錄」再完成付款。'
+        ? '付款未完成，訂單已保留為待付款。你可以重新付款，或稍後到「會員中心 → 訂單紀錄」再完成付款。'
         : '訂單已建立，請前往付款頁面完成付款。付款完成後，會自動回到本站並顯示訂單成立。';
       payBtn.textContent = failed ? '重新付款' : '前往付款';
       document.querySelectorAll('[data-pending-only]').forEach((el) => { el.hidden = !failed; });
@@ -656,7 +656,7 @@
         { label: '訂單日期', value: displayDate(order.date) },
         { label: '配送方式', value: order.shipping ? order.shipping.method : '' },
         { label: '付款狀態', value: failed ? '付款未完成（待付款）' : '待付款', cls: 'order-detail__row--strong' },
-      ], '可至「我的帳戶 → 訂單紀錄」查看最新付款狀態；請勿重複提交付款。');
+      ], '可至「會員中心 → 訂單紀錄」查看最新付款狀態；請勿重複提交付款。');
       if (failed) document.querySelector('.order-detail__row--strong dd').classList.add('payment-status-error');
     };
     renderState();
@@ -814,8 +814,8 @@
       { label: '配送方式', value: order.shipping ? order.shipping.method : '' },
       { label: '付款狀態', value: order.paymentStatus || '已付款', cls: 'order-detail__row--strong' },
     ], email
-      ? `訂單確認信已寄至 ${email}，也可在「我的帳戶 → 訂單紀錄」追蹤出貨進度。`
-      : '也可在「我的帳戶 → 訂單紀錄」追蹤出貨進度。');
+      ? `訂單確認信已寄至 ${email}，也可在「會員中心 → 訂單紀錄」追蹤出貨進度。`
+      : '也可在「會員中心 → 訂單紀錄」追蹤出貨進度。');
     showContent();
   };
 
