@@ -2,12 +2,12 @@
    香水夢遊 Parfum Tournée — shop 組（product-lazy-day.html / cart.html）
 
    【商品資料（shop 組定義，其他組請以此為準）】
-   ┌──────────────────┬──────────┬─────────┬────────┬───────────────────────────────────────┐
-   │ id               │ name     │ variant │ price  │ image（可直接用於 <img src>）          │
-   ├──────────────────┼──────────┼─────────┼────────┼───────────────────────────────────────┤
-   │ lazy-day-50ml    │ 白日慵懶 │ 50 ml   │ 999    │ assets/images/shop/lazy-day-thumb.png │
-   │ lazy-day-100ml   │ 白日慵懶 │ 100 ml  │ 1599   │ assets/images/shop/lazy-day-thumb.png │
-   └──────────────────┴──────────┴─────────┴────────┴───────────────────────────────────────┘
+   ┌──────────────────┬──────────┬─────────┬────────┬────────────────────────────────────────┐
+   │ id               │ name     │ variant │ price  │ image（可直接用於 <img src>）           │
+   ├──────────────────┼──────────┼─────────┼────────┼────────────────────────────────────────┤
+   │ lazy-day-50ml    │ 白日慵懶 │ 50 ml   │ 999    │ assets/images/shop/lazy-day-thumb.webp │
+   │ lazy-day-100ml   │ 白日慵懶 │ 100 ml  │ 1599   │ assets/images/shop/lazy-day-thumb.webp │
+   └──────────────────┴──────────┴─────────┴────────┴────────────────────────────────────────┘
    價格為新台幣整數，取自 Figma「白日慵懶」商品頁（50 ml NT$ 999／100 ml NT$ 1,599）。
 
    【localStorage】（全部以 try/catch 包起來）
@@ -37,7 +37,7 @@
   const UNSELECTED_KEY = 'pt-cart-unselected';
   const LATER_KEY = 'pt-cart-later';
   const GIFT_KEY = 'pt-gift-wrap';
-  const THUMB = 'assets/images/shop/lazy-day-thumb.png';
+  const THUMB = 'assets/images/shop/lazy-day-thumb.webp';
 
   const PRODUCTS = {
     'lazy-day-50ml': { id: 'lazy-day-50ml', name: '白日慵懶', nameEn: 'Lazy in the Day time', variant: '50 ml', price: 999, stock: 10, image: THUMB },

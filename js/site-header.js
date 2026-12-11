@@ -53,7 +53,7 @@
     brand.href = 'index.html';
     brand.setAttribute('aria-label', '香水夢遊 首頁');
     const logo = el('img');
-    logo.src = 'assets/images/header-brand-mark.png'; logo.alt = ''; logo.width = 48; logo.height = 30;
+    logo.src = 'assets/images/header-brand-mark.webp'; logo.alt = ''; logo.width = 48; logo.height = 30;
     brand.append(logo);
     const close = el('button', 'mobile-menu__close');
     close.type = 'button';

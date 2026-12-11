@@ -399,7 +399,7 @@
       已送達: 'delivered',
       已完成: 'delivered',
     };
-    const FALLBACK_THUMB = 'assets/images/member/order-product-thumb.png';
+    const FALLBACK_THUMB = 'assets/images/member/order-product-thumb.webp';
     const money = (n) => `NT$ ${Number(n || 0).toLocaleString('en-US')}`;
     const formatDate = (d) => String(d || '').slice(0, 10).replace(/-/g, '/');
     const safeImage = (src) => {

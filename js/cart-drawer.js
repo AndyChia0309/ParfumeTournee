@@ -14,7 +14,7 @@
   const CART_KEY = 'pt-cart';
   const UNSELECTED_KEY = 'pt-cart-unselected';
   const LATER_KEY = 'pt-cart-later';
-  const THUMB = 'assets/images/shop/lazy-day-thumb.png';
+  const THUMB = 'assets/images/shop/lazy-day-thumb.webp';
 
   const PRODUCTS = {
     'lazy-day-50ml': { id: 'lazy-day-50ml', name: '白日慵懶', nameEn: 'Lazy in the Day time', variant: '50 ml', price: 999, stock: 10, image: THUMB },
