@@ -110,6 +110,7 @@
    ========================================================= */
 .product-main {
   --product-section-padding: 120px;
+  --section-heading-gap: 40px; /* 區塊標題與底下內容的距離（桌機版另依視窗高度調整） */
 }
 .product-main > section {
   padding-block: var(--product-section-padding);
@@ -666,7 +667,9 @@
 
   /* 香調旅程：線移到左側 */
   .scent-notes { gap: 32px; padding-inline: 16px; }
-  .scent-timeline { display: flex; flex-direction: column; gap: 32px; }
+  .scent-timeline { display: flex; flex-direction: column; gap: var(--section-heading-gap); }
+  /* 各區標題與內容的距離統一為 --section-heading-gap（容器本身的 gap 為 24px） */
+  .product-main .shop-heading { margin-bottom: calc(var(--section-heading-gap) - 24px); }
   .scent-heading-en { font-size: 32px; line-height: 1.25; }
   .scent-heading-zh { font-size: 20px; line-height: 44px; letter-spacing: 4px; margin-right: -4px; }
   /* 內容維持靠左對齊，整組依內容寬度在畫面中置中（窄螢幕時撐滿可用寬度） */
@@ -846,7 +849,11 @@
     --product-viewport-content: calc(100svh - 2 * var(--product-section-padding));
     --product-desktop-gutter: max(80px, calc((100% - var(--content-max-width)) / 2));
     --product-desktop-gap: clamp(12px, 2svh, 24px);
+    --section-heading-gap: clamp(32px, 4.5svh, 56px);
   }
+  /* 各區標題與內容的距離統一為 --section-heading-gap（扣掉容器本身的 gap） */
+  .product-main .shop-heading { margin-bottom: calc(var(--section-heading-gap) - var(--product-desktop-gap)); }
+  .scent-timeline-body { margin-top: var(--section-heading-gap); }
   .product-main > section:not(.scent-notes) {
     min-height: 100svh;
     padding-inline: var(--product-desktop-gutter);
@@ -972,6 +979,8 @@
 @media (min-width: 1024px) and (max-height: 740px) {
   .fragrance-profile { gap: 8px; }
   .profile-grid, .review-layout { gap: 10px; }
+  .fragrance-profile .shop-heading { margin-bottom: calc(var(--section-heading-gap) - 8px); }
+  .review-layout .shop-heading { margin-bottom: calc(var(--section-heading-gap) - 10px); }
   .profile-item, .stage { padding: 10px; }
 }
 
