@@ -86,9 +86,11 @@
 .cart-drawer__close {
   flex-shrink: 0; width: 44px; height: 44px; margin-right: -4px;
   border-radius: var(--radius-full);
-  font-size: 24px; line-height: 1; color: var(--color-secondary);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-secondary);
   transition: background-color var(--duration-hover) var(--easing-standard);
 }
+.cart-drawer__close svg { width: 20px; height: 20px; }
 .cart-drawer__close:hover { background: var(--color-rose-paper); color: var(--color-burgundy); }
 .cart-drawer__rule { width: 100%; height: 1px; margin: 0; border: 0; background: var(--shop-hairline); flex-shrink: 0; }
 .cart-drawer__main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 20px; }
@@ -115,6 +117,8 @@
 .drawer-item__options { display: flex; flex-wrap: wrap; gap: 24px 51px; }
 .drawer-item__size, .drawer-item__qty { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .drawer-item__label { padding: 0; font-size: 16px; line-height: 26px; color: var(--color-secondary); }
+/* <legend> 預設不參與 fieldset 的 gap；浮動後改當一般項目排列，吃到同樣的 12px，容量按鈕才會和數量加減器對齊（同 Figma） */
+.drawer-item__size > legend { float: left; width: 100%; }
 .drawer-item__error { font-size: 14px; line-height: 22px; color: var(--color-accent); }
 .cart-drawer__footer { flex-shrink: 0; display: flex; flex-direction: column; gap: 24px; }
 .cart-drawer__shipping { display: flex; flex-direction: column; gap: 2px; }
@@ -126,7 +130,7 @@
 .cart-drawer__error { margin-top: -12px; font-size: 14px; line-height: 22px; color: var(--color-accent); }
 .cart-drawer__checkout { width: 100%; }
 .cart-drawer__view-cart {
-  align-self: center; display: inline-flex; align-items: center; min-height: 44px; margin-top: -10px;
+  align-self: center; display: inline-flex; align-items: center; min-height: 28px;
   font-size: 16px; line-height: 26px; color: var(--color-burgundy);
 }
 .cart-drawer__view-cart:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -135,7 +139,11 @@
 .cart-drawer__empty-title:focus { outline: none; }
 .cart-drawer__empty-text { font-size: 16px; line-height: 26px; color: var(--color-secondary); }
 .cart-drawer__shop { width: 100%; margin-top: 16px; }
-html.has-cart-drawer { overflow: hidden; }
+/* 開啟時鎖住背景捲動。捲軸消失會讓整頁變寬、重新排版而閃一下，
+   所以用等寬的 padding 補回（寬度由 js/cart-drawer.js 量測後寫入），固定定位的頁首與購買列一起補 */
+html.has-cart-drawer { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
+html.has-cart-drawer .site-header,
+html.has-cart-drawer .buy-bar { right: var(--scrollbar-compensation, 0px); }
 
 @media (max-width: 1023px) {
   .cart-drawer { padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); }
@@ -143,7 +151,6 @@ html.has-cart-drawer { overflow: hidden; }
   .drawer-item__main { gap: 16px; }
   .drawer-item__image { width: 96px; height: 96px; }
   .drawer-item__options { gap: 20px 32px; }
-  .cart-drawer .size-options { gap: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

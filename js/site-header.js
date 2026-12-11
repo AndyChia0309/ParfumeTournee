@@ -144,7 +144,10 @@
       clearTimeout(closeTimer);
       if (open) {
         menu.hidden = false;
-        document.documentElement.classList.add('has-mobile-menu');
+        // 鎖捲動前先量捲軸寬度，交給 CSS 補回
+        const html = document.documentElement;
+        html.style.setProperty('--scrollbar-compensation', `${window.innerWidth - html.clientWidth}px`);
+        html.classList.add('has-mobile-menu');
         document.addEventListener('keydown', onKeydown);
         requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
         const firstLink = menu.querySelector('.mobile-nav-link');
@@ -152,6 +155,7 @@
       } else {
         menu.classList.remove('is-open');
         document.documentElement.classList.remove('has-mobile-menu');
+        if (!document.documentElement.classList.contains('has-cart-drawer')) document.documentElement.style.removeProperty('--scrollbar-compensation');
         document.removeEventListener('keydown', onKeydown);
         closeTimer = setTimeout(() => { menu.hidden = true; }, reduce.matches ? 0 : 300);
         if (restoreFocus) menuToggle.focus({ preventScroll: true });

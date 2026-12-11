@@ -453,6 +453,15 @@
   font-size: 20px; line-height: 24px; color: var(--color-ink);
   transition: background-color var(--duration-hover);
 }
+/* 箭頭改用 CSS 繪製：文字字元「‹ ›」的字形本身不在字框中央，會偏離圓心 */
+.review-nav { font-size: 0; }
+.review-nav::before {
+  content: ""; width: 10px; height: 10px;
+  border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+}
+/* 旋轉後的 L 形視覺重心偏向尖端，往反方向補 3px 讓箭頭看起來在正中央 */
+.review-nav[data-review-prev]::before { transform: translateX(3px) rotate(45deg); }
+.review-nav[data-review-next]::before { transform: translateX(-3px) rotate(-135deg); }
 .review-nav:hover:not(:disabled) { background: var(--color-rose-paper); }
 .review-nav:disabled { opacity: 0.4; cursor: default; }
 .review-track {

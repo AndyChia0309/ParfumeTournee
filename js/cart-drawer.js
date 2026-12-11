@@ -158,7 +158,7 @@
           <p class="cart-drawer__overline" lang="en">SHOPPING CART</p>
           <h2 class="cart-drawer__title" id="cart-drawer-title">購物車</h2>
         </hgroup>
-        <button class="cart-drawer__close" type="button" data-cart-drawer-close aria-label="關閉購物車">×</button>
+        <button class="cart-drawer__close" type="button" data-cart-drawer-close aria-label="關閉購物車"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
       </div>
       <hr class="cart-drawer__rule">
       <p class="visually-hidden" data-drawer-announcer role="status" aria-live="polite"></p>
@@ -415,7 +415,12 @@
       clearTimeout(closeTimer);
       render();
       root.hidden = false;
-      document.documentElement.classList.add('has-cart-drawer');
+      // 鎖捲動前先量捲軸寬度，交給 CSS 補回，避免整頁變寬閃一下
+      const html = document.documentElement;
+      if (!html.classList.contains('has-cart-drawer')) {
+        html.style.setProperty('--scrollbar-compensation', `${window.innerWidth - html.clientWidth}px`);
+        html.classList.add('has-cart-drawer');
+      }
       document.addEventListener('keydown', onKeydown);
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-open')));
       root.querySelector('.cart-drawer__close').focus();
@@ -426,6 +431,7 @@
       root.classList.remove('is-open');
       document.removeEventListener('keydown', onKeydown);
       document.documentElement.classList.remove('has-cart-drawer');
+      if (!document.documentElement.classList.contains('has-mobile-menu')) document.documentElement.style.removeProperty('--scrollbar-compensation');
       closeTimer = setTimeout(() => { root.hidden = true; }, reduceMotion ? 0 : 300);
       if (opener && document.contains(opener)) opener.focus();
     };

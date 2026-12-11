@@ -210,7 +210,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: inline-flex; align-items: center; min-height: 44px;
   font-size: 13px; line-height: 21px; color: var(--color-ink-soft);
 }
-html.has-mobile-menu { overflow: hidden; }
+/* 鎖住背景捲動，並用等寬 padding 補回消失的捲軸，避免整頁變寬閃一下（寬度由 js/site-header.js 寫入） */
+html.has-mobile-menu { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
+html.has-mobile-menu .site-header,
+html.has-mobile-menu .buy-bar { right: var(--scrollbar-compensation, 0px); }
 @media (min-width: 1024px) { .mobile-menu { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .mobile-menu { transition: none; } }
 
