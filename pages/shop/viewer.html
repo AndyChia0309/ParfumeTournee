@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f7">
+  <title>Parfum Tournée — Lazy in the day time</title>
+  <link rel="icon" href="data:,">
+  <!-- Three.js r180（vendors/three）：import map 必須在任何模組載入前出現 -->
+  <script type="importmap">
+    { "imports": {
+      "three": "../../vendors/three/three.module.min.js",
+      "three/addons/": "../../vendors/three/addons/"
+    } }
+  </script>
+  <link rel="modulepreload" href="../../vendors/three/three.core.min.js">
+  <link rel="modulepreload" href="../../vendors/three/three.module.min.js">
+  <link rel="modulepreload" href="../../src/views/shop/viewer.js">
+<style>
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", system-ui, sans-serif;
+  color: #302219;
+  background: #faf9f7;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { color: inherit; font: inherit; cursor: pointer; }
+.viewer { position: relative; height: 100vh; height: 100svh; min-height: 490px; overflow: hidden; isolation: isolate; }
+.stage { position: absolute; inset: 0; outline: none; cursor: grab; touch-action: none; }
+.stage:active { cursor: grabbing; }
+.stage:focus-visible { outline: 2px solid #8d6744; outline-offset: -5px; }
+.stage canvas { width: 100%; height: 100%; display: block; }
+.masthead {
+  position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between;
+  align-items: center; padding: 24px clamp(20px, 5.3vw, 86px); pointer-events: none;
+}
+.wordmark { font: italic 25px/1.2 Georgia, serif; letter-spacing: -.045em; }
+.export {
+  display: inline-flex; gap: 8px; align-items: center; pointer-events: auto;
+  background: none; border: 0; border-bottom: 1px solid #b7a28c;
+  padding: 8px 2px; font-size: 12px; letter-spacing: .07em;
+}
+.export svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.2; }
+.export:hover { color: #8d5830; border-color: #8d5830; }
+.product-title { position: absolute; left: clamp(24px, 8.2vw, 140px); top: 43%; pointer-events: none; transform: translateY(-50%); }
+.product-title h1 { font: normal clamp(49px, 6.1vw, 104px)/.92 Georgia, serif; letter-spacing: -.055em; margin: 0; }
+.product-title p { margin: 24px 0 0 3px; font: italic 20px/1.3 Georgia, serif; color: #6d5542; }
+.view-controls { position: absolute; inset: auto 0 max(19px, env(safe-area-inset-bottom)); text-align: center; pointer-events: none; }
+.view-controls nav { display: inline-flex; gap: 0; border-top: 1px solid #dfd4c7; border-bottom: 1px solid #dfd4c7; pointer-events: auto; background: #fcfbf9e8; }
+.view-controls button { min-width: 58px; min-height: 43px; padding: 8px 14px; background: none; border: 0; font-size: 12px; letter-spacing: .07em; transition: background 180ms, color 180ms; }
+.view-controls button[aria-pressed="true"] { background: #36271d; color: #fff; }
+.view-controls button[aria-pressed="false"]:hover { background: #eee3d6; }
+.help { margin: 11px 0 0; color: #6f5d4d; font-size: 11px; letter-spacing: .04em; }
+.help span { padding: 0 3px; }
+.status { position: absolute; top: 82px; right: clamp(20px, 5.3vw, 86px); background: #faf8f4; color: #5d4634; padding: 10px 14px; margin: 0; font-size: 13px; }
+.status[hidden] { display: none; }
+.capture .viewer { min-height: 0; }
+.capture .masthead, .capture .product-title, .capture .view-controls { display: none; }
+html.embed { background: transparent; color-scheme: normal; }
+.embed .viewer { min-height: 0; }
+.embed .masthead, .embed .product-title { display: none; }
+.embed .stage { touch-action: pan-y; }
+@media (max-width: 760px) {
+  .masthead { padding: 14px 20px; }
+  .wordmark { font-size: 21px; }
+  .product-title { top: 79px; left: 0; right: 0; transform: none; text-align: center; }
+  .product-title h1 { font-size: clamp(27px, 7.4vw, 48px); line-height: 1.05; letter-spacing: -.055em; }
+  .product-title br { display: none; }
+  .product-title p { font-size: 14px; margin-top: 6px; }
+  .view-controls button { min-width: 45px; padding: 8px 11px; }
+}
+@media (max-width: 360px) {
+  .view-controls button { padding-inline: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
+}
+</style>
+</head>
+<body>
+  <main class="viewer" aria-label="Parfum Tournée 即時 3D 商品檢視">
+    <div class="stage" id="stage" tabindex="0" role="region" aria-label="香水瓶 3D 模型" aria-describedby="controls-help"></div>
+    <header class="masthead">
+      <span class="wordmark">Parfum Tournée</span>
+      <button class="export" id="export" type="button">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2.5v10m-4-4 4 4 4-4M3.5 13.5v3h13v-3"/></svg>
+        <span>下載 GLB</span>
+      </button>
+    </header>
+    <div class="product-title">
+      <h1>Lazy in the<br> day time</h1>
+      <p>Eau de parfum</p>
+    </div>
+    <footer class="view-controls">
+      <nav aria-label="商品視角">
+        <button type="button" data-view="front" aria-pressed="true">正面</button>
+        <button type="button" data-view="high" aria-pressed="false">俯視</button>
+        <button type="button" data-view="quarter" aria-pressed="false">45°</button>
+        <button type="button" data-view="side" aria-pressed="false">側面</button>
+        <button type="button" data-view="back" aria-pressed="false">背面</button>
+        <button type="button" data-view="cap" aria-pressed="false">瓶蓋</button>
+      </nav>
+      <p class="help" id="controls-help">拖曳旋轉 <span>·</span> 捲動或雙指縮放 <span>·</span> 方向鍵旋轉</p>
+    </footer>
+    <p class="status" id="status" role="status">正在載入 3D 模型</p>
+  </main>
+  <script type="module" src="../../src/views/shop/viewer.js"></script>
+</body>
+</html>
