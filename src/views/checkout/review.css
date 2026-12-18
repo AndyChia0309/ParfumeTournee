@@ -1,0 +1,119 @@
+/* 確認訂單／訂單成立的明細與金額 */
+
+.order-review { grid-template-columns: minmax(0, 794fr) minmax(20rem, 576fr); align-items: stretch; }
+.order-detail { padding: 1.5625rem 2.25rem 2.5rem; }
+.order-detail .hairline { margin-top: 1.25rem; }
+.order-detail__list { margin: 0; }
+.order-detail__row { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: 0.875rem 0.3125rem 0.875rem 0; }
+.order-detail__row dt { flex-shrink: 0; font-size: 1rem; color: var(--color-secondary); }
+.order-detail__row dd { margin: 0; font-size: 1rem; line-height: 1.5; text-align: right; color: var(--color-ink); overflow-wrap: anywhere; }
+.order-detail__row--id { padding: 1.25rem 0.3125rem 0.875rem 0; border-bottom: 1px solid var(--color-hairline); margin-bottom: 0.875rem; }
+.order-detail__row--id dd { font-size: 1.25rem; font-weight: 600; color: var(--color-burgundy); }
+.order-detail__row--strong dd { font-weight: 600; color: var(--color-burgundy); }
+.order-detail__list + .hairline { margin-top: 0.875rem; }
+.order-detail__note { margin-top: 2.5rem; color: var(--color-secondary); }
+
+/* 送出訂單後取消付款的保留提示（確認訂單頁） */
+.checkout-notice {
+  display: grid; grid-template-columns: 1fr; align-items: center; gap: 0.25rem 1.5rem;
+  margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--color-burgundy); border-radius: 1rem;
+  background: var(--color-rose-paper);
+}
+.checkout-notice[hidden] { display: none; }
+.checkout-notice:focus { outline: none; }
+.checkout-notice:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; }
+.checkout-notice__title { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; color: var(--color-burgundy); }
+.checkout-notice__desc { grid-column: 1; font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
+.checkout-notice__link { font-size: 1rem; line-height: 1.625rem; font-weight: 600; color: var(--color-burgundy); text-decoration: underline; text-underline-offset: 0.25em; white-space: nowrap; }
+.checkout-notice__link { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0.25rem; }
+@media (min-width: 1024px) {
+  .checkout-notice { grid-template-columns: 1fr auto; margin-top: 2rem; padding: 1rem 1.5rem; }
+  .checkout-notice__link { grid-column: 2; grid-row: 1 / 3; justify-self: revert; margin-top: revert; }
+}
+
+.order-summary { padding: 1.5625rem 1.875rem 1.875rem; }
+.order-summary .hairline { margin-top: 1.375rem; }
+
+.order-summary .summary-item { min-height: 5rem; }
+.order-summary .summary-item__image { width: 5rem; height: 5rem; }
+
+.order-summary .summary-item__price { right: 0.1875rem; bottom: 2px; }
+.order-summary .hairline + .order-totals { margin-top: 0; }
+/* 收合式訂單摘要：桌機一律展開（按鈕隱藏、內容照原本排列） */
+.order-summary__body { display: contents; }
+.order-totals { margin: 0; }
+.order-totals__row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; }
+.order-totals__row dt { font-size: 1rem; }
+.order-totals__row dd { margin: 0; font-size: 1.25rem; }
+.order-totals__row--total { margin-top: 0.875rem; }
+.order-totals__row--total dt { font-size: 1.25rem; }
+
+.order-totals__row[hidden] { display: none; }
+
+.payment-status-error { color: var(--color-error) !important; }
+
+/* 確認訂單／訂單成立（Figma 1171:2910／1171:3127）：每列為「標籤｜值」兩欄 */
+:is([data-checkout-page="confirm"], [data-checkout-page="payment"], [data-checkout-page="complete"]) .checkout-heading__en { color: var(--color-accent); line-height: 2.5rem; }
+.checkout-intro { margin-top: 1.5rem; text-align: center; color: var(--color-ink); }
+.checkout-intro__extra { display: none; }
+.checkout-intro__break { display: inline; }
+.order-review { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1.5rem; }
+.order-detail, .order-summary { display: flex; flex-direction: column; gap: 1rem; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  .order-detail, .order-summary { padding: 1.25rem 1rem 1.5rem; }
+  .order-detail .hairline, .order-summary .hairline { margin: 0; }
+}
+.order-review .checkout-card__title { font-size: 1.25rem; line-height: 2rem; }
+.order-detail__list { display: flex; flex-direction: column; gap: 1rem; }
+.order-detail__row, .order-detail__row--id, .order-totals__row { display: grid; grid-template-columns: minmax(0, 145fr) minmax(0, 158fr); }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  .order-detail__row, .order-detail__row--id, .order-totals__row { align-items: center; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+  .order-detail__row dt, .order-detail__row dd, .order-detail__row--id dd, .order-detail__row--strong dd,
+  .order-totals__row dt, .order-totals__row dd { font-size: 1rem; line-height: 1.625rem; font-weight: 400; color: var(--color-ink); }
+  .order-detail__row dd, .order-totals__row dd { text-align: right; overflow-wrap: anywhere; }
+  .checkout-shell > .checkout-actions .checkout-button { letter-spacing: 0; }
+}
+/* 確認訂單（Figma 1171:2910）：欄名用次要色；訂單成立維持主文字色 */
+[data-checkout-page="confirm"] .order-detail__row dt { color: var(--color-secondary); }
+.order-detail__row dd.payment-status-error { color: var(--color-error); }
+/* 取貨門市／收件地址與其他列相同：標籤在左、內容在右並靠右對齊 */
+.order-detail__note { margin: 0; font-size: 0.9375rem; line-height: 1.5rem; }
+.order-summary .summary-items { padding: 0; gap: 1rem; }
+.order-summary .summary-item { grid-template-columns: 5rem 1fr; grid-template-rows: auto auto 1fr; column-gap: 0.75rem; row-gap: 2px; }
+.order-summary .summary-item__image { grid-row: 1 / 4; }
+.order-summary .summary-item__name { padding-top: 0; font-size: 1rem; line-height: 1.625rem; }
+.order-summary .summary-item__meta { margin-top: 0; font-size: 0.9375rem; line-height: 1.5rem; }
+.order-summary .summary-item__price { position: static; grid-column: 2; font-size: 1rem; line-height: 1.625rem; font-weight: 400; }
+.order-totals { display: flex; flex-direction: column; gap: 1rem; padding: 0; }
+.order-totals__row--total { padding-top: 1rem; border-top: 1px solid var(--color-hairline); }
+.order-totals__row--total dt { font-weight: 600; }
+.order-totals__row--total dd { font-size: 1.25rem; line-height: 2rem; font-weight: 600; color: var(--color-burgundy); }
+.checkout-shell > .checkout-actions { gap: 1.5rem; margin-top: 1.5rem; }
+.checkout-shell > .checkout-actions .checkout-button { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 600; }
+@media (min-width: 1024px) {
+  :is([data-checkout-page="confirm"], [data-checkout-page="payment"], [data-checkout-page="complete"]) .checkout-heading__en { color: var(--color-burgundy); line-height: 3.875rem; }
+  .checkout-intro { margin-top: 2.5rem; text-align: center; color: var(--color-secondary); }
+  .checkout-intro__extra { display: revert; }
+  .checkout-intro__break { display: none; }
+  .order-review { display: grid; flex-direction: revert; gap: 1.875rem; margin-top: 2.9375rem; }
+  .order-detail, .order-summary { display: revert; flex-direction: revert; gap: revert; }
+  .order-review .checkout-card__title { font-size: 1.5rem; line-height: 2.25rem; }
+  .order-detail__list { display: revert; flex-direction: revert; gap: revert; }
+  .order-detail__row, .order-detail__row--id, .order-totals__row { display: flex; grid-template-columns: revert; }
+  [data-checkout-page="confirm"] .order-detail__row dt { color: var(--color-secondary); }
+  .order-detail__note { margin-top: 2.5rem; margin-right: 0px; margin-bottom: 0px; margin-left: 0px; font-size: 1rem; line-height: 1.6; }
+  .order-summary .summary-items { padding: 1.25rem 0; gap: 1rem; }
+  .order-summary .summary-item { grid-template-columns: 7.125rem 1fr; grid-template-rows: auto 1fr; column-gap: 1.3125rem; row-gap: revert; min-height: 7.125rem; }
+  .order-summary .summary-item__image { grid-row: 1 / 3; width: 7.125rem; height: 7.125rem; }
+  .order-summary .summary-item__name { padding-top: 0.9375rem; font-size: 1.25rem; line-height: 2rem; }
+  .order-summary .summary-item__meta { margin-top: 1.6875rem; font-size: 1rem; line-height: 1.1875rem; }
+  .order-summary .summary-item__price { position: absolute; grid-column: revert; font-size: 1.25rem; line-height: 1.5rem; font-weight: 600; }
+  .order-totals { display: revert; flex-direction: revert; gap: revert; padding: 0.875rem 0.1875rem 0 0; }
+  .order-totals__row--total { padding-top: 1.625rem; border-top: 1px solid var(--color-hairline); }
+  .order-totals__row--total dt { font-weight: 600; }
+  .order-totals__row--total dd { font-size: 1.5rem; line-height: revert; font-weight: 600; color: var(--color-burgundy); }
+  .checkout-shell > .checkout-actions { gap: 1.75rem; margin-top: 3.75rem; }
+  .checkout-shell > .checkout-actions .checkout-button { font-size: 1rem; line-height: 1; font-weight: 600; }
+}

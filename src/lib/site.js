@@ -1,0 +1,74 @@
+/* 全站共用工具：網站路徑（PT.url、PT.page）、storage、格式化
+   JS 產生的連結與圖片一律從網站根目錄計算。本檔必須最先載入。 */
+(() => {
+  // 本檔位於 src/lib/，往上兩層就是網站根目錄（本機、GitHub Pages 子路徑都適用）
+  const ROOT = new URL('../../', document.currentScript.src);
+
+  const PAGES = {
+    home: 'index.html',
+    product: 'pages/shop/product-lazy-day.html',
+    cart: 'pages/shop/cart.html',
+    checkout: 'pages/checkout/checkout.html',
+    checkoutLogin: 'pages/checkout/login.html',
+    checkoutConfirm: 'pages/checkout/confirm.html',
+    checkoutComplete: 'pages/checkout/complete.html',
+    login: 'pages/member/login.html',
+    register: 'pages/member/register.html',
+    resetPassword: 'pages/member/reset-password.html',
+    account: 'pages/member/account.html',
+  };
+
+  /** 站內路徑（以網站根目錄為準，例如 'assets/images/x.webp'）→ 完整網址；外部網址原樣回傳 */
+  const url = (path) => (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(path) ? path : new URL(path, ROOT).href);
+
+  /** 頁面代號 → 完整網址，可附加 ?query 或 #hash */
+  const page = (name, suffix = '') => url(PAGES[name]) + suffix;
+
+  /** 目前頁面是否就是這個網址（忽略 ?query 與 #hash） */
+  const isCurrent = (href) => new URL(href, location.href).pathname === location.pathname;
+
+  /* ---------- storage：JSON 讀寫，全部 try/catch（無痕模式或容量已滿時不中斷頁面）----------
+     area 省略時用 localStorage；結帳草稿傳入 sessionStorage */
+  const store = {
+    get(key, fallback, area) {
+      try {
+        const raw = (area || window.localStorage).getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw) ?? fallback;
+      } catch (err) {
+        return fallback;
+      }
+    },
+    set(key, value, area) {
+      try {
+        (area || window.localStorage).setItem(key, JSON.stringify(value));
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+    remove(key, area) {
+      try { (area || window.localStorage).removeItem(key); } catch (err) { /* 無法存取時略過 */ }
+    },
+  };
+
+  /** 登入狀態 pt-user：{ name, email }；未登入回傳 null */
+  const getUser = () => {
+    const user = store.get('pt-user', null);
+    return user && typeof user === 'object' && user.email ? user : null;
+  };
+  /** 訂單 pt-orders：一律回傳陣列 */
+  const getOrders = () => {
+    const orders = store.get('pt-orders', []);
+    return Array.isArray(orders) ? orders : [];
+  };
+
+  /** 新台幣金額，例如 NT$ 1,599 */
+  const formatPrice = (n) => `NT$ ${Number(n || 0).toLocaleString('en-US')}`;
+  /** 跳脫 HTML，把資料當文字插入 innerHTML */
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+
+  window.PT = Object.assign(window.PT || {}, { url, page, isCurrent, PAGES, store, getUser, getOrders, formatPrice, esc });
+})();

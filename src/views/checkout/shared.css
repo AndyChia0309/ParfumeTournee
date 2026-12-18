@@ -1,0 +1,278 @@
+/* 結帳流程共用：頁面骨架、步驟條、卡片、表單、空狀態 */
+
+:root {
+  --color-surface: #fcf9f5;
+  --color-hairline: #d8c8bc;
+  --color-overlay: rgba(54, 41, 38, 0.44);
+  --field-radius: 0.75rem;
+  --checkout-max-width: 87.5rem;
+}
+
+/* ---------- 頁面骨架 ---------- */
+.checkout-page [hidden] { display: none !important; }
+.checkout-page main {
+  display: block;
+  overflow-x: clip; /* 步驟條在窄桌機寬度時略寬於內容區，避免水平捲動 */
+  padding: calc(var(--header-height) + 1.3125rem) 2.5rem 7.5rem;
+}
+.checkout-shell { width: 100%; max-width: var(--checkout-max-width); margin: 0 auto; }
+
+.checkout-breadcrumb { font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
+.checkout-breadcrumb ol { display: flex; flex-wrap: wrap; }
+.checkout-breadcrumb li + li::before { content: "›"; margin: 0 0.25rem; }
+.checkout-breadcrumb a { transition: color var(--duration-hover) var(--easing-standard); }
+.checkout-breadcrumb a:hover { color: var(--color-burgundy); text-decoration: underline; }
+.checkout-breadcrumb [aria-current="page"] { color: var(--color-burgundy); }
+
+.checkout-heading { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.checkout-heading__en {
+  font-family: var(--font-display); font-weight: 400;
+  color: var(--color-burgundy);
+}
+.checkout-heading__zh { font-weight: 600; color: var(--color-ink); }
+
+.checkout-intro { color: var(--color-secondary); text-align: center; }
+
+/* ---------- 步驟條 Checkout / Steps ---------- */
+
+.checkout-steps {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  /* 讓四個圓點中心對齊設計稿（1400 寬時中心位於 118／506／894／1282） */
+  counter-reset: step;
+}
+.checkout-step {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 1.0625rem;
+  padding-top: 0.5rem;
+  font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); text-align: center;
+}
+.checkout-step:not(:last-child)::after {
+  content: ""; position: absolute; top: 1.6875rem;
+  left: calc(50% + 1.9375rem); width: calc(100% - 3.875rem); height: 2px;
+  background: var(--color-hairline);
+}
+.checkout-step.is-complete:not(:last-child)::after { background: var(--color-burgundy); }
+.checkout-step__dot {
+  display: flex; align-items: center; justify-content: center;
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  border: 1.5px solid var(--color-hairline); background: var(--color-surface);
+}
+.checkout-step__label { width: 14.375rem; max-width: 100%; }
+.checkout-step a { transition: color var(--duration-hover) var(--easing-standard); }
+.checkout-step a:hover .checkout-step__label { text-decoration: underline; }
+.checkout-step.is-complete { color: var(--color-burgundy); }
+.checkout-step.is-complete .checkout-step__dot { border-color: var(--color-burgundy); background: var(--color-rose-paper); }
+.checkout-step.is-active { color: var(--color-burgundy); font-weight: 600; }
+.checkout-step.is-active .checkout-step__dot { border-color: var(--color-burgundy); background: var(--color-burgundy); color: var(--color-on-burgundy); }
+.checkout-step a { display: contents; }
+
+/* ---------- 共用：卡片、按鈕、表單 ---------- */
+.checkout-page { background: var(--color-surface); }
+.checkout-card { background: var(--color-surface); }
+.checkout-card__title { font-weight: 600; color: var(--color-ink); }
+.hairline { display: block; width: 100%; height: 1px; margin: 0; border: 0; background: var(--color-hairline); }
+
+.checkout-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 3.5rem; padding: 0 1.5rem; border-radius: var(--radius-full);
+  font-size: 1rem; line-height: 1; font-weight: 600; letter-spacing: 1.2px; text-align: center;
+  transition: background-color var(--duration-hover) var(--easing-standard),
+    color var(--duration-hover) var(--easing-standard),
+    box-shadow var(--duration-hover) var(--easing-standard);
+}
+.checkout-button--primary { background: var(--color-burgundy); color: var(--color-on-burgundy); }
+.checkout-button--primary:hover { background: var(--color-burgundy-soft); }
+.checkout-button--primary:active { background: #4c0e11; }
+.checkout-button--secondary { background: var(--color-surface); color: var(--color-burgundy); box-shadow: inset 0 0 0 1px var(--color-burgundy); letter-spacing: 0; }
+.checkout-button--secondary:hover { background: var(--color-rose-paper); }
+.checkout-button--secondary:active { box-shadow: inset 0 0 0 2px var(--color-burgundy); }
+.checkout-button[disabled], .checkout-button[aria-disabled="true"] {
+  background: #b98a8c; color: var(--color-on-burgundy); box-shadow: none; cursor: not-allowed;
+}
+.checkout-button--secondary[disabled] { background: var(--color-surface); color: #bdbdbd; box-shadow: inset 0 0 0 1px #bdbdbd; }
+.checkout-button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; }
+.checkout-button--sm { height: 3.125rem; }
+
+.checkout-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.75rem; margin-top: 3.75rem; }
+.checkout-actions .checkout-button--primary { width: 16.5625rem; }
+.checkout-actions .checkout-button--secondary { width: 15.625rem; }
+
+/* Form / Field */
+.form-field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.form-field__label { font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: var(--color-ink); padding-bottom: 0.1875rem; }
+.form-field__required { color: var(--color-accent); margin-left: 2px; }
+.form-field__control {
+  width: 100%; height: 3.375rem; padding: 0 1rem;
+  border: 1px solid var(--color-hairline); border-radius: var(--field-radius);
+  background: var(--color-surface); color: var(--color-ink);
+  font: inherit; font-size: 1rem; line-height: 1.5rem;
+  transition: border-color var(--duration-hover) var(--easing-standard), box-shadow var(--duration-hover) var(--easing-standard);
+}
+select.form-field__control {
+  appearance: none; -webkit-appearance: none; padding-right: 2.75rem; cursor: pointer;
+  background: var(--color-surface) url("../../../assets/icons/chevron-down.svg") right 1rem center / 0.75rem 0.75rem no-repeat;
+}
+.form-field__control::placeholder { color: var(--color-secondary); opacity: 1; }
+.form-field__control:hover { border-color: #c4ad9d; }
+.form-field__control:focus { outline: none; border-color: var(--color-burgundy); box-shadow: inset 0 0 0 1px var(--color-burgundy); }
+.form-field__control[aria-invalid="true"] { border-color: var(--color-error); box-shadow: inset 0 0 0 1px var(--color-error); }
+.form-field__control:disabled { background: #f0ebe6; color: #8a8a8a; border-color: #bdbdbd; cursor: not-allowed; }
+.form-field__hint { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+.form-field__error { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; color: var(--color-error); }
+.form-field__error:empty { display: none; }
+
+.form-alert {
+  margin-bottom: 0.5rem; padding: 0.75rem 1rem; border-radius: var(--field-radius);
+  border: 1px solid var(--color-error); background: #fbeeee; color: var(--color-error);
+  font-size: 1rem; line-height: 1.625rem;
+}
+.form-alert:empty { display: none; }
+.form-alert:focus { outline: none; } /* 送出失敗時由程式聚焦以朗讀，不顯示焦點框 */
+.form-alert a { text-decoration: underline; }
+
+/* 自訂單選鈕：保留原生 input，外觀對齊設計稿 radio-control */
+.choice-radio {
+  appearance: none; -webkit-appearance: none; flex-shrink: 0;
+  width: 1.1875rem; height: 1.1875rem; margin: 0; border-radius: 50%;
+  border: 1.5px solid var(--color-burgundy); background: var(--color-surface);
+  display: grid; place-content: center; cursor: pointer;
+}
+.choice-radio::before { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--color-burgundy); transform: scale(0); transition: transform var(--duration-hover) var(--easing-standard); }
+.choice-radio:checked::before { transform: scale(1); }
+.choice-radio:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; }
+.choice-radio:disabled { border-color: var(--color-hairline); cursor: not-allowed; }
+.shipping-method__hint, .checkout-note { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+.summary-items { display: flex; flex-direction: column; gap: 1rem; }
+.summary-item { position: relative; display: grid; grid-template-columns: 7.5rem 1fr; grid-template-rows: auto 1fr; column-gap: 1.25rem; min-height: 7.75rem; }
+.summary-item__image {
+  grid-row: 1 / 3; width: 7.5rem; height: 7.5rem; object-fit: cover; object-position: 50% 38%;
+  background: var(--color-paper);
+}
+.summary-item__name { align-self: start; padding-top: 0.5625rem; font-size: 1.25rem; line-height: 2rem; font-weight: 600; }
+/* Figma summary-product：價格靠右下 */
+.summary-item__meta { align-self: start; margin-top: 0.75rem; font-size: 1rem; line-height: 1.1875rem; color: var(--color-secondary); }
+.summary-item__price { position: absolute; right: 0; bottom: 0.5625rem; font-size: 1.25rem; line-height: 1.5rem; font-weight: 600; color: var(--color-burgundy); }
+
+/* ---------- 空狀態 ---------- */
+.checkout-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  max-width: 45rem; margin: 3rem auto 0;
+  background: var(--color-surface); text-align: center;
+}
+.checkout-empty__title { font-size: 1.5rem; line-height: 2.25rem; font-weight: 600; }
+.checkout-empty__text { font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
+.checkout-empty .checkout-actions { margin-top: 1rem; gap: 1rem; }
+
+/* 結帳流程各頁的區塊小標題 */
+.checkout-card__title { font-size: 1.25rem; line-height: 2rem; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  .checkout-page main { padding: calc(var(--header-height) + 1.5rem) 1rem 4rem; }
+}
+.checkout-breadcrumb { display: none; }
+/* 步驟條：步驟 n／4＋目前步驟名稱＋4 段進度條，固定在視窗底部（Figma「結帳進度列・固定於視窗底部」）：
+     毛玻璃白底、上緣白線與陰影；頁尾下方補 4.375rem 酒紅留白，避免被進度列蓋住 */
+.checkout-progress { position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-highlight), 0 -0.5rem 1.5rem rgba(54, 41, 38, 0.08); }
+.checkout-page:has(.checkout-progress) { padding-bottom: calc(1.5rem + 4.375rem + env(safe-area-inset-bottom)); }
+.checkout-steps-status { display: flex; align-items: center; justify-content: center; gap: 0.5rem; white-space: nowrap; }
+.checkout-steps-status__count { font-size: 0.8125rem; line-height: 1.3125rem; color: var(--color-secondary); }
+.checkout-steps-status__name { font-size: 1rem; line-height: 1.625rem; font-weight: 600; color: var(--color-burgundy); }
+.checkout-steps { width: 100%; margin: 0; gap: 0.25rem; }
+.checkout-step { height: 0.25rem; padding: 0; border-radius: var(--radius-full); background: var(--color-hairline); overflow: hidden; }
+.checkout-step.is-complete, .checkout-step.is-active { background: var(--color-burgundy); }
+.checkout-step::after { display: none; }
+.checkout-step__dot, .checkout-step__label { position: absolute !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  .checkout-step__dot, .checkout-step__label { width: 1px; height: 1px; border: 0; }
+}
+.checkout-shell { display: flex; flex-direction: column; }
+.checkout-progress { order: -2; }
+.checkout-heading { margin-top: 2rem; }
+.checkout-heading__en { font-size: 2rem; line-height: 1.25; }
+.checkout-heading__zh { margin-top: 0; font-size: 1.5rem; line-height: 2.75rem; }
+.checkout-intro { margin-top: 1rem; font-size: 1rem; line-height: 1.625rem; }
+.checkout-actions { flex-direction: column; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  .checkout-actions { gap: 0.75rem; margin-top: 2rem; }
+  .checkout-actions .checkout-button--primary,
+  .checkout-actions .checkout-button--secondary { width: 100%; }
+}
+.checkout-actions .checkout-button--primary,
+  .checkout-actions .checkout-button--secondary { height: 3.375rem; }
+/* 空狀態 */
+.checkout-empty { margin-top: 1.5rem; padding: 2rem 1rem; }
+.checkout-empty .checkout-actions { width: 100%; }
+.checkout-empty .checkout-button { width: 100%; }
+@media (min-width: 1024px) {
+  .checkout-card__title { font-size: 1.5rem; line-height: 2.25rem; }
+  .checkout-progress { position: revert; left: revert; right: revert; bottom: revert; z-index: revert; display: revert; flex-direction: revert; gap: revert; padding: revert; background: revert; -webkit-backdrop-filter: revert; backdrop-filter: revert; box-shadow: revert; }
+  .checkout-page:has(.checkout-progress) { padding-bottom: revert; }
+  .checkout-steps-status { display: none; align-items: revert; justify-content: revert; gap: revert; white-space: revert; }
+  .checkout-steps-status__count { font-size: revert; line-height: revert; color: revert; }
+  .checkout-steps-status__name { font-size: revert; line-height: revert; font-weight: revert; color: revert; }
+  .checkout-steps { width: calc(100% + 10.86%); margin: 0.25rem -5.43% 0; gap: revert; }
+  .checkout-step { height: revert; padding-top: 0.5rem; padding-right: revert; padding-bottom: revert; padding-left: revert; border-radius: revert; background: revert; overflow: revert; }
+  .checkout-step.is-complete, .checkout-step.is-active { background: revert; }
+  .checkout-step::after { display: revert; }
+  .checkout-step__dot, .checkout-step__label { position: revert !important; overflow: revert; clip: revert; white-space: revert; }
+  .checkout-shell { display: revert; flex-direction: revert; }
+  .checkout-progress { order: revert; }
+  .checkout-heading { margin-top: 0.25rem; }
+  .checkout-heading__en { font-size: 3.25rem; line-height: 3.875rem; }
+  .checkout-heading__zh { margin-top: 1.3125rem; font-size: 2rem; line-height: 2.75rem; }
+  .checkout-intro { margin-top: 2.5rem; font-size: 1.25rem; line-height: 2rem; }
+  .checkout-actions { flex-direction: revert; }
+  .checkout-actions .checkout-button--primary,
+  .checkout-actions .checkout-button--secondary { height: 3.5rem; }
+  .checkout-empty { margin-top: 3rem; padding: 3rem 2rem; }
+  .checkout-empty .checkout-actions { width: revert; }
+  .checkout-empty .checkout-button { width: 13.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice-radio::before { transition: none; }
+}
+
+@media (min-width: 1024px) {
+  .checkout-page main {
+    min-height: 100svh;
+    align-content: center;
+    padding-block: calc(var(--header-height) + var(--viewport-gutter)) var(--viewport-gutter);
+  }
+}
+
+/* ---------- 結帳流程不放導覽列（結帳資料、確認訂單、訂單成立）：左上角只留「返回購物車」，跟著頁面捲動 ---------- */
+.checkout-page:not(:has(.site-header)) main { padding-top: var(--viewport-gutter, 2.5rem); }
+.checkout-back {
+  display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; margin-left: -0.5rem; padding: 0 0.5rem;
+  font-size: 1rem; line-height: 1.625rem; color: var(--color-ink);
+  border-radius: var(--radius-full);
+  transition: color var(--duration-hover) var(--easing-standard), background-color var(--duration-hover) var(--easing-standard);
+}
+.checkout-back:hover { color: var(--color-accent); }
+.checkout-back:focus-visible { outline: 2px solid var(--color-burgundy); outline-offset: 2px; }
+.checkout-back__icon { flex: none; width: 1.25rem; height: 1.25rem; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  .checkout-page:not(:has(.site-header)) main { padding-top: 0.75rem; }
+}
+/* Figma 972:1731 */
+.checkout-page:not(:has(.site-header)) .checkout-heading { margin-top: 3.5rem; }
+/* 沒有返回列的頁面（訂單成立，Figma 1171:3127） */
+.checkout-page:not(:has(.site-header)):not(:has(.checkout-back)) .checkout-heading { margin-top: 2.75rem; }
+@media (min-width: 1024px) {
+  .checkout-page:not(:has(.site-header)) .checkout-heading { margin-top: 0.25rem; }
+  .checkout-page:not(:has(.site-header)):not(:has(.checkout-back)) .checkout-heading { margin-top: 0.25rem; }
+}
+/* 桌機（Figma 756:5968）：返回連結不佔版面 */
+@media (min-width: 1024px) {
+  .checkout-page:not(:has(.site-header)) main { position: relative; padding-top: 4.625rem; padding-bottom: 7.5rem; }
+  .checkout-page:not(:has(.site-header)) .checkout-back { position: absolute; top: 2.4375rem; }
+}
+
+/* 桌機／手機各自的標題文字（依 Figma：手機版第 2 步標題為「填寫顧客資料」） */
+
+.only-d { display: none; }
+.only-m { display: inline; }
