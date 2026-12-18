@@ -1,0 +1,154 @@
+/* 會員頁共用 */
+
+:root {
+  --member-hairline: #d8c8bc;
+  --member-surface: #fcf9f5;
+  --field-bg: #fcf9f5;
+  --field-border: #d8c8bc;
+  --field-border-focus: var(--color-burgundy);
+  --field-border-error: var(--color-error);
+  --field-radius: 0.75rem;
+  --color-processing: #7a4a12;
+  --color-delivered: #335544;
+  --color-disabled-bg: #d8c8bc;
+  --color-disabled-text: #66524c;
+}
+
+/* 內頁：留出固定頁首高度 */
+.member-page { padding-top: var(--header-height); }
+body:has(> .member-page) { background: var(--color-surface); }
+
+/* 頁首：會員頁的 nav 選單文字為連結 */
+.primary-nav-list a[aria-current="page"] { color: var(--color-accent); }
+
+/* ---------- 通用標題 ---------- */
+.member-heading { display: flex; flex-direction: column; gap: 0.5rem; }
+.member-heading--center { align-items: center; text-align: center; }
+.member-heading__en {
+  font-family: var(--font-display); font-weight: 400;
+  color: var(--color-accent);
+}
+.member-heading__zh {
+  font-weight: 600; color: var(--color-ink);
+}
+.member-heading__zh:focus { outline: none; }
+.member-heading__zh:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.25rem; }
+.member-heading__lead { font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
+
+/* ---------- 登入 / 建立帳戶 / 重設密碼（auth 版面） ---------- */
+.member-shell {
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* ---------- 表單 ---------- */
+.member-form { display: flex; flex-direction: column; gap: 1rem; width: 100%; }
+.member-form[hidden] { display: none; }
+.form-note { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); text-align: center; }
+.form-required { color: var(--color-accent); margin-left: 2px; }
+
+.form-field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.form-field__label {
+  font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: var(--color-ink);
+  min-height: 1.6875rem; display: flex; align-items: center;
+}
+.form-field__control {
+  position: relative;
+  display: flex; align-items: center;
+  height: 3.375rem;
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  transition: border-color var(--duration-hover) var(--easing-standard), box-shadow var(--duration-hover) var(--easing-standard);
+}
+.form-field__input {
+  flex: 1; min-width: 0; height: 100%;
+  padding: 0 1rem;
+  border: 0; border-radius: var(--field-radius);
+  background: transparent;
+  font: inherit; font-size: 1rem; line-height: 1.5rem; color: var(--color-ink);
+}
+.form-field__input::placeholder { color: var(--color-secondary); opacity: 1; }
+.form-field__input:focus { outline: none; }
+.form-field__control:focus-within {
+  border-color: var(--field-border-focus);
+  box-shadow: inset 0 0 0 1px var(--field-border-focus); /* 視覺上 2px 框線 */
+}
+select.form-field__input { appearance: none; cursor: pointer; padding-right: 2.5rem; }
+.form-field__control--select::after {
+  content: ""; position: absolute; right: 1.125rem; top: 50%;
+  width: 0.5rem; height: 0.5rem; margin-top: -0.375rem;
+  border-right: 1.5px solid var(--color-secondary); border-bottom: 1.5px solid var(--color-secondary);
+  transform: rotate(45deg); pointer-events: none;
+}
+
+.form-field__hint { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+.form-field__error { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; color: var(--color-error); }
+.form-field__error[hidden] { display: none; }
+.form-field--error .form-field__control { border-color: var(--field-border-error); box-shadow: inset 0 0 0 1px var(--field-border-error); }
+.form-field--disabled .form-field__control { background: #efe8e1; }
+
+/* 勾選框 */
+.form-check { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-size: 1rem; line-height: 1.625rem; cursor: pointer; }
+.form-check input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--color-burgundy); cursor: pointer; }
+
+/* 按鈕延伸 */
+.button--block { width: 100%; }
+.button--lg { height: 3.25rem; font-size: 1rem; letter-spacing: 1.2px; }
+.button:disabled, .button[aria-disabled="true"] {
+  background: var(--color-disabled-bg); color: var(--color-disabled-text); border-color: transparent; cursor: not-allowed;
+}
+.button--secondary.button--surface { background: var(--member-surface); }
+.button--secondary.button--surface:hover { background: var(--color-rose-paper); }
+
+.member-divider { width: 100%; height: 1px; margin: 0; border: 0; background: var(--member-hairline); }
+
+/* 表單整體提示（role=alert / status） */
+.form-alert {
+  padding: 0.75rem 1rem; border-radius: 0.75rem;
+  font-size: 0.9375rem; line-height: 1.5rem;
+  background: var(--color-rose-paper); color: var(--color-burgundy);
+}
+.form-alert[hidden] { display: none; }
+.form-alert--success { background: #e8efe6; color: var(--color-delivered); }
+
+.member-shell { padding: 0 1rem; }
+.member-heading__en { font-size: 2.25rem; line-height: 1.3; }
+.member-heading__zh { font-size: 1.5rem; line-height: 2.25rem; }
+@media (min-width: 1024px) {
+  .member-shell { padding: 0 2.5rem; }
+  .member-heading__en { font-size: 3.25rem; line-height: 3.875rem; }
+  .member-heading__zh { font-size: 2rem; line-height: 2.75rem; }
+}
+
+@media (min-width: 1024px) {
+  .member-page :is(.member-auth, .member-account) {
+    min-height: calc(100svh - var(--header-height));
+    padding-block: var(--viewport-gutter);
+  }
+}
+
+/* ---------- 會員登入、建立帳戶、重設密碼不放導覽列（做法同結帳流程）：左上角只留返回連結，頁首高度歸零 ---------- */
+body:has(.member-back) { --header-height: 0px; }
+.member-back {
+  display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; margin-left: -0.5rem; padding: 0 0.5rem;
+  font-size: 1rem; line-height: 1.625rem; color: var(--color-ink);
+  border-radius: var(--radius-full);
+  transition: color var(--duration-hover) var(--easing-standard), background-color var(--duration-hover) var(--easing-standard);
+}
+.member-back:hover { color: var(--color-accent); }
+.member-back:focus-visible { outline: 2px solid var(--color-burgundy); outline-offset: 2px; }
+.member-back__icon { flex: none; width: 1.25rem; height: 1.25rem; }
+.member-page:has(.member-back) { padding-top: 0.75rem; }
+.member-page:has(.member-back) .member-shell { display: flex; flex-direction: column; align-items: flex-start; }
+.member-page:has(.member-back) .member-auth { align-self: center; }
+/* 返回連結和「結帳・登入會員」一樣對齊 72.5rem 內容欄的左緣 */
+.member-page:has(.member-back) .member-back { margin-left: max(-0.5rem, calc((100% - 72.5rem) / 2 - 0.5rem)); }
+@media (min-width: 1024px) {
+  .member-page:has(.member-back) { padding-top: 5.5rem; }
+}
+/* 桌機（Figma 574:4220）：返回連結不佔版面，表單在首屏內置中 */
+@media (min-width: 1024px) {
+  .member-page:has(.member-back) { position: relative; padding-top: 5.5rem; }
+  .member-page:has(.member-back) .member-back { position: absolute; top: 2.4375rem; left: max(0.5rem, calc((100% - 72.5rem) / 2 - 0.5rem)); margin-left: 0; }
+  .member-page:has(.member-back) .member-auth { min-height: calc(100svh - 5.5rem); }
+}

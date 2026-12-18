@@ -1,0 +1,395 @@
+/* 會員中心 */
+
+.member-account {
+  display: flex;
+  width: 100%; max-width: var(--content-max-width);
+}
+
+/* 側欄（Member / AccountSidebar） */
+.member-sidebar { flex-shrink: 0; }
+.member-sidebar__title {
+  font-weight: 600; color: var(--color-ink); overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--member-hairline);
+}
+.member-tablist { padding-top: 0.9375rem; }
+.member-tab {
+  display: flex; align-items: center;
+  border-radius: 0.1875rem;
+  color: var(--color-ink);
+  transition: background-color var(--duration-hover) var(--easing-standard), color var(--duration-hover) var(--easing-standard);
+}
+.member-tab:hover { background: rgba(245, 229, 214, 0.6); }
+.member-tab[aria-selected="true"] { background: var(--color-rose-paper); color: var(--color-burgundy); font-weight: 600; }
+.member-tab:focus-visible { outline-offset: -2px; }
+.member-sidebar__footer { margin-top: 1.25rem; padding-top: 0.6875rem; border-top: 1px solid var(--member-hairline); }
+.member-logout {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  line-height: 1.625rem; color: var(--color-burgundy);
+  border-radius: 0.1875rem;
+}
+.member-logout:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
+
+/* 內容區 */
+.member-panels { flex: 1; min-width: 0; }
+.member-panel { display: flex; flex-direction: column; }
+.member-panel[hidden] { display: none; }
+.member-panel:focus { outline: none; }
+.member-panel .member-heading { gap: 0; }
+.member-panel .member-heading__lead { margin-top: 2px; }
+
+.member-panel-grid { display: grid; gap: 1.75rem; align-items: start; }
+.member-panel-grid--profile { grid-template-columns: minmax(0, 788fr) minmax(18.75rem, 350fr); }
+.member-panel-grid--address { grid-template-columns: minmax(18.75rem, 348fr) minmax(0, 790fr); }
+.member-panel-grid--payment { grid-template-columns: minmax(0, 730fr) minmax(18.75rem, 408fr); }
+
+.member-card { background: var(--member-surface); }
+.member-card__title { font-weight: 600; font-size: 1.5rem; line-height: 2.25rem; color: var(--color-ink); }
+.member-card__lead { margin-top: 0.25rem; font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
+
+.member-card > .member-divider { margin: 1rem 0 1.5rem; }
+.member-card__actions { display: flex; justify-content: flex-end; padding-top: 1.5rem; border-top: 1px solid var(--member-hairline); margin-top: 1.5rem; }
+.member-card__actions .button--secondary { width: 8.4375rem; }
+.member-card__actions .button--primary { width: 12.8125rem; }
+.member-card__foot { margin-top: 1.125rem; font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+/* 個人資料：提示文字與按鈕同一列，垂直置中、靠左 */
+.member-card__actions--with-note { flex-wrap: wrap; row-gap: 0.75rem; }
+
+.member-fields { display: grid; }
+.member-fields .form-field--full { grid-column: 1 / -1; }
+
+/* 說明卡（aside） */
+.member-guide { background: var(--member-surface); display: flex; flex-direction: column; gap: 1rem; }
+.member-guide__title { font-weight: 600; font-size: 1.5rem; line-height: 2.25rem; }
+.member-guide__list { display: flex; flex-direction: column; gap: 1.25rem; }
+.member-guide__item { display: flex; flex-direction: column; gap: 0.375rem; }
+.member-guide__item h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.875rem; }
+.member-guide__item p { font-size: 1rem; line-height: 1.625rem; color: var(--color-ink-soft); }
+
+/* 空狀態 */
+.member-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  padding: 3rem 1rem; text-align: center;
+}
+.member-empty__title { font-weight: 600; font-size: 1.25rem; line-height: 2rem; color: var(--color-ink); }
+.member-empty__text { font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
+.member-empty__rule { width: 11.5rem; height: 1px; background: var(--member-hairline); }
+
+/* 已存地址列表 */
+.address-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.address-item { padding: 1rem 1rem 1.5rem; border: 1px solid var(--member-hairline); border-radius: 0.75rem; background: var(--color-white); }
+.address-item__head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.address-item__name { font-weight: 600; font-size: 1.125rem; line-height: 1.75rem; }
+.address-item__badge { padding: 0 0.625rem; border-radius: var(--radius-full); background: var(--color-rose-paper); color: var(--color-burgundy); font-size: 0.8125rem; line-height: 1.5rem; white-space: nowrap; }
+.address-item__text { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-ink-soft); word-break: break-word; }
+.address-item__remove { margin-top: -0.25rem; min-height: 2.75rem; display: inline-flex; align-items: center; font-size: 0.9375rem; color: var(--color-burgundy); text-decoration: underline; text-underline-offset: 0.1875rem; }
+
+/* ---------- 訂單紀錄 ---------- */
+.order-history { background: var(--member-surface); }
+.order-table { width: 100%; border-collapse: collapse; }
+.order-table th {
+  height: 3.375rem; padding: 0; text-align: left; vertical-align: middle;
+  font-weight: 400; font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary);
+  border-bottom: 1px solid var(--member-hairline);
+}
+.order-table td { height: 6.625rem; padding: 0; vertical-align: middle; font-size: 1rem; line-height: 1.625rem; }
+
+.order-table .col-id { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+
+.order-product { display: flex; align-items: center; }
+.order-thumb {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--color-rose-paper);
+}
+.order-thumb img { object-fit: contain; }
+.order-product__info { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.order-product__name { font-weight: 600; font-size: 1.25rem; line-height: 2rem; color: var(--color-ink); }
+.order-product__id { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+/* Figma 1279:3283：狀態是名稱下方的彩色文字；編號另成一欄。手機才顯示的編號列、「訂單狀態：」「訂購日期：」 */
+.order-row__number, .order-product__label, .order-product__date { display: none; }
+.order-status { font-size: 0.9375rem; line-height: 1.5rem; white-space: nowrap; }
+.order-status--unpaid { color: var(--color-burgundy); }
+.order-status--processing { color: var(--color-processing); }
+.order-status--cancelled { color: var(--color-secondary); }
+.order-status--delivered { color: var(--color-delivered); }
+
+.order-toggle {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-burgundy);
+  text-decoration: none; text-underline-offset: 0.1875rem;
+}
+.order-toggle:hover { color: var(--color-accent); }
+.order-detail-row td { height: auto; }
+.order-detail-row[hidden] { display: none; }
+/* 手機展開明細（Figma 1140:2440 已付款／1424:5458 待付款） */
+.order-detail {
+  display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem;
+  border-radius: 0.75rem; background: var(--color-white);
+  font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-ink);
+}
+.order-detail__group { display: flex; flex-direction: column; gap: 0.5rem; }
+.order-detail__group--items { gap: 0.375rem; }
+.order-detail h3 { font-weight: 600; font-size: 1rem; line-height: 1.625rem; }
+.order-detail__rows { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; }
+.order-detail__rows > div { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.order-detail__rows dt { flex: none; white-space: nowrap; }
+.order-detail__rows dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; }
+.order-detail__pay { color: var(--color-burgundy); }
+.order-detail__pay.is-muted { color: var(--color-secondary); }
+.order-detail__total { display: flex; justify-content: space-between; gap: 0.75rem; font-weight: 600; font-size: 1rem; line-height: 1.625rem; }
+
+/* 僅 1280px 以下（無法一次覆寫） */
+@media (max-width: 1279px) {
+  .member-panel-grid--profile,
+  .member-panel-grid--address,
+  .member-panel-grid--payment { grid-template-columns: minmax(0, 1fr); }
+}
+/* < 1280px */
+.order-table .col-date { width: 7.5rem; }
+.order-table .col-id { width: 6.875rem; }
+.order-table .col-total { width: 6.875rem; }
+.order-table .col-action { width: 5.5rem; }
+@media (min-width: 1280px) {
+  .order-table .col-date { width: 11rem; }
+  .order-table .col-id { width: 10rem; }
+  .order-table .col-total { width: 9rem; }
+  .order-table .col-action { width: 7rem; }
+}
+
+/* account：側欄改為頂部橫向分頁 */
+.member-account { flex-direction: column; align-items: stretch; gap: 1.5rem; min-height: 0; padding: 2rem 0 4rem; }
+.member-sidebar { width: 100%; }
+.member-sidebar__title { font-size: 1.25rem; line-height: 2rem; padding-bottom: 0.5rem; }
+/* 分頁按鈕排成一列，可水平捲動；左右延伸到畫面邊緣，捲動時不會被內距切掉 */
+.member-tablist { position: relative; display: flex; flex-direction: row; gap: 0.5rem; margin-inline: -1rem; padding: 0.75rem 1rem 0.25rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 1rem; scrollbar-width: none; }
+.member-tablist::-webkit-scrollbar { display: none; }
+.member-tab { flex: none; width: auto; height: 2.75rem; padding: 0 1.25rem; font-size: 1rem; line-height: 1.625rem; white-space: nowrap; border: 1px solid var(--member-hairline); justify-content: center; text-align: center; scroll-snap-align: start; }
+.member-tab[aria-selected="true"] { border-color: var(--color-rose-paper); }
+/* 登出：手機版由 account.js 移到「Hello, 姓名」右側，兩者垂直置中對齊、共用下方分隔線 */
+.member-sidebar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; }
+.member-sidebar > .member-sidebar__title { display: flex; align-items: center; min-width: 0; }
+.member-sidebar > .member-sidebar__inner { grid-column: 1 / -1; }
+.member-sidebar__footer--top { display: flex; align-items: center; margin: 0; padding: 0 0 0.5rem; border-top: 0; border-bottom: 1px solid var(--member-hairline); }
+/* Figma 1140:2121 */
+.member-logout { justify-content: center; min-width: 2.875rem; padding: 0; font-size: 0.9375rem; }
+.member-panel { gap: 1rem; }
+.member-card { padding: 1.25rem 1rem; }
+.member-card__title, .member-guide__title { font-size: 1.25rem; line-height: 2rem; }
+.member-guide { padding: 1.25rem 1rem; }
+.member-fields { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.member-card__actions { flex-direction: column-reverse; gap: 0.75rem; }
+.member-card__actions--with-note { align-items: stretch; }
+.member-card__actions--with-note .member-card__foot { margin: 0.375rem 0 0; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  .member-card__actions .button--secondary,
+  .member-card__actions .button--primary { width: 100%; }
+  .order-table, .order-table tbody, .order-table tr, .order-table td { width: 100% !important; }
+}
+/* 訂單表格改為卡片列表 */
+.order-history { padding: 0 1rem; }
+.order-table, .order-table tbody, .order-table tr, .order-table td { display: block; }
+.order-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* 訂單卡：編號列 → 商品 → 金額與「查看明細」（Figma 1140:2342） */
+.order-table tr.order-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; row-gap: 0.5rem; padding: 1rem 0; border-bottom: 1px solid var(--member-hairline); }
+.order-table tr.order-row td { height: auto; }
+.order-table tr.order-row .order-row__main { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.5rem; }
+.order-table tr.order-row .col-date, .order-table tr.order-row .col-id { display: none; }
+.order-row__number { display: flex; align-items: center; gap: 1rem; min-height: 2rem; font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+.order-row__number .order-product__id { min-width: 0; overflow-wrap: anywhere; }
+.order-product { gap: 1rem; }
+.order-thumb { width: 5.5rem; height: 5.5rem; margin-inline: 1px; }
+.order-thumb img { width: 4.75rem; height: 4.75rem; }
+.order-product__info { flex: 1; }
+.order-product__status { display: flex; align-items: center; }
+.order-product__label { display: inline; font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+.order-product__date { display: block; font-size: 0.875rem; line-height: 1.5rem; color: var(--color-secondary); }
+.order-table td[data-label] { display: flex; align-items: center; min-height: 2.75rem; font-size: 0.9375rem; line-height: 1.5rem; }
+.order-table td[data-label]::before { content: attr(data-label) "："; }
+.order-table tr.order-row .col-action { display: flex; justify-content: flex-end; padding-right: 0.5625rem; }
+/* 收件地址（Figma 1140:2549）：勾選框左側保留 44px 點擊區 */
+.member-card__lead--sm { font-size: 1rem; line-height: 1.625rem; }
+.member-panel .form-check input { margin-right: 1.5rem; }
+.order-product { padding-right: 0; }
+.order-detail-row td { padding: 0.75rem 0 1rem; border-bottom: 1px solid var(--member-hairline); }
+@media (min-width: 1024px) {
+  .member-account { flex-direction: revert; align-items: stretch; gap: 2.5rem; min-height: auto; padding-top: 4rem; padding-right: 0px; padding-bottom: 0px; padding-left: 0px; }
+  .member-sidebar { width: 14.625rem; }
+  .member-sidebar__title { font-size: 1.5rem; line-height: 2.25rem; padding-bottom: 0.75rem; }
+  .member-tablist { position: revert; display: flex; flex-direction: column; gap: 0.4375rem; margin-inline: revert; padding-top: 0.9375rem; padding-right: revert; padding-bottom: revert; padding-left: revert; overflow-x: revert; overscroll-behavior-x: revert; scroll-snap-type: revert; scroll-padding-inline: revert; scrollbar-width: revert; }
+  .member-tab { flex: revert; width: 100%; height: 3rem; padding: 0 1rem; font-size: 1.25rem; line-height: 1.875rem; white-space: revert; border: 0; justify-content: revert; text-align: left; scroll-snap-align: revert; }
+  .member-tab[aria-selected="true"] { border-top-color: currentcolor; border-right-color: currentcolor; border-bottom-color: currentcolor; border-left-color: currentcolor; }
+  .member-sidebar { display: revert; grid-template-columns: revert; align-items: revert; }
+  .member-sidebar > .member-sidebar__title { display: revert; align-items: revert; min-width: revert; }
+  .member-sidebar > .member-sidebar__inner { grid-column: revert; }
+  .member-logout { justify-content: revert; min-width: revert; padding: 0 1rem; font-size: 1rem; }
+  .member-panel { gap: 1.5rem; }
+  .member-card { padding-top: 1.625rem; padding-right: 0px; padding-bottom: 1.5rem; padding-left: 0px; }
+  .member-card__title, .member-guide__title { font-size: 1.5rem; line-height: 2.25rem; }
+  .member-guide { padding-top: 1.75rem; padding-right: 0px; padding-bottom: 1.75rem; padding-left: 0px; }
+  .member-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; }
+  .member-card__actions { flex-direction: revert; row-gap: 0.75rem; column-gap: 0.6875rem; }
+  .member-card__actions--with-note { align-items: center; }
+  .member-card__actions--with-note .member-card__foot { margin: 0 auto 0 0; }
+  .order-history { padding-top: 0px; padding-right: 0px; padding-bottom: 1rem; padding-left: 0px; }
+  .order-table, .order-table tbody, .order-table tr, .order-table td { display: revert; }
+  .order-table thead { position: revert; width: revert; height: revert; overflow: revert; clip: revert; }
+  .order-table tr.order-row { display: revert; grid-template-columns: revert; align-items: revert; column-gap: revert; row-gap: revert; padding: revert; border-bottom: revert; }
+  .order-table tr.order-row td { height: 6.625rem; }
+  .order-table tr.order-row .order-row__main { grid-column: revert; display: revert; flex-direction: revert; gap: revert; }
+  .order-table tr.order-row .col-date, .order-table tr.order-row .col-id { display: revert; }
+  .order-row__number { display: none; align-items: revert; gap: revert; min-height: revert; font-size: revert; line-height: revert; color: revert; }
+  .order-row__number .order-product__id { min-width: revert; overflow-wrap: revert; }
+  .order-product { gap: 1rem; }
+  .order-thumb { width: 4rem; height: 4rem; margin-inline: revert; }
+  .order-thumb img { width: 3.5rem; height: 3.5rem; }
+  .order-product__info { flex: revert; }
+  .order-product__status { display: revert; align-items: revert; }
+  .order-product__label { display: none; font-size: revert; line-height: revert; color: revert; }
+  .order-product__date { display: none; font-size: revert; line-height: revert; color: revert; }
+  .order-table td[data-label] { display: revert; align-items: revert; min-height: revert; font-size: 1rem; line-height: 1.625rem; }
+  .order-table td[data-label]::before { content: revert; }
+  .order-table tr.order-row .col-action { display: revert; justify-content: revert; padding-right: 0px; }
+  .member-card__lead--sm { font-size: 0.9375rem; line-height: 1.5rem; }
+  .member-panel .form-check input { margin-right: 0px; }
+  .order-product { padding-right: 1rem; }
+  .order-detail-row td { padding: 0 0 1.5rem; border-bottom: revert; }
+  /* 桌機「查看明細」為底線文字連結（Figma 1279:3283）；手機無底線（Figma 1140:2342） */
+  .order-toggle { text-decoration: underline; }
+}
+
+@media (min-width: 1024px) {
+  /* 會員中心內容對齊上方：各分頁高度不同，垂直置中會讓側欄在切換分頁時上下跳動 */
+  .member-shell:has(.member-account) {
+    min-height: calc(100svh - var(--header-height));
+    justify-content: flex-start;
+  }
+  /* 靠上對齊（避免切換分頁時跳動）；比照 Figma Flow 05／06「會員中心・訂單紀錄」：內容距頁首 64 */
+  .member-page .member-account { min-height: auto; padding-top: 4rem; }
+
+  /* 會員中心：整塊佔滿頁首以下一個畫面，只有右側內容區垂直捲動，左側側欄固定不動 */
+  .member-page .member-account {
+    height: calc(100svh - var(--header-height));
+    align-items: stretch;
+    padding-bottom: 0; /* 捲動區直接延伸到視窗底部，底部留白改放在捲動區內 */
+  }
+  .member-panels {
+    min-height: 0; overflow-y: auto;
+    /* 留出捲軸與焦點外框的空間，卡片邊緣不會被裁切；捲到底時保留與上方相同的留白 */
+    padding: 0.25rem 0.75rem var(--viewport-gutter) 0.25rem; margin: -0.25rem -0.75rem 0 -0.25rem;
+    scrollbar-width: thin; scrollbar-color: var(--member-hairline) transparent;
+  }
+  /* 卡片與頁面同色（#fcf9f5），左右內距會讓內容看起來比標題縮排：桌機改為左右 0，內容與標題左緣對齊 */
+  .member-card, .member-guide, .order-history { padding-left: 0; padding-right: 0; }
+}
+
+/* ---------- 訂單明細畫面（桌機）— Figma Member / Account 狀態＝訂單明細・已送達／處理中／待付款／已取消 ---------- */
+.order-list-view { display: flex; flex-direction: column; gap: 1rem; }
+/* Figma 1140:2342 */
+@media (min-width: 1024px) {
+  .order-list-view { gap: 1.5rem; }
+}
+.order-list-view[hidden], .order-view[hidden] { display: none; }
+.order-view { display: flex; flex-direction: column; gap: 1.5rem; }
+
+.od-heading { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; }
+.od-back { flex: none; width: 10.625rem; }
+.od-heading .member-heading { gap: 0.5rem; }
+.od-heading .member-heading__lead { margin-top: 0; }
+.order-view dd, .order-view dl { margin: 0; }
+
+/* 提醒列：待付款（玫瑰紙底＋酒紅細框）、已取消（米色底＋細線框） */
+.od-notice {
+  display: flex; align-items: center; gap: 1.5rem;
+  min-height: 5.625rem; padding: 1.25rem 1.5rem;
+  border: 1px solid var(--member-hairline);
+}
+.od-notice--unpaid { background: var(--color-rose-paper); border-color: #873f4a; }
+.od-notice--cancelled { background: var(--color-paper); }
+.od-notice__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.od-notice__title { font-size: 1.125rem; line-height: 1.125rem; font-weight: 600; color: var(--color-burgundy); }
+.od-notice--cancelled .od-notice__title { color: var(--color-ink); }
+.od-notice__desc { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-ink-soft); }
+.od-notice__action { flex: none; width: 11.25rem; }
+
+/* 訂單內容（Figma 1424:5370 待付款／1356:4541 處理中） */
+.od-card { background: var(--member-surface); }
+article.od-card { display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem 0; }
+.od-facts + .od-lines, .od-pay + .od-total { padding-top: 1.5rem; border-top: 1px solid var(--member-hairline); }
+/* 資訊列：狀態、訂購日期、訂單編號 */
+.od-facts { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; min-height: 3.375rem; }
+.od-facts > div { width: 17.1875rem; display: flex; align-items: center; gap: 1rem; min-height: 2rem; }
+.od-facts > div:last-child { justify-content: flex-end; }
+.od-facts dt { flex: none; font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+.od-facts dd { font-size: 1rem; line-height: 1.625rem; font-weight: 600; white-space: nowrap; }
+.od-facts dd:not(.order-status) { color: var(--color-ink); }
+.od-facts dd.order-status { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; }
+.od-lines { display: flex; flex-direction: column; gap: 1rem; }
+.od-line { display: flex; align-items: center; gap: 1.5rem; }
+.od-line__img { flex: none; width: 6.75rem; height: 6.75rem; object-fit: contain; }
+.od-line__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.od-line__name { font-size: 1.25rem; line-height: 2rem; font-weight: 600; color: var(--color-ink); }
+.od-line__meta { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); white-space: pre-wrap; }
+.od-total { display: flex; justify-content: space-between; align-items: center; min-height: 2.25rem; }
+.od-total span:first-child { font-size: 1rem; line-height: 1.625rem; font-weight: 600; color: var(--color-ink); }
+.od-total span:last-child { font-size: 1.5rem; line-height: 2.25rem; color: var(--color-ink); }
+
+/* 付款與配送：左右兩組，標籤在左、值靠右 */
+.od-pay { display: flex; flex-direction: column; gap: 1rem; }
+.od-pay__title { padding-bottom: 1rem; border-bottom: 1px solid var(--member-hairline); font-size: 1.5rem; line-height: 2.25rem; font-weight: 600; color: var(--color-ink); }
+.od-pay__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 5rem; font-size: 1rem; line-height: 1.625rem; }
+.od-pay__grid > div { display: flex; align-items: center; gap: 1rem; min-height: 2.25rem; }
+.od-pay__grid dt { flex: none; width: 10rem; color: var(--color-secondary); }
+.od-pay__grid dd { flex: 1; min-width: 0; text-align: right; color: var(--color-ink); }
+.od-pay__status { font-weight: 600; color: var(--color-burgundy) !important; }
+.od-pay__status.is-muted { color: var(--color-secondary) !important; }
+
+/* 桌機／手機各自的文案（如收件地址空狀態：桌機表單在右側） */
+
+.only-d { display: none; }
+.only-m { display: inline; }
+@media (min-width: 1024px) {
+  .only-d { display: revert; }
+  .only-m { display: none; }
+}
+
+/* 手機版：分頁說明置中；分頁大標只留給螢幕閱讀器（分頁按鈕已標示位置） */
+.member-panel .member-heading { text-align: center; align-items: center; }
+.member-panel > .member-heading > .member-heading__en,
+  .member-panel > .member-heading > .member-heading__zh,
+  .order-list-view > .member-heading > .member-heading__en,
+  .order-list-view > .member-heading > .member-heading__zh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.member-panel > .member-heading > .member-heading__lead,
+  .order-list-view > .member-heading > .member-heading__lead { margin-top: 0; }
+@media (min-width: 1024px) {
+  .member-panel .member-heading { text-align: revert; align-items: revert; }
+  .member-panel > .member-heading > .member-heading__en,
+  .member-panel > .member-heading > .member-heading__zh,
+  .order-list-view > .member-heading > .member-heading__en,
+  .order-list-view > .member-heading > .member-heading__zh { position: revert; width: revert; height: revert; overflow: revert; clip: revert; white-space: revert; }
+  .member-panel > .member-heading > .member-heading__lead,
+  .order-list-view > .member-heading > .member-heading__lead { margin-top: 2px; }
+}
+
+/* 桌機收件地址（Figma 1279:3511） */
+@media (min-width: 1024px) {
+  #address-form > .member-card__lead { margin-top: 0.8125rem; }
+  #address-form > .member-divider { margin: 0.9375rem 0 1.375rem; }
+  #address-form .member-fields { row-gap: 1rem; }
+  /* 桌機訂單紀錄空狀態（Figma 1356:4409） */
+  #order-history > .member-empty { margin-top: 1.5rem; }
+  #address-form .form-check { margin-top: 0.5rem; }
+  #address-form .member-card__actions { margin-top: 0.6875rem; padding-top: 1.125rem; }
+}
+
+/* Figma 1279:3733／1279:3511（桌機付款方式、收件地址）：標題區與空狀態的位置與字級 */
+@media (min-width: 1024px) {
+  #panel-payments .member-card > .member-card__lead { margin-top: 1.25rem; }
+  #panel-payments .member-card > .member-divider { margin: 1.5625rem 0 0; }
+  #panel-payments .member-empty { gap: 0; padding-top: 3.5625rem; }
+  #panel-payments .member-empty__text { margin-top: 4.25rem; font-size: 1.25rem; line-height: 1.8125rem; }
+  #saved-address-title + .member-divider { margin: 1.75rem 0 1.5rem; }
+  #address-list .member-empty { gap: 0; padding-top: 3.375rem; }
+  #address-list .member-empty__title + .member-empty__text { margin-top: 3.0625rem; line-height: 1.4375rem; }
+  #address-list .member-empty__rule { margin-top: 4.6875rem; }
+  #address-list .member-empty__rule + .member-empty__text { margin-top: 1.6875rem; font-size: 0.9375rem; line-height: 1.375rem; }
+}

@@ -1,0 +1,120 @@
+/* 結帳底部步驟列的訂單摘要（< 1024px）；本檔需放在 checkout-dock.css 之後 */
+.checkout-summary-trigger, .summary-sheet__close, .summary-sheet-backdrop { display: none; }
+
+/* 步驟列改成兩欄：狀態文字在左、訂單摘要按鈕在右，進度條占滿第二列 */
+.checkout-progress:has(.checkout-summary-trigger) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; row-gap: 0.75rem; }
+.checkout-progress:has(.checkout-summary-trigger) .checkout-steps-status { grid-row: 1; grid-column: 1; justify-content: flex-start; }
+.checkout-progress:has(.checkout-summary-trigger) .checkout-steps { grid-row: 2; grid-column: 1 / -1; }
+.checkout-summary-trigger { grid-row: 1; grid-column: 2; display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; margin: -0.8125rem -0.5rem -0.3125rem 0; padding: 0 0.5rem; border: 0; border-radius: var(--radius-full); background: none; -webkit-tap-highlight-color: transparent; font: inherit; font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-ink); white-space: nowrap; cursor: pointer; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  @media (hover: hover) { .checkout-summary-trigger:hover { background: rgba(97, 19, 23, 0.06); } }
+  .checkout-summary-trigger__icon { width: 1.25rem; height: 1.25rem; transition: transform 0.2s var(--easing-standard); }
+}
+/* 只有滑鼠才有 hover 底色；手機點擊後不會殘留底色 */
+.checkout-summary-trigger:active { background: rgba(97, 19, 23, 0.06); }
+.checkout-summary-trigger:focus { outline: none; }
+.checkout-summary-trigger:focus-visible { outline: 2px solid var(--color-burgundy); outline-offset: -2px; }
+.checkout-summary-trigger__total { font-weight: 600; color: var(--color-burgundy); }
+.checkout-summary-trigger__icon { flex: none; color: var(--color-burgundy); }
+.checkout-summary-trigger[aria-expanded="true"] .checkout-summary-trigger__icon { transform: rotate(180deg); }
+/* 展開後：明細已經顯示在上方，按鈕只留箭頭（收起） */
+.checkout-summary-trigger[aria-expanded="true"] { justify-content: center; min-width: 2.75rem; }
+.checkout-summary-trigger[aria-expanded="true"] > :not(.checkout-summary-trigger__icon) { display: none; }
+/* 展開後明細與底部步驟列是同一塊毛玻璃：
+     導覽列的漸層（白 72% → 56% → 46%）上半段給明細、下半段給步驟列，交界兩邊都是 56%，
+     步驟列也拿掉上緣白線與陰影，兩區之間不再有分界 */
+:root.summary-sheet-open .checkout-progress { background: linear-gradient(180deg, rgba(255,255,255,0.56), rgba(255,255,255,0.46)); box-shadow: none; }
+/* 沒有商品（空狀態）時不顯示 */
+body:has([data-checkout-content][hidden] [data-summary-sheet]) .checkout-summary-trigger { display: none; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  /* 明細：平常不顯示在頁面裡，展開時從步驟列上方滑出 */
+  :root body [data-summary-sheet] { display: none; }
+}
+:root.summary-sheet-open body [data-summary-sheet] { position: fixed; left: 0; right: 0; bottom: var(--checkout-fixed-height, 8.5rem); z-index: 119; display: flex; flex-direction: column; gap: 1rem; max-height: calc(100dvh - var(--checkout-fixed-height, 8.5rem) - 4.5rem); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 1.25rem 1rem 1.5rem; border: 0; border-radius: 1rem 1rem 0 0; background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.56)); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-highlight), 0 -0.5rem 1.5rem rgba(54, 41, 38, 0.12); animation: summary-sheet-in 0.25s var(--easing-standard); }
+[data-summary-sheet]:focus { outline: none; }
+[data-summary-sheet]:focus-visible { outline: 2px solid var(--color-burgundy); outline-offset: -2px; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  @keyframes summary-sheet-in { from { transform: translateY(1.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+:root.summary-sheet-open .summary-sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 118; background: rgba(54, 41, 38, 0.4); animation: summary-backdrop-in 0.2s linear; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  @keyframes summary-backdrop-in { from { opacity: 0; } }
+}
+:root.summary-sheet-open { overflow: hidden; }
+.summary-sheet-open .summary-sheet__close { display: flex; align-items: center; justify-content: center; position: absolute; top: 0.75rem; right: 0.5rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius-full); background: none; color: var(--color-ink); cursor: pointer; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  @media (hover: hover) { .summary-sheet__close:hover { background: rgba(97, 19, 23, 0.06); } }
+  .summary-sheet__close svg { width: 1.5rem; height: 1.5rem; }
+  :root body [data-summary-sheet] .order-summary__title,
+  .summary-sheet__title { font-size: 1.25rem; line-height: 2rem; font-weight: 600; color: var(--color-ink); }
+}
+/* 標題（確認／完成頁沿用 .order-summary__title，結帳頁用 .summary-sheet__title） */
+:root body [data-summary-sheet] .order-summary__title,
+  .summary-sheet__title { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin: 0; padding: 0.5rem 3rem 1rem 0; border-bottom: 1px solid var(--color-hairline); }
+[data-summary-sheet] .order-summary__title + .order-summary__body > .hairline:first-child { display: none; }
+/* 商品列 */
+[data-summary-sheet] .summary-items { display: flex; flex-direction: column; gap: 1rem; margin: 0; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  [data-summary-sheet] .summary-items { padding: 0; }
+}
+[data-summary-sheet] .summary-item { display: grid; grid-template-rows: auto auto 1fr; row-gap: 2px; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  [data-summary-sheet] .summary-item { grid-template-columns: 5rem 1fr; column-gap: 0.75rem; min-height: 5rem; }
+  [data-summary-sheet] .summary-item__image { width: 5rem; height: 5rem; }
+  [data-summary-sheet] .summary-item__name { padding-top: 0; }
+  [data-summary-sheet] .summary-item__meta { margin-top: 0; }
+}
+[data-summary-sheet] .summary-item__image { grid-row: 1 / 4; border-radius: 0.75rem; object-fit: cover; }
+[data-summary-sheet] .summary-item__name { font-size: 1rem; line-height: 1.625rem; }
+[data-summary-sheet] .summary-item__meta { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+[data-summary-sheet] .summary-item__price { position: static; grid-column: 2; font-size: 1rem; line-height: 1.625rem; font-weight: 400; }
+/* 結帳頁的金額明細 */
+.summary-sheet__totals { display: flex; flex-direction: column; gap: 1rem; margin: 0; padding-top: 1rem; border-top: 1px solid var(--color-hairline); }
+.summary-sheet__row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.summary-sheet__row[hidden] { display: none; }
+.summary-sheet__row dt, .summary-sheet__row dd { margin: 0; font-size: 1rem; line-height: 1.625rem; color: var(--color-ink); }
+.summary-sheet__row dd { text-align: right; white-space: nowrap; }
+.summary-sheet__row--total { padding-top: 1rem; border-top: 1px solid var(--color-hairline); }
+.summary-sheet__row--total dt { font-weight: 600; }
+.summary-sheet__row--total dd { font-size: 1.25rem; line-height: 2rem; font-weight: 600; color: var(--color-burgundy); }
+@media (min-width: 1024px) {
+  .checkout-progress:has(.checkout-summary-trigger) { display: revert; grid-template-columns: revert; align-items: revert; column-gap: revert; row-gap: revert; }
+  .checkout-progress:has(.checkout-summary-trigger) .checkout-steps-status { grid-row: revert; grid-column: revert; justify-content: revert; }
+  .checkout-progress:has(.checkout-summary-trigger) .checkout-steps { grid-row: revert; grid-column: revert; }
+  .checkout-summary-trigger { grid-row: revert; grid-column: revert; display: none; align-items: revert; gap: revert; min-height: revert; margin: revert; padding: 0; border: 0; border-radius: revert; background: none; -webkit-tap-highlight-color: revert; font: inherit; font-size: inherit; line-height: inherit; color: inherit; white-space: revert; cursor: pointer; }
+  .checkout-summary-trigger:active { background: none; }
+  .checkout-summary-trigger:focus { outline: revert; }
+  .checkout-summary-trigger:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; }
+  .checkout-summary-trigger__total { font-weight: revert; color: revert; }
+  .checkout-summary-trigger__icon { flex: revert; color: revert; }
+  [data-summary-sheet]:focus { outline: revert; }
+  [data-summary-sheet]:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; }
+  :root body [data-summary-sheet] .order-summary__title,
+  .summary-sheet__title { position: revert; width: revert; height: revert; overflow: revert; clip: revert; white-space: revert; margin: 0; padding: revert; border-bottom: revert; }
+  [data-summary-sheet] .order-summary__title + .order-summary__body > .hairline:first-child { display: block; }
+  [data-summary-sheet] .summary-items { display: flex; flex-direction: column; gap: 1rem; margin: 0; }
+  [data-summary-sheet] .summary-item { display: grid; grid-template-rows: auto 1fr; row-gap: revert; }
+  [data-summary-sheet] .summary-item__image { grid-row: 1 / 3; border-radius: revert; object-fit: cover; }
+  [data-summary-sheet] .summary-item__name { font-size: 1.25rem; line-height: 2rem; }
+  [data-summary-sheet] .summary-item__meta { font-size: 1rem; line-height: 1.1875rem; color: var(--color-secondary); }
+  [data-summary-sheet] .summary-item__price { position: absolute; grid-column: revert; font-size: 1.25rem; line-height: 1.5rem; font-weight: 600; }
+  .summary-sheet__totals { display: revert; flex-direction: revert; gap: revert; margin: revert; padding-top: revert; border-top: revert; }
+  .summary-sheet__row { display: revert; justify-content: revert; align-items: revert; gap: revert; }
+  .summary-sheet__row dt, .summary-sheet__row dd { margin: revert; font-size: revert; line-height: revert; color: revert; }
+  .summary-sheet__row dd { text-align: revert; white-space: revert; }
+  .summary-sheet__row--total { padding-top: revert; border-top: revert; }
+  .summary-sheet__row--total dt { font-weight: revert; }
+  .summary-sheet__row--total dd { font-size: revert; line-height: revert; font-weight: revert; color: revert; }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  :root.summary-sheet-open body [data-summary-sheet], :root.summary-sheet-open .summary-sheet-backdrop { animation: none; }
+  .checkout-summary-trigger__icon { transition: none; }
+}
