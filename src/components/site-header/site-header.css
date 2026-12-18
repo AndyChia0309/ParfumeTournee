@@ -1,0 +1,184 @@
+/* 頁首：桌機導覽列、購物車徽章、手機版選單 */
+
+.site-header {
+  position: fixed; inset: 0 0 auto 0; z-index: 100;
+  pointer-events: none;
+  transition: transform 0.35s var(--easing-standard);
+}
+
+/* 桌機往下捲動時收合（site-header.js 切換） */
+.site-header.is-collapsed { transform: translateY(calc(-100% - 0.5rem)); }
+.primary-nav {
+  pointer-events: auto;
+  position: relative;
+  display: flex; align-items: center; gap: 1rem;
+  max-width: var(--content-max-width); margin: 0 auto;
+  border: 1px solid transparent; /* 佔位 1px，與 Figma 描邊計入排版一致；實際描邊由 ::before 繪製 */
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), 0 0.5rem 1.5rem rgba(54, 41, 38, 0.08);
+  transition: background 0.3s var(--easing-standard);
+}
+
+/* 1px 漸層描邊（Figma：白 90% → 25%，由上而下，描邊在內側） */
+.primary-nav::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1;
+  padding: 1px; border-radius: inherit;
+  background: var(--glass-border);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.header-brand-link { display: flex; align-items: center; }
+.header-brand-mark { width: 3rem; height: 1.9rem; object-fit: cover; }
+.primary-nav-list {
+  flex: 1; display: flex; justify-content: center; gap: 3rem;
+}
+.primary-nav-list a {
+  display: flex; align-items: center; justify-content: center;
+  width: 6rem; height: 2.75rem; padding: 0 0.5rem;
+  font-size: 1.25rem; line-height: 2rem; color: var(--color-ink);
+  transition: color var(--duration-hover) var(--easing-standard);
+}
+.primary-nav-list a:hover,
+.primary-nav-list a[aria-current="true"] { color: var(--color-accent); }
+.header-actions { display: flex; align-items: center; justify-content: flex-end; }
+.header-icon-link {
+  display: flex; align-items: center; justify-content: center;
+  width: 2.75rem; height: 2.75rem; border-radius: var(--radius-full);
+  transition: background-color var(--duration-hover) var(--easing-standard);
+}
+.header-icon-link:hover { background: rgba(97, 19, 23, 0.06); }
+.header-icon-link img { width: 1.5rem; height: 1.5rem; }
+
+@media (min-width: 1024px) {
+  .header-icon-link { width: 3rem; }
+  .header-cart-link { padding-left: 0.25rem; }
+}
+
+/* 深色區塊上的頁首（Figma：背景=深色；site-header.js 依頁首下方的區塊切換） */
+.header-icon-link { position: relative; }
+.header-cart-link { --header-icon: url("../../../assets/icons/cart.svg"); }
+.header-account-link { --header-icon: url("../../../assets/icons/account.svg"); }
+.menu-toggle { --header-icon: url("../../../assets/icons/menu.svg"); }
+.site-header--on-dark .primary-nav {
+  background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.06) 100%);
+}
+.site-header--on-dark .primary-nav::before { background: linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0.1)); }
+.site-header--on-dark .primary-nav-list a { color: var(--color-on-burgundy); }
+.site-header--on-dark .primary-nav-list a:hover,
+.site-header--on-dark .primary-nav-list a[aria-current] { color: var(--color-rose-paper); text-decoration: underline; text-underline-offset: 0.375rem; }
+.site-header--on-dark .header-icon-link:hover { background: rgba(255, 248, 239, 0.12); }
+.site-header--on-dark .header-icon-link img { visibility: hidden; }
+.site-header--on-dark .header-icon-link::after {
+  content: ""; position: absolute; top: 0.625rem; left: calc(50% - 0.75rem); width: 1.5rem; height: 1.5rem;
+  background: var(--color-on-burgundy);
+  -webkit-mask: var(--header-icon) center / 1.5rem 1.5rem no-repeat;
+  mask: var(--header-icon) center / 1.5rem 1.5rem no-repeat;
+}
+
+@media (min-width: 1024px) {
+  .site-header--on-dark .header-cart-link::after { left: 0.875rem; }
+}
+
+/* 購物車數量徽章（site-header.js 產生） */
+.header-cart-link { position: relative; }
+.cart-badge {
+  position: absolute; top: 2px; right: 0;
+  min-width: 1.125rem; height: 1.125rem; padding: 0 0.3125rem;
+  border-radius: var(--radius-full);
+  background: var(--color-burgundy); color: var(--color-on-burgundy);
+  font-size: 0.6875rem; line-height: 1.125rem; font-weight: 700; text-align: center;
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+.cart-badge[hidden] { display: none; }
+
+/* 手機版選單（Figma：Navigation / Mobile Menu）
+   全螢幕、由右滑入 300ms；結構由 site-header.js 產生，並移到 <body> 底下 */
+.mobile-menu {
+  position: fixed; inset: 0; z-index: 170;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--color-paper);
+  transform: translateX(100%);
+  transition: transform 0.3s var(--easing-exit, var(--easing-standard));
+}
+.mobile-menu[hidden] { display: none; }
+.mobile-menu.is-open { transform: none; transition-timing-function: var(--easing-enter, var(--easing-standard)); }
+.mobile-menu__inner {
+  /* Figma 1403:4038 */
+  display: flex; flex-direction: column; gap: 1.125rem;
+  min-height: 100%;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+.mobile-menu__header {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 4.5rem; padding: 0 1rem 0 2rem; flex-shrink: 0;
+}
+.mobile-menu__brand { display: flex; align-items: center; padding: 0.5rem 0; }
+.mobile-menu__brand img { width: 3rem; height: 1.875rem; }
+.mobile-menu__close {
+  display: flex; align-items: center; justify-content: center;
+  width: 2.75rem; height: 2.75rem; border-radius: var(--radius-full);
+  color: var(--color-ink);
+  transition: background-color var(--duration-hover) var(--easing-standard);
+}
+.mobile-menu__close:hover { background: rgba(97, 19, 23, 0.06); }
+.mobile-nav-list { padding: 0 2rem; }
+.mobile-nav-link {
+  display: flex; flex-direction: column;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--color-hairline);
+}
+.mobile-nav-link__en {
+  font-family: var(--font-display); font-size: 1.5rem; line-height: 2.25rem; font-weight: 400;
+  color: var(--color-accent);
+}
+.mobile-nav-link__zh { font-size: 1.5rem; line-height: 2.25rem; font-weight: 600; color: var(--color-ink); }
+.mobile-nav-link[aria-current] .mobile-nav-link__zh,
+.mobile-nav-link:hover .mobile-nav-link__zh { color: var(--color-accent); }
+.mobile-menu__member { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1.8125rem; padding: 0 2rem; }
+.mobile-menu__label { font-size: 0.8125rem; line-height: 1.3125rem; font-weight: 400; color: var(--color-secondary); }
+.mobile-menu__links { display: flex; flex-direction: column; gap: 0.25rem; }
+.mobile-menu__link { display: flex; align-items: center; min-height: 2.75rem; font-size: 1rem; line-height: 1.625rem; color: var(--color-ink); }
+.mobile-menu__link[aria-current],
+.mobile-menu__link:hover { color: var(--color-accent); }
+.mobile-menu__social { display: flex; justify-content: center; gap: 1.5rem; margin-top: auto; padding: 0 1rem; }
+.mobile-menu__social a {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem;
+  font-size: 1.25rem; line-height: 2rem; color: var(--color-burgundy);
+}
+.mobile-menu__social-icon {
+  flex-shrink: 0; width: 3rem; height: 3rem; background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+
+/* 鎖住背景捲動，並用等寬 padding 補回消失的捲軸，避免整頁變寬閃一下（寬度由 site-header.js 寫入） */
+html.has-mobile-menu { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
+html.has-mobile-menu .site-header,
+html.has-mobile-menu .buy-bar { right: var(--scrollbar-compensation, 0px); }
+
+@media (min-width: 1024px) {
+  .mobile-menu { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu { transition: none; }
+}
+
+.site-header { padding: 0.75rem 1rem; }
+.primary-nav { height: 3rem; padding: 0 0.5rem 0 1.25rem; justify-content: space-between; }
+.header-brand-link { width: auto; height: 2.875rem; }
+.primary-nav-list, .header-account-link { display: none; }
+.header-actions { width: auto; gap: 0; }
+.menu-toggle { display: flex; }
+@media (min-width: 1024px) {
+  .site-header { padding: 1rem 2.5rem; }
+  .primary-nav { height: 3.5rem; padding: 0.5rem 2rem; justify-content: revert; }
+  .header-brand-link { width: 6.5rem; height: 2.75rem; }
+  .primary-nav-list, .header-account-link { display: flex; }
+  .header-actions { width: 6.5rem; gap: 0.5rem; }
+  .menu-toggle { display: none; }
+}
