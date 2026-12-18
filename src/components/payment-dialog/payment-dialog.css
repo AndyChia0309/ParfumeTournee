@@ -1,0 +1,114 @@
+/* 付款彈窗（示意金流）：樣式全部限定在 .pay-dialog 內 */
+.pay-dialog {
+  --pay-hairline: #d8c8bc;
+  --pay-error: var(--color-error);
+  --pay-radius: 0.75rem;
+  width: min(40rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem);
+  padding: 0; border: 0; border-radius: 1rem;
+  background: var(--color-surface); color: var(--color-ink);
+}
+.pay-dialog::backdrop { background: rgba(54, 41, 38, 0.44); }
+html.pay-dialog-open { overflow: hidden; }
+
+.pay-dialog__inner { display: flex; flex-direction: column; }
+.pay-dialog__head { position: relative; }
+.pay-dialog__eyebrow { font-family: "MonteCarlo", cursive; font-size: 1.5rem; line-height: 2.25rem; color: var(--color-accent); }
+.pay-dialog__title { margin-top: 0.25rem; font-weight: 600; color: var(--color-burgundy); }
+.pay-dialog__title:focus { outline: none; }
+.pay-dialog__desc { margin-top: 0.5rem; font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
+.pay-dialog__close {
+  position: absolute; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; line-height: 1; color: var(--color-ink);
+}
+.pay-dialog__close:hover { background: rgba(97, 19, 23, 0.06); }
+.pay-dialog__close:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* 訂單資訊：訂單編號／付款期限／應付總額 */
+.pay-dialog__order {
+  display: flex; flex-direction: column; gap: 0.5rem; margin: 1.5rem 0 0;
+  border-radius: var(--pay-radius); background: var(--color-rose-paper);
+}
+.pay-dialog__order > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.pay-dialog__order dt { font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
+.pay-dialog__order dd { margin: 0; font-size: 1rem; line-height: 1.625rem; color: var(--color-ink); text-align: right; }
+.pay-dialog__order-total { margin-top: 0.25rem; padding-top: 0.75rem; border-top: 1px solid var(--pay-hairline); }
+.pay-dialog__order-total dt { font-weight: 600; color: var(--color-ink); }
+.pay-dialog__order-total dd { font-weight: 600; color: var(--color-burgundy); }
+
+.pay-dialog__alert {
+  margin-top: 1.25rem; padding: 0.75rem 1rem; border-radius: var(--pay-radius);
+  border: 1px solid var(--pay-error); background: #fbeeee; color: var(--pay-error);
+  font-size: 1rem; line-height: 1.625rem;
+}
+.pay-dialog__alert:empty { display: none; }
+/* 會員中心補付款的提示文字較大（Figma 1439:7525／1439:7663） */
+@media (min-width: 1024px) {
+  .pay-dialog--member .pay-dialog__alert { padding: 0.75rem 1.0625rem; font-size: 1.25rem; line-height: 2rem; }
+}
+
+.pay-dialog__grid { display: grid; grid-template-columns: 1fr 1fr; }
+.pay-field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.pay-field--full { grid-column: 1 / -1; }
+.pay-field__label { font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: var(--color-ink); }
+.pay-field__required { color: var(--color-accent); margin-left: 2px; }
+.pay-field__control {
+  width: 100%; height: 3.375rem; padding: 0 1rem;
+  border: 1px solid var(--pay-hairline); border-radius: var(--pay-radius);
+  background: var(--color-surface); color: var(--color-ink);
+  font: inherit; font-size: 1rem; line-height: 1.5rem;
+}
+.pay-field__control::placeholder { color: var(--color-secondary); opacity: 1; }
+.pay-field__control:hover { border-color: #c4ad9d; }
+.pay-field__control:focus { outline: none; border-color: var(--color-burgundy); box-shadow: inset 0 0 0 1px var(--color-burgundy); }
+.pay-field__control[aria-invalid="true"] { border-color: var(--pay-error); box-shadow: inset 0 0 0 1px var(--pay-error); }
+.pay-field__hint { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
+.pay-field__error { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; color: var(--color-error); }
+.pay-field__error:empty { display: none; }
+
+.pay-dialog__test {
+  margin-top: 1.25rem; padding: 0.75rem 1rem; border-radius: var(--pay-radius);
+  background: var(--color-rose-paper); font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary);
+}
+
+.pay-dialog__actions {
+  display: flex; justify-content: center; align-items: center;
+  border-top: 1px solid var(--pay-hairline);
+}
+.pay-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 3rem; padding: 0 1.5rem; border-radius: var(--radius-full);
+  font: inherit; font-size: 0.9375rem; line-height: 1; font-weight: 600; letter-spacing: 1.2px; cursor: pointer;
+  transition: background-color var(--duration-hover, 0.2s) ease, box-shadow var(--duration-hover, 0.2s) ease;
+}
+.pay-button--primary { min-width: 11.25rem; background: var(--color-burgundy); color: var(--color-on-burgundy); }
+.pay-button--primary:hover { background: var(--color-burgundy-soft); }
+.pay-button--secondary { min-width: 11.25rem; background: var(--color-surface); color: var(--color-burgundy); box-shadow: inset 0 0 0 1px var(--color-burgundy); letter-spacing: 0; }
+.pay-button--secondary:hover { background: var(--color-rose-paper); }
+.pay-button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; }
+
+.pay-dialog__inner { padding: 1.5rem 1.25rem; }
+.pay-dialog__head { padding-right: 2.75rem; }
+.pay-dialog__close { right: -0.5rem; top: -0.25rem; }
+.pay-dialog__title { font-size: 1.25rem; line-height: 2rem; }
+.pay-dialog__order { margin-top: 1.25rem; padding: 0.875rem 1rem; }
+.pay-dialog__order-total dd { font-size: 1.25rem; line-height: 2rem; }
+.pay-dialog__grid { gap: 1rem 0.75rem; margin-top: 1.25rem; }
+/* 僅手機與平板（桌機無法一次覆寫） */
+@media (max-width: 1023px) {
+  .pay-dialog__order, .pay-dialog__alert, .pay-dialog__test { margin-top: 1.25rem; }
+}
+.pay-dialog__actions { margin-top: 1.25rem; padding-top: 1.25rem; gap: 0.75rem; }
+/* 與結帳動作列一致：兩顆按鈕左右並排，主要按鈕在右 */
+.pay-button { flex: 1 1 0; min-width: 0; padding-inline: 0.75rem; }
+@media (min-width: 1024px) {
+  .pay-dialog__inner { padding: 2.375rem 3rem 2.5rem; }
+  .pay-dialog__head { padding-right: 3rem; }
+  .pay-dialog__close { right: -1rem; top: 0; }
+  .pay-dialog__title { font-size: 1.5rem; line-height: 2.25rem; }
+  .pay-dialog__order { margin-top: 1.5rem; padding: 1rem 1.25rem; }
+  .pay-dialog__order-total dd { font-size: 1.5rem; line-height: 2rem; }
+  .pay-dialog__grid { grid-template-columns: 1fr 1fr; gap: 1.5rem 1.5rem; margin-top: 1.5rem; }
+  .pay-dialog__actions { margin-top: 1.5rem; padding-top: 1.5rem; gap: 1rem; }
+  .pay-button { flex: revert; min-width: 11.25rem; height: 3rem; padding-inline-start: 1.5rem; padding-inline-end: 1.5rem; }
+}
