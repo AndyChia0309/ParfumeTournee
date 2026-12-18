@@ -1,0 +1,30 @@
+name: 檢查 commit 命名
+
+on:
+  push:
+    branches:
+      - main
+      - testing
+      - develop
+      - 'feature/**'
+      - 'fix/**'
+      - 'hotfix/**'
+
+permissions:
+  contents: read
+
+jobs:
+  commit-prefix:
+    name: commit 前綴
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 檢查前綴
+        env:
+          BRANCH: ${{ github.ref_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: bash .github/scripts/check-commits.sh "$BRANCH" "$BEFORE" "$AFTER"

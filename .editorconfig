@@ -1,0 +1,16 @@
+# 香水夢遊 Parfum Tournée — 編輯器統一設定
+# VS Code 需安裝「EditorConfig for VS Code」擴充功能才會套用
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# 內嵌已壓縮的 Three.js 與著色器程式，保留原樣
+[pages/shop/viewer.html]
+indent_style = unset
+indent_size = unset
+trim_trailing_whitespace = false
