@@ -1,0 +1,70 @@
+/* 左側區塊圓點導覽（首頁、商品頁） */
+
+.section-nav {
+  position: fixed; left: 1rem; top: 50%; z-index: 90;
+  transform: translateY(-50%);
+}
+.section-nav-list a {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 2.75rem; height: 2.75rem;
+}
+.section-nav__dot {
+  width: 0.5rem; height: 0.5rem;
+  background: url("../../../assets/icons/nav-dot.svg") center / 100% 100% no-repeat;
+  transition: transform var(--duration-hover) var(--easing-standard);
+}
+.section-nav-list a:hover .section-nav__dot { transform: scale(1.25); }
+.section-nav-list a.is-active .section-nav__dot {
+  width: 0.625rem; height: 0.625rem;
+  background-image: url("../../../assets/icons/nav-dot-active.svg");
+}
+
+/* 只顯示圓點（區塊名稱保留在 aria-label 給螢幕閱讀器）；
+   外框與鏡面玻璃效果同上方導覽列 .primary-nav，在深色區塊上也維持淺色底，圓點不需反白 */
+.section-nav-list {
+  display: flex; flex-direction: column; align-items: center;
+  position: relative; isolation: isolate;
+  padding: 0.375rem 0;
+  border: 1px solid transparent; /* 描邊由 ::before 畫（同導覽列 .primary-nav） */
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), 0 0.5rem 1.5rem rgba(54, 41, 38, 0.08);
+}
+.section-nav-list::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1;
+  padding: 1px; border-radius: inherit;
+  background: var(--glass-border);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.section-nav-list a { width: 2.5rem; height: 2.25rem; }
+
+/* 滑鼠移上（或鍵盤聚焦）時，在圓點右側顯示區塊標題小標籤，樣式同導覽列玻璃 */
+.section-nav-list a::after {
+  content: attr(data-label);
+  position: absolute; left: calc(100% + 0.75rem); top: 50%;
+  padding: 0.25rem 0.875rem; width: max-content;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.74) 100%);
+  -webkit-backdrop-filter: blur(0.625rem);
+  backdrop-filter: blur(0.625rem);
+  box-shadow: 0 0.375rem 1.125rem rgba(54, 41, 38, 0.1);
+  color: var(--color-burgundy);
+  font-size: 0.875rem; line-height: 1.375rem; font-weight: 600;
+  opacity: 0; transform: translate(-0.25rem, -50%);
+  pointer-events: none;
+  transition: opacity 0.18s var(--easing-standard), transform 0.18s var(--easing-standard);
+}
+.section-nav-list a:hover::after,
+.section-nav-list a:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+
+.section-nav { display: none; }
+@media (min-width: 1024px) {
+  .section-nav { display: revert; }
+}

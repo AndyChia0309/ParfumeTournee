@@ -1,0 +1,46 @@
+/* 設計變數（取自 Figma 設計系統） */
+
+:root {
+  /* Color */
+  --color-paper: #f4efea;
+  --color-surface: #fcf9f5;
+  --color-rose-paper: #f5e5d6;
+  --color-ink: #362926;
+  --color-ink-soft: #404040;
+  --color-secondary: #66524c;
+  --color-hairline: #d8c8bc;      /* 分隔線（Figma Color/Line/Hairline） */
+  --color-accent: #984444;
+  --color-burgundy: #611317;
+  --color-burgundy-soft: #712125;
+  --color-on-burgundy: #fff8ef;
+  --color-white: #ffffff;
+  --color-error: #9b1c1c; /* 欄位錯誤：文字、描邊共用（會員、結帳、付款彈窗） */
+
+  /* Type */
+  --font-zh: "GenRyuMin2 TW", "GenRyuMin TW", "源流明體", "Noto Serif TC", "Songti TC", serif;
+  --font-display: "MonteCarlo", cursive;
+
+  /* Glass：導覽列的毛玻璃，左側圓點選單、底部結帳動作列、訂單摘要共用 */
+  --glass-bg: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.56) 50%, rgba(255,255,255,0.46) 100%);
+  --glass-blur: blur(0.625rem);
+  --glass-border: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.25));
+  --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.55);
+
+  /* Space & layout */
+  --content-max-width: 90rem;
+  --header-height: 4.5rem;
+  --radius-full: 62.4375rem;
+
+  /* Motion */
+  --duration-hover: 150ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (min-width: 1024px) {
+  /* Tablet & mobile：< 64rem 使用手機版選單 */
+  :root { --header-height: 5.5rem; }
+}
+
+@media (min-width: 1024px) {
+  :root { --viewport-gutter: clamp(1rem, 3svh, 2.5rem); }
+}
