@@ -4,66 +4,37 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>結帳｜香水夢遊 Parfum Tournée</title>
-  <meta name="claude:search" content="結帳流程第 2 步：填寫結帳資料。包含聯絡信箱、超商取貨或宅配到府的配送方式與收件人資料、選擇取貨門市彈窗、付款方式與訂單摘要（優惠代碼、優惠折扣、禮物包裝、運費、總計）。資料暫存在瀏覽器，可返回修改。">
   <meta name="robots" content="noindex">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../src/styles/tokens.css">
-  <link rel="stylesheet" href="../../src/styles/reset.css">
-  <link rel="stylesheet" href="../../src/styles/a11y.css">
+  <!-- @base -->
     <link rel="stylesheet" href="../../src/components/button/button.css">
   <link rel="stylesheet" href="../../src/views/checkout/shared.css">
   <link rel="stylesheet" href="../../src/views/checkout/info.css">
   <link rel="stylesheet" href="../../src/views/checkout/store-picker.css">
   <link rel="stylesheet" href="../../src/components/checkout-dock/checkout-dock.css">
   <link rel="stylesheet" href="../../src/components/summary-sheet/summary-sheet.css">
+  <!-- @head -->
 </head>
 <body class="checkout-page " data-checkout-page="checkout">
-  <a class="skip-link" href="#main">跳到主要內容</a>
+  <!-- @skip -->
 
   <!-- ===== Header ===== -->
 
   <main class="site-content" id="main">
     <div class="checkout-shell">
       <!-- 結帳流程不放導覽列：只在左上角留「返回購物車」 -->
-      <a class="checkout-back" href="../shop/cart.html">
-        <svg class="checkout-back__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>返回購物車</span>
-      </a>
+      <!-- @back -->
       <hgroup class="checkout-heading">
         <p class="checkout-heading__en" lang="en">Checkout</p>
         <h1 class="checkout-heading__zh">填寫顧客資料</h1>
       </hgroup>
-      <div class="checkout-progress">
-        <p class="checkout-steps-status" aria-hidden="true"><span class="checkout-steps-status__count">步驟 2／4</span><span class="checkout-steps-status__name">結帳資料</span></p>
-        <ol class="checkout-steps" aria-label="結帳進度">
-          <li class="checkout-step is-complete"><a href="../shop/cart.html"><span class="checkout-step__dot" aria-hidden="true">1</span><span class="checkout-step__label">購物車<span class="visually-hidden">（已完成）</span></span></a></li>
-          <li class="checkout-step is-active" aria-current="step"><span class="checkout-step__dot" aria-hidden="true">2</span><span class="checkout-step__label">結帳資料<span class="visually-hidden">（目前步驟）</span></span></li>
-          <li class="checkout-step "><span class="checkout-step__dot" aria-hidden="true">3</span><span class="checkout-step__label">確認訂單<span class="visually-hidden"></span></span></li>
-          <li class="checkout-step "><span class="checkout-step__dot" aria-hidden="true">4</span><span class="checkout-step__label">完成<span class="visually-hidden"></span></span></li>
-        </ol>
-      </div>
-      <section class="checkout-empty" data-empty-state hidden aria-labelledby="empty-title">
-        <h2 class="checkout-empty__title" id="empty-title" data-empty-title>購物車目前是空的</h2>
-        <p class="checkout-empty__text" data-empty-text>還沒有可以結帳的商品。先挑選喜歡的香氣，再回來完成結帳吧。</p>
-        <div class="checkout-actions">
-          <a class="checkout-button checkout-button--primary" href="../shop/product-lazy-day.html">選購白日慵懶</a>
-          <a class="checkout-button checkout-button--secondary" href="../shop/cart.html">查看購物車</a>
-        </div>
-      </section>
+      <!-- @steps -->
+      <!-- @empty -->
       <div class="checkout-layout" data-checkout-content hidden>
         <!-- 手機／平板：訂單摘要收在底部步驟列，點「訂單摘要」從步驟列上方展開（src/components/summary-sheet/summary-sheet.js）；桌機用右側的訂單摘要 -->
         <aside class="order-summary-mobile" id="order-summary-sheet" data-summary-sheet aria-labelledby="sheet-summary-title">
           <h2 class="summary-sheet__title" id="sheet-summary-title">訂單摘要</h2>
           <ul class="summary-items" data-summary-items></ul>
-          <dl class="summary-sheet__totals">
-            <div class="summary-sheet__row"><dt>商品小計</dt><dd data-subtotal>NT$ 0</dd></div>
-            <div class="summary-sheet__row"><dt>運費（<span data-shipping-label>超商取貨</span>）</dt><dd data-shipping-fee>NT$ 60</dd></div>
-            <div class="summary-sheet__row" data-discount-row><dt>優惠折扣</dt><dd data-discount>NT$ 0</dd></div>
-            <div class="summary-sheet__row"><dt>禮物包裝</dt><dd data-gift>未加購</dd></div>
-            <div class="summary-sheet__row summary-sheet__row--total"><dt>總計</dt><dd data-total>NT$ 0</dd></div>
-          </dl>
+          <!-- @summary -->
         </aside>
 
         <form class="checkout-form checkout-card" id="checkout-form" novalidate aria-labelledby="checkout-form-title">
@@ -75,7 +46,7 @@
             <div class="form-field">
               <label class="form-field__label" for="co-email">電子郵件<span class="form-field__required" aria-hidden="true">*</span></label>
               <input class="form-field__control" id="co-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="co-email-hint co-email-error">
-              <p class="visually-hidden" id="co-email-hint">訂單確認信會寄到這個信箱</p>
+              <p class="visually-hidden" id="co-email-hint">供訂單紀錄顯示使用，本展示不會實際寄送電子郵件。</p>
               <p class="form-field__error" id="co-email-error" aria-live="polite"></p>
             </div>
           </section>
@@ -177,7 +148,7 @@
           <ul class="summary-items" data-summary-items></ul>
           <hr class="hairline">
           <div class="discount-code">
-            <label class="discount-code__label" for="co-coupon">優惠代碼</label>
+            <label class="discount-code__label" for="co-coupon">優惠代碼（模擬）</label>
             <div class="discount-code__row">
               <input class="discount-code__input" id="co-coupon" type="text" placeholder="輸入優惠代碼" autocomplete="off" maxlength="20" aria-describedby="coupon-msg">
               <button class="checkout-button checkout-button--primary discount-code__apply" type="button" id="apply-coupon">套用</button>
@@ -185,19 +156,10 @@
             <p class="discount-code__msg" id="coupon-msg"></p>
           </div>
           <hr class="hairline">
-          <dl class="summary-totals">
-            <div class="summary-row"><dt>商品小計</dt><dd data-subtotal>NT$ 0</dd></div>
-            <div class="summary-row summary-row--shipping"><dt>運費（<span data-shipping-label>超商取貨</span>）</dt><dd data-shipping-fee>NT$ 60</dd></div>
-            <div class="summary-row summary-row--discount" data-discount-row><dt>優惠折扣</dt><dd data-discount>NT$ 0</dd></div>
-            <div class="summary-row summary-row--discount"><dt>禮物包裝</dt><dd data-gift>未加購</dd></div>
-            <hr class="hairline">
-            <div class="summary-row summary-row--total"><dt>總計</dt><dd data-total>NT$ 0</dd></div>
-          </dl>
+          <!-- @summary desktop -->
           <p class="checkout-note">運費依配送方式計算；套用優惠代碼後，總計會自動更新。</p>
           <!-- 手機／平板：動作列固定在視窗底部（結帳進度列下方） -->
-          <div class="checkout-dock">
-            <button class="checkout-button checkout-button--primary" type="submit" form="checkout-form">檢查並確認訂單</button>
-          </div>
+          <!-- @dock -->
           <p class="checkout-summary__caption">選好門市與付款方式後即可送出</p>
         </aside>
       </div>
@@ -207,7 +169,7 @@
     <dialog class="checkout-dialog store-picker" id="store-picker" aria-labelledby="store-picker-title" aria-describedby="store-picker-desc">
       <form class="checkout-dialog__inner" method="dialog" novalidate data-store-search>
         <div class="checkout-dialog__head">
-          <h2 class="checkout-dialog__title" id="store-picker-title">選擇取貨門市</h2>
+          <h2 class="checkout-dialog__title" id="store-picker-title">選擇取貨門市（模擬資料）</h2>
           <p class="checkout-dialog__desc" id="store-picker-desc">依取貨通路與地區查找可以領取商品的門市。</p>
           <button class="checkout-dialog__close" type="button" data-close-dialog aria-label="關閉選擇門市視窗">×</button>
         </div>
@@ -259,6 +221,7 @@
 
 
   <script src="../../src/lib/site.js"></script>
+  <script src="../../src/stores/cart-store.js"></script>
   <script src="../../src/views/checkout/shared.js"></script>
   <script src="../../src/components/summary-sheet/summary-sheet.js"></script>
   <script src="../../src/views/checkout/info.js"></script>

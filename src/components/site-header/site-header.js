@@ -1,21 +1,13 @@
 /* 全站頁首：購物車徽章、會員連結、手機版選單、深色區塊切換、捲動收合 */
 (() => {
-  const cartLinks = [...document.querySelectorAll('.site-header a[href$="cart.html"]:not([data-no-cart-badge])')];
-  const accountLinks = [...document.querySelectorAll('.site-header .header-account-link')];
-
-  // 沒有徽章的頁面補上（與商品頁相同的標記）
-  cartLinks.forEach((link) => {
-    link.classList.add('header-cart-link');
-    link.setAttribute('data-cart-link', '');
-    if (!link.querySelector('[data-cart-badge]')) {
-      const badge = document.createElement('span');
-      badge.className = 'cart-badge';
-      badge.setAttribute('data-cart-badge', '');
-      badge.setAttribute('aria-hidden', 'true');
-      badge.hidden = true;
-      link.append(badge);
-    }
-  });
+  const cartLinks = [
+    ...document.querySelectorAll(
+      '.site-header a[href$="cart.html"]:not([data-no-cart-badge])',
+    ),
+  ];
+  const accountLinks = [
+    ...document.querySelectorAll('.site-header .header-account-link'),
+  ];
 
   /* ---------- 手機版選單 ----------
      各頁只需保留 #mobile-menu 內的四個主選單連結，其餘結構由這裡產生。 */
@@ -24,7 +16,12 @@
   let renderMenuMember = () => {};
   if (menu && menuToggle) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const EN = { 品牌故事: 'Our Story', 線上互動: 'Interactive Story', 選購香水: 'Lazy in the Day time', 關於我們: 'About us' };
+    const EN = {
+      品牌故事: 'Our Story',
+      線上互動: 'Interactive Story',
+      選購香水: 'Lazy in the day time',
+      關於我們: 'About us',
+    };
     const oldLinks = [...menu.querySelectorAll('a')];
     const el = (tag, cls, text) => {
       const n = document.createElement(tag);
@@ -39,30 +36,38 @@
     brand.href = PT.page('home');
     brand.setAttribute('aria-label', '香水夢遊 首頁');
     const logo = el('img');
-    logo.src = PT.url('assets/images/header-brand-mark.webp'); logo.alt = ''; logo.width = 48; logo.height = 30;
+    logo.src = PT.url('assets/images/header-brand-mark.webp');
+    logo.alt = '';
+    logo.width = 48;
+    logo.height = 30;
     brand.append(logo);
     const close = el('button', 'mobile-menu__close');
     close.type = 'button';
     close.setAttribute('aria-label', '關閉選單');
-    close.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    close.innerHTML =
+      '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     top.append(brand, close);
 
     // 四個主選單（中英雙語），沿用各頁原本的 href／aria-current／data-section
     const nav = el('nav', 'mobile-menu__nav');
     nav.setAttribute('aria-label', '主選單');
     const list = el('ul', 'mobile-nav-list');
-    oldLinks.filter((a) => EN[a.textContent.trim()]).forEach((a) => {
-      const zh = a.textContent.trim();
-      const link = el('a', 'mobile-nav-link');
-      [...a.attributes].forEach((attr) => { if (attr.name !== 'class') link.setAttribute(attr.name, attr.value); });
-      const en = el('span', 'mobile-nav-link__en', EN[zh]);
-      en.lang = 'en';
-      en.setAttribute('aria-hidden', 'true');
-      link.append(en, el('span', 'mobile-nav-link__zh', zh));
-      const li = el('li');
-      li.append(link);
-      list.append(li);
-    });
+    oldLinks
+      .filter((a) => EN[a.textContent.trim()])
+      .forEach((a) => {
+        const zh = a.textContent.trim();
+        const link = el('a', 'mobile-nav-link');
+        [...a.attributes].forEach((attr) => {
+          if (attr.name !== 'class') link.setAttribute(attr.name, attr.value);
+        });
+        const en = el('span', 'mobile-nav-link__en', EN[zh]);
+        en.lang = 'en';
+        en.setAttribute('aria-hidden', 'true');
+        link.append(en, el('span', 'mobile-nav-link__zh', zh));
+        const li = el('li');
+        li.append(link);
+        list.append(li);
+      });
     nav.append(list);
 
     // 會員與訂單（依登入狀態切換）
@@ -74,13 +79,23 @@
     member.append(memberTitle, memberList);
     renderMenuMember = (loggedIn) => {
       const items = loggedIn
-        ? [['會員中心', PT.page('account')], ['訂單紀錄', PT.page('account')], ['購物車', PT.page('cart')]]
-        : [['會員登入', PT.page('login')], ['建立帳戶', PT.page('register')], ['訂單紀錄', PT.page('account')], ['購物車', PT.page('cart')]];
+        ? [
+            ['會員中心', PT.page('account')],
+            ['訂單紀錄', PT.page('account')],
+            ['購物車', PT.page('cart')],
+          ]
+        : [
+            ['會員登入', PT.page('login')],
+            ['建立帳戶', PT.page('register')],
+            ['訂單紀錄', PT.page('account')],
+            ['購物車', PT.page('cart')],
+          ];
       memberList.textContent = '';
       items.forEach(([label, href], i) => {
         const a = el('a', 'mobile-menu__link', label);
         a.href = href;
-        if (PT.isCurrent(href) && items.findIndex((it) => it[1] === href) === i) a.setAttribute('aria-current', 'page');
+        if (PT.isCurrent(href) && items.findIndex((it) => it[1] === href) === i)
+          a.setAttribute('aria-current', 'page');
         const li = el('li');
         li.append(a);
         memberList.append(li);
@@ -90,13 +105,22 @@
     // 社群
     const social = el('ul', 'mobile-menu__social');
     social.setAttribute('aria-label', '社群');
-    ['Instagram', 'YouTube'].forEach((name) => {
+    // 網址與 src/components/site-footer/site-footer.html 相同，修改時兩處一起改
+    [
+      ['Instagram', 'https://www.instagram.com/parfum_tournee/'],
+      ['YouTube', 'https://www.youtube.com/@%E9%A6%99%E6%B0%B4%E5%A4%A2%E9%81%8A'],
+    ].forEach(([name, href]) => {
       const a = el('a');
-      a.href = '#';
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
       // 圖示用遮罩上色（素材本身是頁尾用的米白色）
       const icon = el('span', 'mobile-menu__social-icon');
       icon.setAttribute('aria-hidden', 'true');
-      icon.style.setProperty('--icon', `url("${PT.url(`assets/icons/${name.toLowerCase()}.svg`)}")`);
+      icon.style.setProperty(
+        '--icon',
+        `url("${PT.url(`assets/icons/${name.toLowerCase()}.svg`)}")`,
+      );
       a.append(icon, name);
       const li = el('li');
       li.append(a);
@@ -115,16 +139,30 @@
     document.body.append(menu);
 
     let closeTimer;
-    const focusables = () => [...menu.querySelectorAll('a[href], button')].filter((n) => n.offsetParent !== null);
+    const focusables = () =>
+      [...menu.querySelectorAll('a[href], button')].filter(
+        (n) => n.offsetParent !== null,
+      );
     const onKeydown = (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); setMenu(false); return; }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenu(false);
+        return;
+      }
       if (e.key !== 'Tab') return;
       const items = focusables();
       const first = items[0];
       const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      else if (!menu.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!menu.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     const setMenu = (open, { restoreFocus = true } = {}) => {
       const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
@@ -136,27 +174,48 @@
         menu.hidden = false;
         // 鎖捲動前先量捲軸寬度，交給 CSS 補回
         const html = document.documentElement;
-        html.style.setProperty('--scrollbar-compensation', `${window.innerWidth - html.clientWidth}px`);
+        html.style.setProperty(
+          '--scrollbar-compensation',
+          `${window.innerWidth - html.clientWidth}px`,
+        );
         html.classList.add('has-mobile-menu');
         document.addEventListener('keydown', onKeydown);
-        requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => menu.classList.add('is-open')),
+        );
         const firstLink = menu.querySelector('.mobile-nav-link');
         if (firstLink) firstLink.focus({ preventScroll: true });
       } else {
         menu.classList.remove('is-open');
         document.documentElement.classList.remove('has-mobile-menu');
-        if (!document.documentElement.classList.contains('has-cart-drawer')) document.documentElement.style.removeProperty('--scrollbar-compensation');
+        if (!document.documentElement.classList.contains('has-cart-drawer'))
+          document.documentElement.style.removeProperty(
+            '--scrollbar-compensation',
+          );
         document.removeEventListener('keydown', onKeydown);
-        closeTimer = setTimeout(() => { menu.hidden = true; }, reduce.matches ? 0 : 300);
+        closeTimer = setTimeout(
+          () => {
+            menu.hidden = true;
+          },
+          reduce.matches ? 0 : 300,
+        );
         if (restoreFocus) menuToggle.focus({ preventScroll: true });
       }
     };
-    menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
+    menuToggle.addEventListener('click', () =>
+      setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'),
+    );
     close.addEventListener('click', () => setMenu(false));
     // 點連結後關閉（同頁錨點也會正常捲動，因為背景鎖定已先解除）
-    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false, { restoreFocus: false }); });
-    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setMenu(false, { restoreFocus: false }); });
-    window.addEventListener('pageshow', (e) => { if (e.persisted) setMenu(false, { restoreFocus: false }); });
+    menu.addEventListener('click', (e) => {
+      if (e.target.closest('a')) setMenu(false, { restoreFocus: false });
+    });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+      if (e.matches) setMenu(false, { restoreFocus: false });
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) setMenu(false, { restoreFocus: false });
+    });
   }
 
   const render = () => {
@@ -169,12 +228,18 @@
       const badge = link.querySelector('[data-cart-badge]');
       badge.textContent = count > 99 ? '99+' : String(count);
       badge.hidden = count === 0;
-      link.setAttribute('aria-label', count ? `購物車（${count} 項商品）` : '購物車（目前沒有商品）');
+      link.setAttribute(
+        'aria-label',
+        count ? `購物車（${count} 項商品）` : '購物車（目前沒有商品）',
+      );
     });
 
     const loggedIn = !!PT.getUser();
     accountLinks.forEach((link) => {
-      link.setAttribute('href', loggedIn ? PT.page('account') : PT.page('login'));
+      link.setAttribute(
+        'href',
+        loggedIn ? PT.page('account') : PT.page('login'),
+      );
       link.setAttribute('aria-label', loggedIn ? '會員中心' : '會員登入');
     });
     renderMenuMember(loggedIn);
@@ -198,7 +263,8 @@
       hidden = hide;
       hints.forEach((hint) => {
         hint.classList.toggle('is-hidden', hide);
-        if (hide) hint.setAttribute('tabindex', '-1'); else hint.removeAttribute('tabindex');
+        if (hide) hint.setAttribute('tabindex', '-1');
+        else hint.removeAttribute('tabindex');
       });
     };
     window.addEventListener('scroll', syncHints, { passive: true });
@@ -208,7 +274,11 @@
   /* ---------- 頁首背景：深色區塊上改用深色版（Figma：Navigation / Header 背景=深色） ----------
      判斷頁首正下方（膠囊中線）是哪個區塊：.section--dark、[data-header-theme="dark"]、頁尾 */
   const themeHeader = document.querySelector('.site-header');
-  const darkAreas = [...document.querySelectorAll('.section--dark, [data-header-theme="dark"], .site-footer')];
+  const darkAreas = [
+    ...document.querySelectorAll(
+      '.section--dark, [data-header-theme="dark"], .site-footer',
+    ),
+  ];
   if (themeHeader && darkAreas.length) {
     const nav = themeHeader.querySelector('.primary-nav');
     let pending = false;
@@ -217,12 +287,22 @@
       const box = (nav || themeHeader).getBoundingClientRect();
       const y = box.top + box.height / 2;
       // 收合時頁首會移出畫面，改用展開時的位置判斷
-      const shift = themeHeader.classList.contains('is-collapsed') ? themeHeader.getBoundingClientRect().height + 8 : 0;
+      const shift = themeHeader.classList.contains('is-collapsed')
+        ? themeHeader.getBoundingClientRect().height + 8
+        : 0;
       const at = y + shift;
-      const onDark = darkAreas.some((el) => { const r = el.getBoundingClientRect(); return r.top <= at && r.bottom >= at; });
+      const onDark = darkAreas.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= at && r.bottom >= at;
+      });
       themeHeader.classList.toggle('site-header--on-dark', onDark);
     };
-    const queue = () => { if (!pending) { pending = true; requestAnimationFrame(syncTheme); } };
+    const queue = () => {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(syncTheme);
+      }
+    };
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
     window.addEventListener('load', queue);
@@ -235,12 +315,17 @@
     const desktop = window.matchMedia('(min-width: 1024px)');
     let lastY = window.scrollY;
     let ticking = false;
-    const setCollapsed = (collapsed) => header.classList.toggle('is-collapsed', collapsed);
+    const setCollapsed = (collapsed) =>
+      header.classList.toggle('is-collapsed', collapsed);
     const onScroll = () => {
       ticking = false;
       const y = Math.max(0, window.scrollY);
       // 頁面頂端、手機版、或導覽列內有焦點（鍵盤操作）時一律顯示
-      if (!desktop.matches || y < 120 || header.contains(document.activeElement)) {
+      if (
+        !desktop.matches ||
+        y < 120 ||
+        header.contains(document.activeElement)
+      ) {
         setCollapsed(false);
         lastY = y;
         return;
@@ -249,14 +334,25 @@
       setCollapsed(y > lastY);
       lastY = y;
     };
-    window.addEventListener('scroll', () => {
-      if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
-    }, { passive: true });
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(onScroll);
+        }
+      },
+      { passive: true },
+    );
     header.addEventListener('focusin', () => setCollapsed(false));
     // 滑鼠移到畫面最上方時叫出導覽列
-    document.addEventListener('mousemove', (e) => {
-      if (desktop.matches && e.clientY < 24) setCollapsed(false);
-    }, { passive: true });
+    document.addEventListener(
+      'mousemove',
+      (e) => {
+        if (desktop.matches && e.clientY < 24) setCollapsed(false);
+      },
+      { passive: true },
+    );
     desktop.addEventListener('change', () => setCollapsed(false));
   }
 })();

@@ -11,12 +11,62 @@
 
   const viewer = document.querySelector('.product-hero-bottle iframe');
   if (viewer) {
+    const hint = document.querySelector('.view-controls__hint');
+    const instructions = hint.textContent;
+    const controls = document.querySelectorAll('.view-controls__angles, .view-controls__help');
+    let timeout;
+    let statusObserver;
+    function showFallback() {
+      if (!viewer.inert) return;
+      hint.textContent = '無法載入 3D 展示，目前顯示靜態商品圖。請確認瀏覽器支援 WebGL 2 或重新整理頁面。';
+      controls.forEach((element) => { element.hidden = true; });
+    }
+    viewer.addEventListener('load', () => {
+      if (!viewer.src || !viewer.inert) return;
+      const status = viewer.contentDocument?.getElementById('status');
+      if (!status) return showFallback();
+      const check = () => {
+        if (status.textContent.includes('無法載入')) showFallback();
+      };
+      statusObserver = new MutationObserver(check);
+      statusObserver.observe(status, { childList: true, subtree: true });
+      check();
+    });
     function showViewer(event) {
       if (event.source !== viewer.contentWindow || event.origin !== location.origin ||
           event.data !== 'parfum-viewer-ready') return;
+      clearTimeout(timeout);
+      statusObserver?.disconnect();
+      hint.textContent = instructions;
+      controls.forEach((element) => { element.hidden = false; });
       viewer.removeAttribute('inert');
       viewer.previousElementSibling.hidden = true;
       window.removeEventListener('message', showViewer);
+      // 部分 WebKit 版本不會把 iframe 內的滾輪交回外層頁面。第一次先讓瀏覽器原生處理，
+      // 外層沒動才改為轉送；一律攔截會讓 Chromium 失去平滑捲動。Ctrl／⌘ 留給檢視器縮放。
+      let forward = null;
+      let probeTop = 0;
+      viewer.contentDocument.getElementById('stage')?.addEventListener('wheel', (event) => {
+        if (event.ctrlKey || event.metaKey || !event.deltaY || forward === false) return;
+        const top = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight
+          : event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1);
+        if (forward) {
+          if (!event.cancelable) return;
+          event.preventDefault();
+          window.scrollBy({ top, behavior: 'instant' });
+          return;
+        }
+        if (probeTop) { probeTop += top; return; }
+        const start = window.scrollY;
+        const end = document.documentElement.scrollHeight - window.innerHeight;
+        if (top > 0 ? start >= end : start <= 0) return;
+        probeTop = top;
+        setTimeout(() => {
+          forward = window.scrollY === start;
+          if (forward) window.scrollBy({ top: probeTop, behavior: 'instant' });
+          probeTop = 0;
+        }, 150);
+      }, { passive: false });
       connectAngles();
     }
     window.addEventListener('message', showViewer);
@@ -56,18 +106,31 @@
 
     // 3D 檢視器約 730KB：等首屏內容載完、瀏覽器空閒時在背景載入，不和首屏搶頻寬；
     // 若使用者在那之前就捲近展示區，立刻開始載入。載入完成前先顯示靜態瓶身圖。
+    // 觸控為主的裝置（手機、平板）CPU 弱、流量可能計費，Three.js 解析會長時間佔住主執行緒，
+    // 所以不做空閒預載，只在捲近、錨點進入或按視角按鈕時載入。以觸控而非視窗寬度判斷，
+    // 是因為成本來自裝置效能；桌機縮窄視窗仍有足夠效能，維持預載。
+    // rootMargin 一個視窗高：展示區在手機約第三屏，使用者離開首屏後才開始下載，到達前約有一屏的下載時間。
     let viewerObserver;
     const loadViewer = () => {
       if (viewerObserver) viewerObserver.disconnect();
-      if (!viewer.src) viewer.src = viewer.dataset.viewerSrc;
+      if (!viewer.src) {
+        timeout = setTimeout(showFallback, 30000);
+        viewer.src = viewer.dataset.viewerSrc;
+      }
     };
     const loadWhenIdle = () => {
       if ('requestIdleCallback' in window) window.requestIdleCallback(loadViewer, { timeout: 2000 });
       else window.setTimeout(loadViewer, 200);
     };
-    if (document.readyState === 'complete') loadWhenIdle();
-    else window.addEventListener('load', loadWhenIdle, { once: true });
-    if ('IntersectionObserver' in window) {
+    const hasObserver = 'IntersectionObserver' in window;
+    if (!hasObserver || !window.matchMedia('(pointer: coarse)').matches) {
+      if (document.readyState === 'complete') loadWhenIdle();
+      else window.addEventListener('load', loadWhenIdle, { once: true });
+    }
+    const showcaseLinked = () => location.hash === '#' + viewer.closest('section').id;
+    if (showcaseLinked()) loadViewer();
+    window.addEventListener('hashchange', () => { if (showcaseLinked()) loadViewer(); });
+    if (hasObserver) {
       viewerObserver = new IntersectionObserver((entries) => {
         if (entries.some((entry) => entry.isIntersecting)) loadViewer();
       }, { rootMargin: '100% 0px' });

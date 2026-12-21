@@ -44,7 +44,8 @@
   transition: color var(--duration-hover) var(--easing-standard);
 }
 .primary-nav-list a:hover,
-.primary-nav-list a[aria-current="true"] { color: var(--color-accent); }
+.primary-nav-list a[aria-current],
+.primary-nav-list .is-section-active { color: var(--color-accent); }
 .header-actions { display: flex; align-items: center; justify-content: flex-end; }
 .header-icon-link {
   display: flex; align-items: center; justify-content: center;

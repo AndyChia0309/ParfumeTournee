@@ -4,29 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>結帳・登入會員｜香水夢遊 Parfum Tournée</title>
-  <meta name="claude:search" content="結帳前的會員登入頁：輸入電子郵件與密碼登入後繼續結帳，或前往建立帳戶、重設密碼。右側為畫框中的主角可琳插畫與 Colleen 字樣。">
   <meta name="robots" content="noindex">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../src/styles/tokens.css">
-  <link rel="stylesheet" href="../../src/styles/reset.css">
-  <link rel="stylesheet" href="../../src/styles/a11y.css">
+  <!-- @base -->
+  <link rel="stylesheet" href="../../src/styles/login-notice.css">
   <link rel="stylesheet" href="../../src/components/button/button.css">
   <link rel="stylesheet" href="../../src/views/checkout/shared.css">
   <link rel="stylesheet" href="../../src/views/checkout/login.css">
+  <!-- @head -->
 </head>
 <body class="checkout-page checkout-login-page" data-checkout-page="login">
-  <a class="skip-link" href="#main">跳到主要內容</a>
+  <!-- @skip -->
 
 
   <main class="site-content" id="main">
     <!-- 結帳流程不放導覽列：只在左上角留「返回購物車」 -->
     <div class="checkout-shell checkout-login-back">
-      <a class="checkout-back" href="../shop/cart.html">
-        <svg class="checkout-back__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>返回購物車</span>
-      </a>
+      <!-- @back -->
     </div>
     <div class="member-auth">
       <div class="member-auth__columns">
@@ -38,6 +31,7 @@
           </hgroup>
           <p class="member-auth__status" role="status" data-login-status></p>
           <form class="member-form" id="checkout-login-form" novalidate>
+            <p class="login-notice">示意登入：不驗證密碼，資料僅儲存在此瀏覽器。</p>
             <div class="form-alert" role="alert" data-form-alert></div>
             <div class="form-field">
               <label class="form-field__label" for="login-email">電子郵件<span class="form-field__required" aria-hidden="true">*</span></label>
@@ -46,7 +40,7 @@
             </div>
             <div class="form-field">
               <label class="form-field__label" for="login-password">密碼<span class="form-field__required" aria-hidden="true">*</span></label>
-              <input class="form-field__control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required minlength="8" aria-describedby="login-password-error">
+              <input class="form-field__control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required aria-describedby="login-password-error">
               <p class="form-field__error" id="login-password-error" aria-live="polite"></p>
             </div>
             <div class="member-form__help"><a href="../member/reset-password.html">忘記密碼？</a></div>
@@ -55,7 +49,7 @@
           <hr class="hairline">
           <div class="member-register">
             <p>還沒有帳戶？</p>
-            <a class="checkout-button checkout-button--secondary" href="../member/register.html">建立帳戶</a>
+            <a class="checkout-button checkout-button--secondary" href="../member/register.html?next=checkout">建立帳戶</a>
           </div>
         </section>
         <figure class="member-portrait" aria-hidden="true">

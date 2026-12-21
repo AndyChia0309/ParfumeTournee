@@ -4,29 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>會員登入｜香水夢遊 Parfum Tournée</title>
-  <meta name="claude:search" content="香水夢遊 Parfum Tournée 的會員登入頁。輸入電子郵件與密碼登入會員，可切換顯示密碼，並提供忘記密碼與建立帳戶的入口。右側為主角可琳的畫框插畫。">
   <meta name="description" content="登入香水夢遊會員，查看個人資料與訂單紀錄。">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../src/styles/tokens.css">
-  <link rel="stylesheet" href="../../src/styles/reset.css">
-  <link rel="stylesheet" href="../../src/styles/a11y.css">
-  <link rel="stylesheet" href="../../src/components/site-header/site-header.css">
+  <!-- @base -->
+  <link rel="stylesheet" href="../../src/styles/login-notice.css">
   <link rel="stylesheet" href="../../src/components/button/button.css">
   <link rel="stylesheet" href="../../src/views/member/shared.css">
   <link rel="stylesheet" href="../../src/views/member/auth.css">
-  <link rel="stylesheet" href="../../src/components/cart-drawer/cart-drawer.css">
   <script src="../../src/lib/site.js" defer></script>
-  <script src="../../src/stores/cart-store.js" defer></script>
-  <script src="../../src/components/quantity-stepper/quantity-stepper.js" defer></script>
-  <script src="../../src/components/site-header/site-header.js" defer></script>
-  <script src="../../src/components/cart-drawer/cart-drawer.js" defer></script>
   <script src="../../src/views/member/shared.js" defer></script>
   <script src="../../src/views/member/auth.js" defer></script>
+  <!-- @head -->
 </head>
 <body data-member-page="login">
-  <a class="skip-link" href="#main">跳到主要內容</a>
+  <!-- @skip -->
 
 
   <main class="member-page" id="main">
@@ -38,25 +28,12 @@
       </a>
       <div class="member-auth">
         <div class="member-auth-columns">
-          <figure class="member-portrait" aria-hidden="true">
-            <picture>
-              <source srcset="../../assets/images/member/colleen-portrait.avif" type="image/avif">
-              <img class="member-portrait__img" src="../../assets/images/member/colleen-portrait.png" alt="" width="325" height="424" decoding="async">
-            </picture>
-            <figcaption class="member-portrait__caption">
-              <picture><source srcset="../../assets/images/brand-ornament.avif" type="image/avif">
-                <img class="member-portrait__ornament" src="../../assets/images/brand-ornament.png" alt="" width="348" height="23" decoding="async">
-              </picture>
-              <span class="member-portrait__name" lang="en">Hello</span>
-            </figcaption>
-          </figure>
+          <!-- @portrait -->
           <section class="member-auth-content" aria-labelledby="login-title">
-            <hgroup class="member-heading member-heading--center">
-              <p class="member-heading__en" lang="en">Member Access</p>
-              <h1 class="member-heading__zh" id="login-title">會員登入</h1>
-            </hgroup>
-            <p class="form-alert" id="login-alert" role="alert" hidden></p>
+            <!-- @auth-heading -->
+            <p class="login-notice" data-current-user hidden></p>
             <form class="member-form" id="login-form" novalidate>
+              <p class="login-notice">示意登入：不驗證密碼，資料僅儲存在此瀏覽器。</p>
               <div class="form-field">
                 <label class="form-field__label" for="login-email">電子郵件<span class="form-required" aria-hidden="true">*</span></label>
                 <div class="form-field__control">

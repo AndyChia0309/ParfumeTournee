@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const { KEYS, writeJSON, LS, getUser, setFieldError, validateEmail } = PT.checkout;
+  const { getUser, setFieldError, validateEmail } = PT.checkout;
 
   const initLogin = () => {
     const status = document.querySelector('[data-login-status]');
@@ -17,11 +17,7 @@
     const password = form.elements.password;
     const rules = {
       email: () => validateEmail(email.value),
-      password: () => {
-        if (!password.value) return '請輸入密碼';
-        if (password.value.length < 8) return '密碼至少需 8 個字元';
-        return '';
-      },
+      password: () => (!password.value ? '請輸入密碼' : ''),
     };
     const check = (name) => {
       const msg = rules[name]();
@@ -46,8 +42,10 @@
         return;
       }
       // 純前端示意：只記錄名稱與信箱，不儲存密碼
-      const mail = email.value.trim();
-      writeJSON(LS, KEYS.user, { name: mail.split('@')[0], email: mail });
+      if (!PT.signIn(email.value)) {
+        alertBox.textContent = PT.signInError;
+        return;
+      }
       password.value = '';
       status.textContent = '登入成功，正在前往結帳頁…';
       window.location.href = PT.page('checkout');

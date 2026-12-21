@@ -4,14 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>香水夢遊 Parfum Tournée｜首頁</title>
-  <meta name="claude:search" content="香水品牌「香水夢遊 Parfum Tournée」的形象網站首頁，以主角可琳的一天串起品牌故事、故事流程、角色介紹、線上互動與香水「白日慵懶」。米白與酒紅配色、手繪插畫與華麗畫框，搭配英文花體標題。類似香水品牌官網或品牌形象 landing page。">
   <meta name="description" content="香水夢遊是一場關於香氣、心情與自信的夢境旅程。跟著可琳的一天，聞見從慌亂到自在的香氣。">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles/tokens.css">
-  <link rel="stylesheet" href="src/styles/reset.css">
-  <link rel="stylesheet" href="src/styles/a11y.css">
+  <!-- @base -->
   <link rel="stylesheet" href="src/components/site-header/site-header.css">
   <link rel="stylesheet" href="src/components/section-nav/section-nav.css">
   <link rel="stylesheet" href="src/components/section-heading/section-heading.css">
@@ -20,44 +14,13 @@
   <link rel="stylesheet" href="src/components/site-footer/site-footer.css">
   <link rel="stylesheet" href="src/views/home/home.css">
   <link rel="stylesheet" href="src/components/cart-drawer/cart-drawer.css">
+  <!-- @head -->
 </head>
 <body>
-  <a class="skip-link" href="#main">跳到主要內容</a>
+  <!-- @skip -->
 
   <!-- ===== Header ===== -->
-  <header class="site-header">
-    <nav class="primary-nav" aria-label="主選單">
-      <a class="header-brand-link" href="#home-hero" aria-label="香水夢遊 首頁">
-        <img class="header-brand-mark" src="assets/images/header-brand-mark.webp" alt="" width="48" height="30">
-      </a>
-      <ul class="primary-nav-list">
-        <li><a href="#brand-story">品牌故事</a></li>
-        <li><a href="pages/story/chapter-1.html" data-section="interactive-story">線上互動</a></li>
-        <li><a href="pages/shop/product-lazy-day.html" data-section="fragrance">選購香水</a></li>
-        <li><a href="#about-us">關於我們</a></li>
-      </ul>
-      <div class="header-actions">
-        <a class="header-icon-link" href="pages/shop/cart.html" aria-label="購物車">
-          <img src="assets/icons/cart.svg" alt="" width="24" height="24">
-        </a>
-        <a class="header-icon-link header-account-link" href="pages/member/login.html" aria-label="會員中心">
-          <img src="assets/icons/account.svg" alt="" width="24" height="24">
-        </a>
-        <button class="header-icon-link menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-menu">
-          <img src="assets/icons/menu.svg" alt="" width="24" height="24">
-        </button>
-      </div>
-    </nav>
-    <div class="mobile-menu" id="mobile-menu" hidden>
-      <ul>
-        <li><a href="#brand-story">品牌故事</a></li>
-        <li><a href="pages/story/chapter-1.html" data-section="interactive-story">線上互動</a></li>
-        <li><a href="pages/shop/product-lazy-day.html" data-section="fragrance">選購香水</a></li>
-        <li><a href="#about-us">關於我們</a></li>
-        <li><a href="pages/member/login.html">會員中心</a></li>
-      </ul>
-    </div>
-  </header>
+  <!-- @header -->
 
   <!-- ===== Section dots nav (desktop) ===== -->
   <nav class="section-nav" aria-label="區塊導覽">
@@ -168,7 +131,7 @@
         <h2 class="section-heading__zh">主角介紹</h2>
       </hgroup>
       <div class="character-profile-layout">
-        <picture><img class="character-portrait-ribbon" src="assets/images/character-ribbon.png" alt="" width="931" height="541" loading="lazy" decoding="async"></picture>
+        <picture><source srcset="assets/images/character-ribbon.avif" type="image/avif"><img class="character-portrait-ribbon" src="assets/images/character-ribbon.png" alt="" width="931" height="541" loading="lazy" decoding="async"></picture>
         <figure class="character-portrait">
           <picture><source srcset="assets/images/character-illustration.avif" type="image/avif"><img class="character-illustration" src="assets/images/character-illustration.png" alt="主角可琳：蓬鬆捲髮、穿著紅色睡衣" width="201" height="517" loading="lazy" decoding="async"></picture>
         </figure>
@@ -213,7 +176,7 @@
           <p class="section-heading__en" lang="en">Lazy in the day time</p>
           <h2 class="section-heading__zh section-heading__zh--rose">白日慵懶</h2>
         </hgroup>
-        <img class="brand-ornament" src="assets/images/brand-ornament.png" alt="" width="619" height="40">
+        <picture><source srcset="assets/images/brand-ornament.avif" type="image/avif"><img class="brand-ornament" src="assets/images/brand-ornament.png" alt="" width="619" height="40"></picture>
         <p class="fragrance-description">一款在日常與夢境之間，<br>喚醒自然與慵懶魅力的香水</p>
         <a class="entry-button" href="pages/shop/product-lazy-day.html">
           <span class="entry-button__zh">選購香水</span>
@@ -239,56 +202,7 @@
   </main>
 
   <!-- ===== Footer ===== -->
-  <footer class="site-footer">
-    <div class="footer-content">
-      <div class="footer-brand">
-        <a class="footer-brand-link" href="#home-hero" aria-label="香水夢遊 首頁">
-          <picture><source srcset="assets/images/footer-brand-mark.avif" type="image/avif"><img src="assets/images/footer-brand-mark.png" alt="" width="149" height="131" loading="lazy" decoding="async"></picture>
-        </a>
-        <p class="footer-tagline">讓香氣，成為記憶的入口。</p>
-        <p class="footer-brand-description">探索日常裡的細膩氣味，<br>找到只屬於你的香氣故事。</p>
-      </div>
-      <nav class="footer-columns" aria-label="頁尾導覽">
-        <section class="footer-group">
-          <h2 class="footer-group-title">探索香水夢遊</h2>
-          <ul class="footer-links">
-            <li><a href="#brand-story">品牌故事</a></li>
-            <li><a href="pages/story/chapter-1.html" data-section="interactive-story">線上互動</a></li>
-            <li><a href="pages/shop/product-lazy-day.html" data-section="fragrance">選購香水</a></li>
-            <li><a href="#about-us">關於我們</a></li>
-          </ul>
-        </section>
-        <section class="footer-group">
-          <h2 class="footer-group-title">會員與訂單</h2>
-          <ul class="footer-links">
-            <li><a href="pages/member/login.html">會員登入</a></li>
-            <li><a href="pages/member/register.html">建立帳戶</a></li>
-            <li><a href="pages/member/account.html">訂單紀錄</a></li>
-          </ul>
-        </section>
-      </nav>
-      <section class="footer-group footer-social">
-        <h2 class="footer-group-title">追蹤我們</h2>
-        <ul class="footer-links footer-links--social">
-          <li>
-            <a href="#" aria-label="Instagram">
-              <span class="footer-social-icon"><img src="assets/icons/instagram.svg" alt="" width="48" height="48"></span>
-              Instagram
-            </a>
-          </li>
-          <li>
-            <a href="#" aria-label="YouTube">
-              <span class="footer-social-icon"><img src="assets/icons/youtube.svg" alt="" width="48" height="48"></span>
-              YouTube
-            </a>
-          </li>
-        </ul>
-      </section>
-    </div>
-    <hr class="footer-divider">
-    <p class="footer-copyright">© 2026 香水夢遊 All Rights Reserved.｜版權所有</p>
-
-  </footer>
+  <!-- @footer -->
 
   <script src="src/lib/site.js"></script>
   <script src="src/stores/cart-store.js"></script>

@@ -1,2 +1,19 @@
 .DS_Store
-首頁設計與實作紀錄.md
+
+node_modules/
+dist/
+.local/
+test-results/
+playwright-report/
+
+# 根目錄文件只留本機（README、CONTRIBUTING、專案開發規格除外）
+/*.md
+!/README.md
+!/CONTRIBUTING.md
+!/專案開發規格.md
+/*.pdf
+!docs/adr/*.md
+
+# 報告只上傳已審查的規格紀錄，其餘留本機
+docs/reports/*
+!docs/reports/2026-12-21-jerry-technical-spec.md

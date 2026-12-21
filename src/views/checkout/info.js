@@ -4,12 +4,12 @@
 
   const {
     KEYS, COUPONS, CITIES, readJSON, writeJSON, SS, getCart, getUser, escapeHtml, normalizePhone,
-    calcTotals, showContent, showEmpty, renderItems, renderTotals, setFieldError, validateEmail
+    calcTotals, showContent, showMissingSelection, renderItems, renderTotals, setFieldError, validateEmail
   } = PT.checkout;
 
   const initCheckout = () => {
     const cart = getCart();
-    if (!cart.length) { showEmpty(); return; }
+    if (!cart.length) { showMissingSelection(); return; }
     const user = getUser();
     if (!user) { window.location.replace(PT.page('checkoutLogin')); return; }
 
@@ -263,7 +263,7 @@
             <input class="choice-radio" type="radio" name="store-result" value="${i}">
             <span><span class="store-result__name">${escapeHtml(s.chain)} ${escapeHtml(s.name)}</span><span class="store-result__addr">${escapeHtml(s.address)}</span></span>
           </label>`).join('')}</div>
-        <p class="store-results__foot">共 ${results.length} 間門市。取貨門市資訊將由物流選店服務帶入。</p>`;
+        <p class="store-results__foot">共 ${results.length} 間門市。門市均為模擬資料。</p>`;
       resultsBox.querySelectorAll('input').forEach((r) => r.addEventListener('change', () => setConfirm(true)));
       setConfirm(false);
     };

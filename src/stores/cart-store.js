@@ -1,7 +1,7 @@
 /* 購物車資料：商品清單與 localStorage 讀寫（需在 site.js 之後載入）
    - pt-cart：[{ id, name, variant, price, qty, image }]
    - pt-cart-unselected：購物車頁未勾選的商品 id
-   - pt-cart-later：前往結帳時暫存的未勾選商品，回到購物頁時合併回 pt-cart
+   - pt-cart-later：舊版暫存的未勾選商品，回到購物頁時合併回 pt-cart
    - pt-gift-wrap："1" 表示勾選禮物包裝 */
 (() => {
   'use strict';
@@ -12,8 +12,24 @@
   const THUMB = 'assets/images/shop/lazy-day-thumb.webp';
 
   const PRODUCTS = {
-    'lazy-day-50ml': { id: 'lazy-day-50ml', name: '白日慵懶', nameEn: 'Lazy in the Day time', variant: '50 ml', price: 999, stock: 10, image: THUMB },
-    'lazy-day-100ml': { id: 'lazy-day-100ml', name: '白日慵懶', nameEn: 'Lazy in the Day time', variant: '100 ml', price: 1599, stock: 10, image: THUMB },
+    'lazy-day-50ml': {
+      id: 'lazy-day-50ml',
+      name: '白日慵懶',
+      nameEn: 'Lazy in the day time',
+      variant: '50 ml',
+      price: 999,
+      stock: 10,
+      image: THUMB,
+    },
+    'lazy-day-100ml': {
+      id: 'lazy-day-100ml',
+      name: '白日慵懶',
+      nameEn: 'Lazy in the day time',
+      variant: '100 ml',
+      price: 1599,
+      stock: 10,
+      image: THUMB,
+    },
   };
   const DEFAULT_STOCK = 10;
 
@@ -37,7 +53,8 @@
         id: raw.id,
         name: String(raw.name || (known && known.name) || '商品'),
         variant: String(raw.variant || (known && known.variant) || ''),
-        price: Math.max(0, parseInt(raw.price, 10) || (known && known.price) || 0),
+        // 價格以目錄為準（storage 可能是調價前的舊值）；目錄沒有的商品沿用 storage 值，不擅自刪除使用者的購物車
+        price: known ? known.price : Math.max(0, parseInt(raw.price, 10) || 0),
         qty,
         image: String(raw.image || (known && known.image) || THUMB),
       };
@@ -48,15 +65,21 @@
   };
 
   const readCart = () => normalize(readJSON(CART_KEY, []));
-  const writeCart = (items) => {
+  const writeCart = (items, { preserveCheckout = false } = {}) => {
     const cart = normalize(items);
     const ok = writeJSON(CART_KEY, cart);
+    if (ok && !preserveCheckout) {
+      // 僅本分頁主動變更商品時失效，其他分頁的 storage 事件不會清除選品。
+      try { sessionStorage.removeItem('pt-checkout-items'); } catch (err) { /* 儲存已停用 */ }
+    }
     updateBadge(cart);
     return ok;
   };
   const readUnselected = () => {
     const list = readJSON(UNSELECTED_KEY, []);
-    return new Set(Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []);
+    return new Set(
+      Array.isArray(list) ? list.filter((id) => typeof id === 'string') : [],
+    );
   };
   const writeUnselected = (set) => {
     if (set.size) writeJSON(UNSELECTED_KEY, [...set]);
@@ -66,14 +89,17 @@
   /** 前往結帳時暫存的「未勾選商品」合併回購物車 */
   const restoreLater = () => {
     const later = normalize(readJSON(LATER_KEY, []));
-    if (!later.length) { removeKey(LATER_KEY); return; }
+    if (!later.length) {
+      removeKey(LATER_KEY);
+      return;
+    }
     const cart = readCart();
     later.forEach((item) => {
       const found = cart.find((c) => c.id === item.id);
       if (found) found.qty += item.qty;
       else cart.push(item);
     });
-    writeCart(cart);
+    writeCart(cart, { preserveCheckout: true });
     removeKey(LATER_KEY);
   };
 
@@ -86,9 +112,21 @@
       badge.hidden = count === 0;
     });
     document.querySelectorAll('[data-cart-link]').forEach((link) => {
-      link.setAttribute('aria-label', count ? `購物車（${count} 項商品）` : '購物車（目前沒有商品）');
+      link.setAttribute(
+        'aria-label',
+        count ? `購物車（${count} 項商品）` : '購物車（目前沒有商品）',
+      );
     });
   }
+
+  const startCheckout = (items) => {
+    try {
+      if (!items.length || !PT.store.set('pt-checkout-items', items, sessionStorage)) return false;
+      // 新選品不沿用上一筆待付款訂單的編號。
+      sessionStorage.removeItem('pt-checkout-order');
+      return true;
+    } catch (err) { return false; }
+  };
 
   window.PT = window.PT || {};
   window.PT.cart = {
@@ -109,6 +147,7 @@
     readUnselected,
     writeUnselected,
     restoreLater,
+    startCheckout,
     updateBadge,
   };
 })();

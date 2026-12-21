@@ -1,12 +1,24 @@
 /* 基礎重設：預設樣式、字體、焦點外框、減少動態 */
 
 /* ---------- Reset ---------- */
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; font-size: 16px; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  font-size: 16px;
+}
 /* 桌機等比縮放：設計稿以 1920 寬為基準（1rem = 16px），視窗變寬或變窄時所有 rem 尺寸跟著等比例變化；
    最多只縮到 87.5%（1rem = 14px，約 1680 寬以下都維持 14px），避免小螢幕字太小。超過 1920 寬不再放大：內容維持在畫面中央最寬 1440px 的安全區域，只有背景延伸到全寬。
    手機版（< 1024）維持 1rem = 16px，依 375 寬的手機稿 */
-@media (min-width: 1024px) { html { font-size: clamp(14px, calc(100vw / 120), 16px); } }
+@media (min-width: 1024px) {
+  html {
+    font-size: clamp(14px, calc(100vw / 120), 16px);
+  }
+}
 body {
   margin: 0;
   background: var(--color-paper);
@@ -16,17 +28,56 @@ body {
   line-height: 2rem;
   -webkit-font-smoothing: antialiased;
 }
-img { display: block; max-width: 100%; height: auto; }
-picture { display: contents; }
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+picture {
+  display: contents;
+}
 /* <picture> 只負責選格式，不影響版面 */
-a { color: inherit; text-decoration: none; }
-ul, ol { list-style: none; margin: 0; padding: 0; }
-h1, h2, h3, p, figure, hgroup { margin: 0; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; border-radius: 0.25rem; }
+a {
+  color: inherit;
+  text-decoration: none;
+}
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2,
+h3,
+p,
+figure,
+hgroup {
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0.1875rem;
+  border-radius: 0.25rem;
+}
 
 @media (prefers-reduced-motion: reduce) {
   /* 減少動態偏好 */
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

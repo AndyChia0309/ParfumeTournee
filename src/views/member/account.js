@@ -185,9 +185,7 @@
       }
 
       // 新的訂單排前面（依日期，相同日期保留後寫入者在前）
-      const sorted = orders.map((o, i) => [o, i])
-        .sort((a, b) => String(b[0].date || '').localeCompare(String(a[0].date || '')) || b[1] - a[1])
-        .map(([o]) => o);
+      const sorted = PT.sortOrders(orders);
       shownOrders = sorted;
 
       const rows = sorted.map((order, idx) => {
@@ -237,6 +235,7 @@
           <tr class="order-detail-row" id="${detailId}" hidden>
             <td colspan="5">
               <div class="order-detail">
+                ${orderNotice(order, status)}
                 <section class="order-detail__group order-detail__group--items">
                   <h3>購買內容（共 ${totalQty || items.length} 件）</h3>
                   <ul class="order-detail__items">${itemList || '<li>沒有商品資料</li>'}
@@ -297,6 +296,45 @@
       listView.hidden = false;
       if (focus && lastToggle && document.contains(lastToggle)) lastToggle.focus();
     };
+    const orderNotice = (order, status) => {
+      let notice = '';
+      if (status === '待付款') {
+        notice = `
+          <div class="od-notice od-notice--unpaid" role="status">
+            <div class="od-notice__text">
+              <p class="od-notice__title">這筆訂單尚未完成付款</p>
+              <p class="od-notice__desc">請於 ${esc(deadline(order.date))} 前完成付款。逾期訂單將自動取消（示意提示，本展示不會自動變更狀態）。</p>
+            </div>
+            <button class="button button--primary od-notice__action" type="button" data-pay-order>前往付款</button>
+          </div>`;
+      } else if (status === '已取消') {
+        notice = `
+          <div class="od-notice od-notice--cancelled" role="status">
+            <div class="od-notice__text">
+              <p class="od-notice__title">這筆訂單已取消</p>
+              <p class="od-notice__desc">未在 ${esc(deadline(order.date))} 前完成付款，訂單已自動取消，不會向你收取任何費用。如果仍想購買，請重新下單。</p>
+            </div>
+            <a class="button button--secondary od-notice__action" href="${PT.page('product')}">再次選購</a>
+          </div>`;
+      }
+      return notice;
+    };
+    const payOrder = (order) => {
+      PT.paymentDialog.open(order, {
+        onClose: (reason) => {
+          closeDetail();
+          renderOrders();
+          const index = shownOrders.findIndex((item) => item.id === order.id);
+          const toggle = historyEl.querySelector(`[data-order-index="${index}"]`);
+          if (!toggle) { document.getElementById('tab-orders').focus(); return; }
+          toggle.click();
+          const detail = desktopMQ.matches ? orderView : document.getElementById(toggle.getAttribute('aria-controls'));
+          const retry = detail.querySelector('[data-pay-order]');
+          if (reason === 'cancel' && retry) retry.focus();
+          else if (!desktopMQ.matches) toggle.focus();
+        },
+      });
+    };
     const openDetail = (order) => {
       const items = Array.isArray(order.items) ? order.items : [];
       const status = order.status || '處理中';
@@ -313,26 +351,6 @@
                 <p class="od-line__meta">${it.variant ? `${esc(it.variant)}&nbsp;&nbsp;·&nbsp;&nbsp;` : ''}數量 ${esc(it.qty || 1)}</p>
               </div>
             </div>`).join('') || '<p class="od-line__meta">沒有商品資料</p>';
-      let notice = '';
-      if (status === '待付款') {
-        notice = `
-          <div class="od-notice od-notice--unpaid" role="status">
-            <div class="od-notice__text">
-              <p class="od-notice__title">這筆訂單尚未完成付款</p>
-              <p class="od-notice__desc">請於 ${esc(deadline(order.date))} 前完成付款，逾期訂單將自動取消，商品不會為你保留。</p>
-            </div>
-            <button class="button button--primary od-notice__action" type="button" data-pay-order>前往付款</button>
-          </div>`;
-      } else if (status === '已取消') {
-        notice = `
-          <div class="od-notice od-notice--cancelled" role="status">
-            <div class="od-notice__text">
-              <p class="od-notice__title">這筆訂單已取消</p>
-              <p class="od-notice__desc">未在 ${esc(deadline(order.date))} 前完成付款，訂單已自動取消，不會向你收取任何費用。如果仍想購買，請重新下單。</p>
-            </div>
-            <a class="button button--secondary od-notice__action" href="${PT.page('product')}">再次選購</a>
-          </div>`;
-      }
       orderView.innerHTML = `
         <div class="od-heading">
           <hgroup class="member-heading">
@@ -341,7 +359,7 @@
             <p class="member-heading__lead">${esc(order.id || '—')}</p>
           </hgroup>
           <button class="button button--secondary od-back" type="button">返回訂單紀錄</button>
-        </div>${notice}
+        </div>${orderNotice(order, status)}
         <article class="od-card" aria-label="訂單內容">
           <dl class="od-facts">
             <div><dt>訂單狀態</dt><dd class="order-status order-status--${statusClass}">${esc(status)}</dd></div>
@@ -368,12 +386,7 @@
       });
       orderView.querySelector('.od-back').addEventListener('click', () => closeDetail({ focus: true }));
       const payBtn = orderView.querySelector('[data-pay-order]');
-      if (payBtn) {
-        payBtn.addEventListener('click', () => {
-          // 示意流程：直接在會員中心開啟付款彈窗；付款成功後前往訂單成立頁（不動購物車）
-          PT.paymentDialog.open(order, { onClose: () => payBtn.focus() });
-        });
-      }
+      payBtn?.addEventListener('click', () => payOrder(order));
       listView.hidden = true;
       orderView.hidden = false;
       document.querySelector('.member-panels')?.scrollTo?.({ top: 0 });
@@ -391,6 +404,12 @@
     document.getElementById('tab-orders').addEventListener('click', () => closeDetail());
 
     historyEl.addEventListener('click', (e) => {
+      const pay = e.target.closest('[data-pay-order]');
+      if (pay) {
+        const toggle = pay.closest('tr').previousElementSibling.querySelector('.order-toggle');
+        payOrder(shownOrders[Number(toggle.dataset.orderIndex)]);
+        return;
+      }
       const btn = e.target.closest('.order-toggle');
       if (!btn) return;
       if (desktopMQ.matches) {
@@ -429,7 +448,7 @@
             <p class="member-empty__title">尚未新增收件地址</p>
             <p class="member-empty__text">填寫「新增收件地址」表單後，<br>你的常用收件資料將會顯示在這裡</p>
             <span class="member-empty__rule" aria-hidden="true"></span>
-            <p class="member-empty__text"><span class="only-d">你可以在右側新增第一筆常用收件地址</span><span class="only-m">新增第一筆常用收件地址，結帳時就能直接帶入。</span></p>
+            <p class="member-empty__text">新增第一筆常用收件地址，方便管理收件資訊（結帳帶入功能尚未開放）。</p>
           </div>`;
         return;
       }
