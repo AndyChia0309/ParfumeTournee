@@ -303,6 +303,7 @@
   min-height: 5.625rem; padding: 1.25rem 1.5rem;
   border: 1px solid var(--member-hairline);
 }
+.order-detail .od-notice { flex-direction: column; align-items: stretch; gap: 1rem; padding: 1rem; }
 .od-notice--unpaid { background: var(--color-rose-paper); border-color: #873f4a; }
 .od-notice--cancelled { background: var(--color-paper); }
 .od-notice__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }

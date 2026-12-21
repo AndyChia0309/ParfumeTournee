@@ -1,18 +1,23 @@
 /* 付款彈窗（示意金流）：確認訂單頁與會員中心共用
    PT.paymentDialog.open(order, { fromCheckout, onClose(reason) })
-   - 成功：訂單改為已付款並前往訂單成立頁（fromCheckout 時一併清空購物車與結帳草稿）
+   - 成功：訂單改為已付款，會員補付關窗，結帳扣除所購數量後前往訂單成立頁
    - 失敗：訂單維持待付款，彈窗顯示錯誤可重試；取消：呼叫 onClose('cancel')
    - 卡號、有效期限、安全碼絕不寫入 storage */
 (() => {
   'use strict';
 
-  const KEYS = { cart: 'pt-cart', orders: 'pt-orders', info: 'pt-checkout-info', order: 'pt-checkout-order', complete: 'pt-checkout-complete' };
-  const { formatPrice, esc, getOrders: readOrders } = PT;
+  const KEYS = { orders: 'pt-orders', info: 'pt-checkout-info', order: 'pt-checkout-order', complete: 'pt-checkout-complete' };
+  const { formatPrice, getOrders: readOrders } = PT;
 
   /** 新增或更新一筆訂單（同訂單編號只保留一筆） */
   const upsertOrder = (order) => {
-    const orders = readOrders().filter((o) => o && o.id !== order.id);
-    orders.unshift(order);
+    const orders = readOrders().filter(Boolean);
+    const index = orders.findIndex((item) => item.id === order.id);
+    if (index < 0) orders.unshift(order);
+    else {
+      if (orders[index].paymentStatus === '已付款' && order.status === '待付款') return false;
+      orders[index] = order;
+    }
     return PT.store.set(KEYS.orders, orders);
   };
 
@@ -206,15 +211,30 @@
       order.paymentStatus = '已付款';
       order.paidAt = new Date().toISOString();
       upsertOrder(order);
+      state.closedBy = 'paid';
+      let matchesDraft = false;
       try {
-        sessionStorage.setItem(KEYS.complete, order.id);
-        if (opts.fromCheckout) {
-          localStorage.setItem(KEYS.cart, '[]');
+        matchesDraft = PT.store.get(KEYS.order, null, sessionStorage)?.id === order.id;
+        if (matchesDraft) {
           sessionStorage.removeItem(KEYS.order);
+          sessionStorage.removeItem('pt-checkout-items');
           sessionStorage.removeItem(KEYS.info);
         }
+      } catch (err) { /* 無法確認草稿時保留購物車 */ }
+      if (!opts.fromCheckout) {
+        dialog.close();
+        return;
+      }
+      if (matchesDraft) {
+        const remaining = PT.cart.readCart().map((item) => {
+          const purchased = order.items.find((line) => line.id === item.id);
+          return { ...item, qty: item.qty - (purchased?.qty || 0) };
+        }).filter((item) => item.qty > 0);
+        PT.cart.writeCart(remaining);
+      }
+      try {
+        sessionStorage.setItem(KEYS.complete, order.id);
       } catch (err) { /* 略過 */ }
-      state.closedBy = 'paid';
       window.location.href = PT.page('checkoutComplete');
     });
 

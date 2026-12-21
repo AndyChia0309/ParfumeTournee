@@ -1,5 +1,33 @@
 /* 設計變數（取自 Figma 設計系統） */
 
+@font-face {
+  font-family: "MonteCarlo";
+  src: url("../../vendors/fonts/montecarlo/montecarlo-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* MonteCarlo 下載前（swap）的替代字：系統書寫體調成與 MonteCarlo 相同的字寬與行高，換字時版面不跳動、手機不溢出。
+   macOS 內建 Apple Chancery；iOS 只內建 Snell Roundhand（Apple Chancery 須另行下載），所以再備一套另調參數的。
+   兩套都找不到的平台（Windows、Android）會略過，照舊退回 cursive。 */
+@font-face {
+  font-family: "MonteCarlo Fallback";
+  src: local("Apple Chancery");
+  size-adjust: 73.5%;
+  ascent-override: 160%;
+  descent-override: 70%;
+  line-gap-override: 0%;
+}
+/* ascent／descent 依 size-adjust 反比縮放，讓基線與行高和上面那套相同 */
+@font-face {
+  font-family: "MonteCarlo Fallback Snell";
+  src: local("Snell Roundhand"), local("SnellRoundhand");
+  size-adjust: 85.2%;
+  ascent-override: 138%;
+  descent-override: 60.4%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* Color */
   --color-paper: #f4efea;
@@ -15,10 +43,14 @@
   --color-on-burgundy: #fff8ef;
   --color-white: #ffffff;
   --color-error: #9b1c1c; /* 欄位錯誤：文字、描邊共用（會員、結帳、付款彈窗） */
+  --color-button-hover: var(--color-burgundy-soft);
+  --color-button-pressed: #4c0e11;
 
   /* Type */
   --font-zh: "GenRyuMin2 TW", "GenRyuMin TW", "源流明體", "Noto Serif TC", "Songti TC", serif;
-  --font-display: "MonteCarlo", cursive;
+  --font-display: "MonteCarlo", "MonteCarlo Fallback", "MonteCarlo Fallback Snell", cursive;
+  --weight-heading: 400;
+  --weight-emphasis: 600;
 
   /* Glass：導覽列的毛玻璃，左側圓點選單、底部結帳動作列、訂單摘要共用 */
   --glass-bg: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.56) 50%, rgba(255,255,255,0.46) 100%);

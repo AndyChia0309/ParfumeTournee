@@ -52,6 +52,17 @@
     },
   };
 
+  const signInError = '瀏覽器無法儲存登入狀態（可能關閉了網站資料儲存），請允許後再試一次。';
+  const signIn = (input) => {
+    const email = input.trim().toLowerCase();
+    const name = store.get('pt-members', {})?.[email]?.name || email.split('@')[0];
+    return store.set('pt-user', { name, email });
+  };
+
+  // unshift 新增訂單，同日用穩定排序保留原順序
+  const sortOrders = (orders) => [...orders].sort((a, b) =>
+    String(b.date || '').localeCompare(String(a.date || '')));
+
   /** 登入狀態 pt-user：{ name, email }；未登入回傳 null */
   const getUser = () => {
     const user = store.get('pt-user', null);
@@ -70,5 +81,5 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
 
-  window.PT = Object.assign(window.PT || {}, { url, page, isCurrent, PAGES, store, getUser, getOrders, formatPrice, esc });
+  window.PT = Object.assign(window.PT || {}, { url, page, isCurrent, PAGES, store, signIn, signInError, sortOrders, getUser, getOrders, formatPrice, esc });
 })();

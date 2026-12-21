@@ -4,7 +4,7 @@
 
   const {
     KEYS, SHIPPING, readJSON, writeJSON, SS, getCart, getUser, getOrders, todayISO, calcTotals,
-    showContent, showEmpty, renderItems, renderTotals, renderDetail, recipientText, destinationRow
+    showContent, showMissingSelection, renderItems, renderTotals, renderDetail, recipientText, destinationRow
   } = PT.checkout;
 
   const makeOrderId = (date) => {
@@ -17,7 +17,7 @@
 
   const initConfirm = () => {
     const cart = getCart();
-    if (!cart.length) { showEmpty(); return; }
+    if (!cart.length) { showMissingSelection(); return; }
     if (!getUser()) { window.location.replace(PT.page('checkoutLogin')); return; }
     const info = readJSON(SS, KEYS.info, null);
     if (!info || !info.valid) { window.location.replace(PT.page('checkout')); return; }
@@ -47,11 +47,23 @@
       notice.querySelector('[data-pay-notice-id]').textContent = order.id;
       notice.hidden = false;
     };
-    const pending = readJSON(SS, KEYS.order, null);
+    let pending = readJSON(SS, KEYS.order, null);
     if (pending && pending.id && getOrders().some((o) => o && o.id === pending.id && o.status === '待付款')) showPending(pending);
 
     submitBtn.addEventListener('click', () => {
       const existing = readJSON(SS, KEYS.order, null);
+      // 舊確認頁可能仍保有已在另一頁完成付款的訂單。
+      const id = pending?.id || existing?.id;
+      const latest = id && getOrders().find((item) => item?.id === id);
+      if (latest && (latest.paymentStatus === '已付款' || latest.paidAt)) {
+        window.alert('這筆訂單已付款。');
+        window.location.replace(PT.page('account', '#orders'));
+        return;
+      }
+      if (pending?.id !== existing?.id || JSON.stringify(getCart()) !== JSON.stringify(cart)) {
+        window.location.reload();
+        return;
+      }
       const date = todayISO();
       const order = {
         id: existing && existing.id ? existing.id : makeOrderId(date),
@@ -79,6 +91,7 @@
       };
       // 送出即建立訂單：寫入訂單紀錄（待付款），同一張結帳單再次送出時沿用同一個訂單編號
       if (existing && existing.paymentStatus === '付款未完成') order.paymentStatus = '付款未完成';
+      pending = order;
       writeJSON(SS, KEYS.order, order);
       PT.paymentDialog.upsertOrder(order);
       // 直接開啟付款彈窗

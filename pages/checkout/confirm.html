@@ -4,54 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>確認訂單｜香水夢遊 Parfum Tournée</title>
-  <meta name="claude:search" content="結帳流程第 3 步：確認訂單資料。列出聯絡信箱、配送方式、付款方式、取貨門市或收件地址，以及商品、運費與總計，可送出訂單或返回修改。">
   <meta name="robots" content="noindex">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../src/styles/tokens.css">
-  <link rel="stylesheet" href="../../src/styles/reset.css">
-  <link rel="stylesheet" href="../../src/styles/a11y.css">
+  <!-- @base -->
     <link rel="stylesheet" href="../../src/components/button/button.css">
   <link rel="stylesheet" href="../../src/views/checkout/shared.css">
   <link rel="stylesheet" href="../../src/views/checkout/review.css">
   <link rel="stylesheet" href="../../src/components/checkout-dock/checkout-dock.css">
   <link rel="stylesheet" href="../../src/components/summary-sheet/summary-sheet.css">
   <link rel="stylesheet" href="../../src/components/payment-dialog/payment-dialog.css">
+  <!-- @head -->
 </head>
 <body class="checkout-page " data-checkout-page="confirm">
-  <a class="skip-link" href="#main">跳到主要內容</a>
+  <!-- @skip -->
 
   <!-- ===== Header ===== -->
 
   <main class="site-content" id="main">
     <div class="checkout-shell">
       <!-- 結帳流程不放導覽列：只在左上角留「返回購物車」 -->
-      <a class="checkout-back" href="../shop/cart.html">
-        <svg class="checkout-back__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>返回購物車</span>
-      </a>
+      <!-- @back -->
       <hgroup class="checkout-heading">
         <p class="checkout-heading__en" lang="en">Review your order</p>
         <h1 class="checkout-heading__zh">確認訂單資料</h1>
       </hgroup>
-      <div class="checkout-progress">
-        <p class="checkout-steps-status" aria-hidden="true"><span class="checkout-steps-status__count">步驟 3／4</span><span class="checkout-steps-status__name">確認訂單</span></p>
-        <ol class="checkout-steps" aria-label="結帳進度">
-          <li class="checkout-step is-complete"><a href="../shop/cart.html"><span class="checkout-step__dot" aria-hidden="true">1</span><span class="checkout-step__label">購物車<span class="visually-hidden">（已完成）</span></span></a></li>
-          <li class="checkout-step is-complete"><a href="checkout.html"><span class="checkout-step__dot" aria-hidden="true">2</span><span class="checkout-step__label">結帳資料<span class="visually-hidden">（已完成）</span></span></a></li>
-          <li class="checkout-step is-active" aria-current="step"><span class="checkout-step__dot" aria-hidden="true">3</span><span class="checkout-step__label">確認訂單<span class="visually-hidden">（目前步驟）</span></span></li>
-          <li class="checkout-step "><span class="checkout-step__dot" aria-hidden="true">4</span><span class="checkout-step__label">完成<span class="visually-hidden"></span></span></li>
-        </ol>
-      </div>
-      <section class="checkout-empty" data-empty-state hidden aria-labelledby="empty-title">
-        <h2 class="checkout-empty__title" id="empty-title" data-empty-title>購物車目前是空的</h2>
-        <p class="checkout-empty__text" data-empty-text>還沒有可以結帳的商品。先挑選喜歡的香氣，再回來完成結帳吧。</p>
-        <div class="checkout-actions">
-          <a class="checkout-button checkout-button--primary" href="../shop/product-lazy-day.html">選購白日慵懶</a>
-          <a class="checkout-button checkout-button--secondary" href="../shop/cart.html">查看購物車</a>
-        </div>
-      </section>
+      <!-- @steps -->
+      <!-- @empty -->
       <!-- 送出訂單後取消付款：訂單已保留為待付款 -->
       <div class="checkout-notice" role="status" tabindex="-1" data-pay-notice hidden>
         <p class="checkout-notice__title">訂單 <span data-pay-notice-id></span> 已保留為「待付款」</p>
@@ -74,25 +51,17 @@
           <hr class="hairline">
           <ul class="summary-items" data-summary-items></ul>
           <hr class="hairline">
-          <dl class="order-totals">
-            <div class="order-totals__row"><dt>商品小計</dt><dd data-subtotal>NT$ 0</dd></div>
-            <div class="order-totals__row"><dt>運費</dt><dd data-shipping-fee>NT$ 0</dd></div>
-            <div class="order-totals__row" data-discount-row><dt>優惠折扣</dt><dd data-discount>NT$ 0</dd></div>
-            <div class="order-totals__row"><dt>禮物包裝</dt><dd data-gift>未加購</dd></div>
-            <div class="order-totals__row order-totals__row--total"><dt>總計</dt><dd data-total>NT$ 0</dd></div>
-          </dl>
+          <!-- @order-totals -->
           </div>
         </aside>
       </div>
-      <div class="checkout-actions checkout-dock" data-checkout-content hidden>
-        <button class="checkout-button checkout-button--primary" type="button" id="submit-order">送出訂單</button>
-        <a class="checkout-button checkout-button--secondary" href="checkout.html">返回修改</a>
-      </div>
+      <!-- @dock -->
     </div>
   </main>
 
 
   <script src="../../src/lib/site.js"></script>
+  <script src="../../src/stores/cart-store.js"></script>
   <script src="../../src/views/checkout/shared.js"></script>
   <script src="../../src/components/summary-sheet/summary-sheet.js"></script>
   <script src="../../src/components/payment-dialog/payment-dialog.js"></script>

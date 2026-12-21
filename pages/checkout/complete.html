@@ -4,22 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>訂單成立｜香水夢遊 Parfum Tournée</title>
-  <meta name="claude:search" content="結帳流程第 4 步：訂單已成立。顯示感謝訊息、訂單編號、訂單日期、配送方式、付款狀態（已付款）與訂單摘要，並提供查看我的訂單與返回首頁的按鈕。">
   <meta name="robots" content="noindex">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=MonteCarlo&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../src/styles/tokens.css">
-  <link rel="stylesheet" href="../../src/styles/reset.css">
-  <link rel="stylesheet" href="../../src/styles/a11y.css">
+  <!-- @base -->
     <link rel="stylesheet" href="../../src/components/button/button.css">
   <link rel="stylesheet" href="../../src/views/checkout/shared.css">
   <link rel="stylesheet" href="../../src/views/checkout/review.css">
   <link rel="stylesheet" href="../../src/components/checkout-dock/checkout-dock.css">
   <link rel="stylesheet" href="../../src/components/summary-sheet/summary-sheet.css">
+  <!-- @head -->
 </head>
 <body class="checkout-page " data-checkout-page="complete">
-  <a class="skip-link" href="#main">跳到主要內容</a>
+  <!-- @skip -->
 
   <!-- ===== Header ===== -->
 
@@ -29,23 +24,8 @@
         <p class="checkout-heading__en" lang="en">Thank you!</p>
         <h1 class="checkout-heading__zh">訂單已成立</h1>
       </hgroup>
-      <div class="checkout-progress">
-        <p class="checkout-steps-status" aria-hidden="true"><span class="checkout-steps-status__count">步驟 4／4</span><span class="checkout-steps-status__name">完成</span></p>
-        <ol class="checkout-steps" aria-label="結帳進度">
-          <li class="checkout-step is-complete"><span class="checkout-step__dot" aria-hidden="true">1</span><span class="checkout-step__label">購物車<span class="visually-hidden">（已完成）</span></span></li>
-          <li class="checkout-step is-complete"><span class="checkout-step__dot" aria-hidden="true">2</span><span class="checkout-step__label">結帳資料<span class="visually-hidden">（已完成）</span></span></li>
-          <li class="checkout-step is-complete"><span class="checkout-step__dot" aria-hidden="true">3</span><span class="checkout-step__label">確認訂單<span class="visually-hidden">（已完成）</span></span></li>
-          <li class="checkout-step is-active" aria-current="step"><span class="checkout-step__dot" aria-hidden="true">4</span><span class="checkout-step__label">完成<span class="visually-hidden">（目前步驟）</span></span></li>
-        </ol>
-      </div>
-      <section class="checkout-empty" data-empty-state hidden aria-labelledby="empty-title">
-        <h2 class="checkout-empty__title" id="empty-title" data-empty-title>購物車目前是空的</h2>
-        <p class="checkout-empty__text" data-empty-text>還沒有可以結帳的商品。先挑選喜歡的香氣，再回來完成結帳吧。</p>
-        <div class="checkout-actions">
-          <a class="checkout-button checkout-button--primary" href="../shop/product-lazy-day.html">選購白日慵懶</a>
-          <a class="checkout-button checkout-button--secondary" href="../shop/cart.html">查看購物車</a>
-        </div>
-      </section>
+      <!-- @steps -->
+      <!-- @empty -->
       <p class="checkout-intro" data-checkout-content hidden data-complete-intro><span class="checkout-intro__extra">付款已確認，</span>感謝你選擇《白日慵懶》<span class="checkout-intro__extra">，</span><br class="checkout-intro__break">一段充滿香氣的旅程就此展開。</p>
       <div class="order-review" data-checkout-content hidden>
         <section class="order-detail checkout-card" aria-labelledby="detail-title">
@@ -62,20 +42,11 @@
           <hr class="hairline">
           <ul class="summary-items" data-summary-items></ul>
           <hr class="hairline">
-          <dl class="order-totals">
-            <div class="order-totals__row"><dt>商品小計</dt><dd data-subtotal>NT$ 0</dd></div>
-            <div class="order-totals__row"><dt>運費</dt><dd data-shipping-fee>NT$ 0</dd></div>
-            <div class="order-totals__row" data-discount-row><dt>優惠折扣</dt><dd data-discount>NT$ 0</dd></div>
-            <div class="order-totals__row"><dt>禮物包裝</dt><dd data-gift>未加購</dd></div>
-            <div class="order-totals__row order-totals__row--total"><dt>總計</dt><dd data-total>NT$ 0</dd></div>
-          </dl>
+          <!-- @order-totals -->
           </div>
         </aside>
       </div>
-      <div class="checkout-actions checkout-dock" data-checkout-content hidden>
-        <a class="checkout-button checkout-button--primary" href="../member/account.html">查看我的訂單</a>
-        <a class="checkout-button checkout-button--secondary" href="../../index.html">返回首頁</a>
-      </div>
+      <!-- @dock -->
     </div>
   </main>
 

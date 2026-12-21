@@ -1,12 +1,12 @@
 /* 結帳流程共用
    流程：購物車 → checkout.html（未登入先到 login.html）→ confirm.html → 付款彈窗 → complete.html
-   localStorage：pt-cart、pt-user、pt-orders
-   sessionStorage：pt-checkout-info 結帳草稿、pt-checkout-order 待付款訂單、pt-checkout-complete 剛完成的訂單編號 */
+   localStorage：pt-user、pt-orders
+   sessionStorage：pt-checkout-items 本分頁選品、pt-checkout-info 結帳草稿、pt-checkout-order 待付款訂單、pt-checkout-complete 剛完成的訂單編號 */
 (() => {
   'use strict';
 
   const KEYS = {
-    cart: 'pt-cart',
+    items: 'pt-checkout-items',
     user: 'pt-user',
     orders: 'pt-orders',
     info: 'pt-checkout-info',
@@ -37,16 +37,22 @@
   const LS = window.localStorage;
   const SS = window.sessionStorage;
 
+  // 價格以 cart-store.js 的商品目錄為準（需在本檔之前載入），storage 裡可能是調價前的舊值
+  const catalogPrice = (id) => {
+    const known = PT.cart && PT.cart.PRODUCTS[id];
+    return known ? known.price : undefined;
+  };
   const getCart = () => {
-    const raw = readJSON(LS, KEYS.cart, []);
+    const raw = readJSON(SS, KEYS.items, []);
     if (!Array.isArray(raw)) return [];
     return raw
-      .filter((item) => item && typeof item === 'object' && Number(item.qty) > 0 && Number.isFinite(Number(item.price)))
+      .filter((item) => item && typeof item === 'object' && Number(item.qty) > 0
+        && Number.isFinite(Number(catalogPrice(item.id) ?? item.price)))
       .map((item) => ({
         id: String(item.id || ''),
         name: String(item.name || '商品'),
         variant: item.variant ? String(item.variant) : '',
-        price: Math.max(0, Math.round(Number(item.price))),
+        price: Math.max(0, Math.round(Number(catalogPrice(item.id) ?? item.price))),
         qty: Math.max(1, Math.floor(Number(item.qty))),
         image: item.image ? String(item.image) : '',
       }));
@@ -91,6 +97,22 @@
     }
     box.hidden = false;
   };
+
+  const showMissingSelection = () => {
+    if (!PT.cart.readCart().length) { showEmpty(); return; }
+    showEmpty({
+      title: '請先選擇要結帳的商品',
+      text: '請回到購物車勾選商品後再前往結帳。',
+      actions: [{ label: '回到購物車', href: PT.page('cart'), primary: true }],
+    });
+  };
+
+  if (page === 'checkout' || page === 'confirm') {
+    const snapshot = JSON.stringify(getCart());
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && JSON.stringify(getCart()) !== snapshot) window.location.reload();
+    });
+  }
 
   const renderItems = (items) => {
     const html = items.map((it) => {
@@ -179,6 +201,7 @@
     calcTotals,
     showContent,
     showEmpty,
+    showMissingSelection,
     renderItems,
     renderTotals,
     renderDetail,

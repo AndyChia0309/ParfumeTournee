@@ -862,3 +862,5 @@
     height: min(47.5rem, calc(100svh - 20rem));
   }
 }
+
+.product-showcase .view-controls > [hidden] { display: none; }

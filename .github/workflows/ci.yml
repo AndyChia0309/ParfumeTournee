@@ -1,0 +1,29 @@
+name: Static site checks
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build && npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- --project=chromium
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          path: dist
