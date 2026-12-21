@@ -3,7 +3,7 @@
   'use strict';
 
   const {
-    CART_KEY, LATER_KEY, formatPrice, stockOf, writeJSON, readCart, writeCart,
+    CART_KEY, formatPrice, stockOf, readCart, writeCart,
     readUnselected, writeUnselected, restoreLater, updateBadge
   } = PT.cart;
   const { createStepper } = PT;
@@ -250,25 +250,28 @@
       }
     });
 
-    /* 前往結帳：只帶走勾選的商品，未勾選的先暫存 */
+    // 保留共用購物車，只在本分頁保存本次結帳選品。
     checkout.addEventListener('click', (e) => {
-      const { cart, selected } = totals();
-      if (checkout.getAttribute('aria-disabled') === 'true') {
+      const { selected, overStock } = totals();
+      if (!selected.length || overStock) {
         e.preventDefault();
-        checkoutError.hidden = false;
+        updateSummary();
         return;
       }
-      const later = cart.filter((i) => !selected.includes(i));
-      if (later.length) {
-        writeJSON(LATER_KEY, later);
-        writeCart(selected);
-        writeUnselected(new Set(later.map((i) => i.id)));
-      }
+      if (PT.cart.startCheckout(selected)) return;
+      e.preventDefault();
+      checkoutError.hidden = false;
+      checkoutError.textContent = '無法儲存結帳商品，請允許瀏覽器儲存資料後再試。';
     });
+
+    const clearSelection = () => {
+      try { sessionStorage.removeItem('pt-checkout-items'); } catch (err) { /* 儲存已停用 */ }
+    };
+    clearSelection();
 
     // 從結帳頁返回（bfcache）時重新整理
     window.addEventListener('pageshow', (e) => {
-      if (e.persisted) { restoreLater(); render(); }
+      if (e.persisted) { clearSelection(); restoreLater(); render(); }
     });
 
     render();

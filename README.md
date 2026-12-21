@@ -25,7 +25,7 @@
 
 ## 技術特色
 
-- **原生 HTML、CSS、JavaScript**：不使用框架與建置工具，檔案分類比照 Vue／React 專案
+- **原生 HTML、CSS、JavaScript**：採用 Vite 建置原生多頁網站，檔案分類比照 Vue／React 專案
 - **行動優先的響應式版面**：手機為基礎、桌機覆寫，尺寸用 `rem`，視窗高度用 `svh`
 - **透明背景的角色影片**：Chromium 播放 WebM（VP9），Safari／iPhone 播放透明 HEVC；影片可精準停在指定影格，並處理 iOS 的播放限制
 - **配音與動畫同步**：以 Web Audio 對齊影片時間軸，手勢互動時配音跟著進度播放
@@ -42,23 +42,38 @@ src/
   styles/               全站基礎樣式：設計變數、重設樣式、無障礙
   lib/                  共用工具（網站路徑、storage、格式化）
   stores/               購物車資料
-  components/           共用元件，每個元件的 JS 與 CSS 放在同一個資料夾
-  views/                各頁面的 JS 與 CSS
+  layouts/              每頁共用的字型與基礎樣式（base）、分享資訊（head）、跳到主要內容連結（skip）
+  components/           共用元件，每個元件的 JS、CSS 與 HTML 模板放在同一個資料夾
+  views/                各頁面的 JS 與 CSS；<組>/partials/ 放該組共用的 HTML 片段
 assets/                 圖片、圖示、影片、配音
 vendors/                Three.js、MonteCarlo 字型
+scripts/                建置組頁（render.mjs）、輸出檢查（check.mjs）、截圖（screens.mjs）
+tests/
+  unit/                 Vitest 單元測試
+  e2e/                  Playwright 測試（Chromium、WebKit）
 ```
 
 ## 本機預覽
 
-不需要安裝任何套件，用任何靜態伺服器開啟專案根目錄即可。例如：
+使用 Node.js 24，首次執行 `npm ci`。開發時用 `npm run dev`，修改 partial 後重新整理。原始 HTML 含建置標記，直接開檔或用靜態伺服器提供原始碼會缺少共用內容。
 
-```bash
-python3 -m http.server 8000
+```sh
+npm run lint
+npm test
+npm run build
+npm run check
+npm run e2e
+npm run preview -- --host 127.0.0.1 --port 4173 --base=/ParfumeTournee/
 ```
 
-然後開啟 http://localhost:8000 。專案也附了 VS Code Live Server 的設定。
+[本機預覽](http://127.0.0.1:4173/ParfumeTournee/) 使用 dist。E2E 本機使用 Google Chrome，CI 安裝 Chromium。要重拍兩種尺寸，可建立 .local 目錄並在預覽執行時跑 `node scripts/screens.mjs after http://127.0.0.1:4173/ParfumeTournee/`。截圖測試阻擋外部字型，使用減少動態設定。
 
-> 直接用 `file://` 開啟 HTML 會讓故事影片與 3D 檢視器無法載入，請透過伺服器預覽。
+## 開發說明
+
+- 15 個入口維持原網址。頁面內的 `<!-- @header -->` 等標記由 scripts/render.mjs 的 `partials` 白名單對應到 src/layouts、src/components、src/views/<組>/partials 的模板，並產生相對路徑、導覽狀態、結帳變體與分享資訊。新增標記時要登記白名單，check 會擋下未登記的標記與被複製進 dist 的模板。新增入口時更新檢查數量和描述。詳見 [ADR 001](docs/adr/001-static-pages.md)。
+- site.js 提供 PT 路徑和儲存工具。購物車沿用 pt-cart 商品 ID。會員、門市、付款、優惠和重設皆為前端示範，請只用測試資料。故事由各章資料與 player.js 控制。
+- MonteCarlo 採用 vendors/fonts/montecarlo 內附 OFL 字型。中文採用本機源流明體、Google Fonts 的 Noto Serif TC 或系統襯線字，未散布額外中文字型。
+- 一般 CI 做檢查，Pages 工作流程只接受手動觸發，發佈對象為 dist。切換網站網址時同步調整 scripts/render.mjs 的 site 與預覽路徑。
 
 ## 開發流程
 

@@ -103,8 +103,13 @@
 .summary-row--shipping dd { font-weight: 400; color: var(--color-secondary); }
 .summary-row--discount dt { font-size: 1rem; color: var(--color-secondary); }
 .summary-row--discount dd { font-size: 1rem; font-weight: 400; color: var(--color-secondary); }
-.summary-totals > .hairline { margin: 0; }
 .summary-row--total { min-height: 3rem; }
+/* 分隔線用偽元素畫：<dl> 內不能放 <hr>，位置維持在前一列與總計之間 */
+.summary-totals > .summary-row--total { position: relative; margin-top: calc(0.75rem + 1px); }
+.summary-totals > .summary-row--total::before {
+  content: ""; position: absolute; top: calc(-0.75rem - 1px); left: 0; right: 0;
+  height: 1px; background: var(--color-hairline);
+}
 .summary-row--total dt { font-weight: 600; }
 .summary-row--total dd { font-size: 1.5rem; line-height: 1.8125rem; color: var(--color-burgundy); }
 .summary-row--discount[hidden] { display: none; }

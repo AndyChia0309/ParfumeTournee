@@ -253,6 +253,12 @@
         errorEl.hidden = false;
         return;
       }
+      if (!PT.cart.startCheckout(readCart())) {
+        e.preventDefault();
+        errorEl.hidden = false;
+        errorEl.textContent = '無法儲存結帳商品，請允許瀏覽器儲存資料後再試。';
+        return;
+      }
       writeUnselected(new Set());
     });
 

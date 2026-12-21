@@ -1,0 +1,34 @@
+<header class="site-header">
+    <nav class="primary-nav" aria-label="主選單">
+      <a class="header-brand-link" href="{{home}}" aria-label="香水夢遊 首頁">
+        <img class="header-brand-mark" src="{{root}}assets/images/header-brand-mark.webp" alt="" width="48" height="30">
+      </a>
+      <ul class="primary-nav-list">
+        <li><a href="{{index}}#brand-story">品牌故事</a></li>
+        <li><a href="{{root}}pages/story/chapter-1.html" data-section="interactive-story">線上互動</a></li>
+        <li><a href="{{root}}pages/shop/product-lazy-day.html" data-section="fragrance">選購香水</a></li>
+        <li><a href="{{index}}#about-us">關於我們</a></li>
+      </ul>
+      <div class="header-actions">
+        <a class="header-icon-link header-cart-link" data-cart-link href="{{root}}pages/shop/cart.html" aria-label="購物車">
+          <img src="{{root}}assets/icons/cart.svg" alt="" width="24" height="24">
+          <span class="cart-badge" data-cart-badge hidden aria-hidden="true">0</span>
+        </a>
+        <a class="header-icon-link header-account-link" href="{{root}}pages/member/login.html" aria-label="會員中心">
+          <img src="{{root}}assets/icons/account.svg" alt="" width="24" height="24">
+        </a>
+        <button class="header-icon-link menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mobile-menu">
+          <img src="{{root}}assets/icons/menu.svg" alt="" width="24" height="24">
+        </button>
+      </div>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <ul>
+        <li><a href="{{index}}#brand-story">品牌故事</a></li>
+        <li><a href="{{root}}pages/story/chapter-1.html" data-section="interactive-story">線上互動</a></li>
+        <li><a href="{{root}}pages/shop/product-lazy-day.html" data-section="fragrance">選購香水</a></li>
+        <li><a href="{{index}}#about-us">關於我們</a></li>
+        <li><a href="{{root}}pages/member/login.html">會員中心</a></li>
+      </ul>
+    </div>
+  </header>

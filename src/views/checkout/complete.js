@@ -41,7 +41,7 @@
       { label: '配送方式', value: order.shipping ? order.shipping.method : '' },
       { label: '付款狀態', value: order.paymentStatus || '已付款', cls: 'order-detail__row--strong' },
     ], email
-      ? `訂單確認信已寄至 ${email}，也可在「會員中心 → 訂單紀錄」追蹤出貨進度。`
+      ? `訂單已建立，聯絡信箱：${email}（示意展示，不會實際寄送確認信）。`
       : '也可在「會員中心 → 訂單紀錄」追蹤出貨進度。');
     showContent();
   };

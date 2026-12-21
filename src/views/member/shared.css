@@ -25,11 +25,11 @@ body:has(> .member-page) { background: var(--color-surface); }
 .member-heading { display: flex; flex-direction: column; gap: 0.5rem; }
 .member-heading--center { align-items: center; text-align: center; }
 .member-heading__en {
-  font-family: var(--font-display); font-weight: 400;
+  font-family: var(--font-display); font-weight: var(--weight-heading);
   color: var(--color-accent);
 }
 .member-heading__zh {
-  font-weight: 600; color: var(--color-ink);
+  font-weight: var(--weight-emphasis); color: var(--color-ink);
 }
 .member-heading__zh:focus { outline: none; }
 .member-heading__zh:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.25rem; }
@@ -48,7 +48,7 @@ body:has(> .member-page) { background: var(--color-surface); }
 
 .form-field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
 .form-field__label {
-  font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: var(--color-ink);
+  font-size: 1rem; line-height: 1.5rem; font-weight: var(--weight-emphasis); color: var(--color-ink);
   min-height: 1.6875rem; display: flex; align-items: center;
 }
 .form-field__control {

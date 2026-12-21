@@ -11,6 +11,12 @@
   if (page === 'login') {
     const form = document.getElementById('login-form');
     const alertEl = document.getElementById('login-alert');
+    const current = getUser();
+    if (current) {
+      const notice = document.querySelector('[data-current-user]');
+      notice.textContent = `目前已以 ${current.email} 登入；重新提交將切換帳號。`;
+      notice.hidden = false;
+    }
     const params = new URLSearchParams(window.location.search);
     if (params.get('next') === 'account') {
       showAlert(alertEl, '請先登入會員，才能查看會員中心。');
@@ -23,13 +29,9 @@
       'login-email': rules.email,
       'login-password': rules.loginPassword,
     }, () => {
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const known = getMembers()[email];
-      // 示意：沒有後端，不驗證密碼是否正確；姓名取自註冊資料，沒有就用信箱帳號名稱
-      const name = (known && known.name) || email.split('@')[0];
-      if (!setUser(name, email)) {
+      if (!PT.signIn(document.getElementById('login-email').value)) {
         alertEl.classList.remove('form-alert--success');
-        showAlert(alertEl, '瀏覽器無法儲存登入狀態（可能關閉了網站資料儲存），請允許後再試一次。');
+        showAlert(alertEl, PT.signInError);
         return;
       }
       window.location.href = nextUrl();
@@ -60,10 +62,10 @@
       saveMember(email, { name });
       // 只存姓名與 email，不存密碼
       if (!setUser(name, email)) {
-        showAlert(alertEl, '瀏覽器無法儲存登入狀態（可能關閉了網站資料儲存），請允許後再試一次。');
+        showAlert(alertEl, PT.signInError);
         return;
       }
-      window.location.href = PT.page('account');
+      window.location.href = nextUrl();
     });
   }
 
@@ -83,8 +85,8 @@
       form.hidden = true;
       section.classList.add('member-auth-content--sent');
       titleEn.textContent = 'Check Your Inbox';
-      title.textContent = '已送出重設申請';
-      sent.innerHTML = `<p class="reset-sent-text">已寄出重設信到 <strong>${esc(email)}</strong>。<br>請在 30 分鐘內點擊信中的連結設定新密碼；若沒有收到，請檢查垃圾郵件匣。</p>`;
+      title.textContent = '模擬申請完成';
+      sent.innerHTML = `<p class="reset-sent-text">模擬重設申請：<strong>${esc(email)}</strong>。<br>本展示不會寄送電子郵件或變更密碼。</p>`;
       back.className = 'button button--primary button--block';
       title.focus();
     });

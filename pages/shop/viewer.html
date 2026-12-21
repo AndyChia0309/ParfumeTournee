@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#faf9f7">
   <title>Parfum Tournée — Lazy in the day time</title>
+  <meta name="description" content="旋轉白日慵懶香水瓶，從不同角度欣賞瓶身細節。">
   <link rel="icon" href="data:,">
   <!-- Three.js r180（vendors/three）：import map 必須在任何模組載入前出現 -->
   <script type="importmap">
@@ -58,8 +59,8 @@ button { color: inherit; font: inherit; cursor: pointer; }
 .status[hidden] { display: none; }
 .capture .viewer { min-height: 0; }
 .capture .masthead, .capture .product-title, .capture .view-controls { display: none; }
-html.embed { background: transparent; color-scheme: normal; }
-.embed .viewer { min-height: 0; }
+/* 嵌入時文件與檢視器都填滿 iframe，避免 canvas 外露出空白（Safari 瓶底白縫） */
+html.embed, .embed body, .embed .viewer { height: 100%; min-height: 0; overflow: hidden; }
 .embed .masthead, .embed .product-title { display: none; }
 .embed .stage { touch-action: pan-y; }
 @media (max-width: 760px) {
@@ -78,6 +79,7 @@ html.embed { background: transparent; color-scheme: normal; }
   *, *::before, *::after { transition-duration: 0s !important; }
 }
 </style>
+  <!-- @head -->
 </head>
 <body>
   <main class="viewer" aria-label="Parfum Tournée 即時 3D 商品檢視">
@@ -106,6 +108,14 @@ html.embed { background: transparent; color-scheme: normal; }
     </footer>
     <p class="status" id="status" role="status">正在載入 3D 模型</p>
   </main>
-  <script type="module" src="../../src/views/shop/viewer.js"></script>
+  <script type="module">
+    if (new URLSearchParams(location.search).get('embed') === '1' && parent !== window) {
+      document.getElementById('controls-help').textContent =
+        '拖曳旋轉 · Ctrl 或 ⌘ 加捲動縮放 · 雙指縮放 · 方向鍵旋轉';
+    }
+    import('../../src/views/shop/viewer.js').catch(() => {
+      document.getElementById('status').textContent = '無法載入 3D 模型。';
+    });
+  </script>
 </body>
 </html>
