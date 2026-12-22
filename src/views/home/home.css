@@ -208,7 +208,7 @@ body { background: var(--color-surface); }
 /* 手機版 Hero 占滿一個視窗高度（svh：網址列顯示時也完整可見），下滑提示固定在畫面底部 */
 .home-hero { min-height: 100vh; min-height: 100svh; gap: 2rem; }
 /* 矮螢幕時依剩餘高度縮小 Logo，預留一列按鈕的高度 */
-.home-hero-logo { width: min(100%, 26.25rem, calc((100svh - var(--header-height) - 1.5rem - 5.5rem - 4rem - 1.5rem - 3rem - env(safe-area-inset-bottom)) * 658.75 / 579)); height: auto; }
+.home-hero-logo { min-width: max(var(--min-hero-logo-mobile), 7.5rem); width: min(100%, 26.25rem, calc((100svh - var(--header-height) - 1.5rem - 5.5rem - 4rem - 1.5rem - 3rem - env(safe-area-inset-bottom)) * 658.75 / 579)); height: auto; }
 .home-hero-tagline { display: block; }
 .home-hero-actions { gap: 0.75rem; max-width: 100%; }
 .home-hero-actions .button--primary { width: 7.75rem; }
@@ -392,7 +392,8 @@ body { background: var(--color-surface); }
 
   /* 矮螢幕時 Logo 依剩餘高度縮小，維持一個視窗高
        （16.625rem = 隱藏標題 gap 32＋間距 56＋按鈕 48＋間距 56＋提示 74） */
-  .home-hero-logo { height: min(36.1875rem, 51svh, calc(100svh - var(--header-height) - var(--viewport-gutter) - var(--hero-bottom) - 16.625rem)); }
+  /* 桌機根字級最低 14px，6rem 僅 84px，Logo 與插圖另用 px 保底。 */
+  .home-hero-logo { min-height: max(var(--min-hero-logo-desktop), 10rem); height: min(36.1875rem, 51svh, calc(100svh - var(--header-height) - var(--viewport-gutter) - var(--hero-bottom) - 16.625rem)); }
 
   /* 品牌故事：上下留白相同，左右兩欄內容垂直置中於視窗正中央；矮螢幕時插畫依高度縮小以維持一個視窗高 */
   /* 首頁各區塊（Hero 除外）：上下留白相同，內容垂直置中於視窗正中央 */
@@ -407,7 +408,7 @@ body { background: var(--color-surface); }
     --hd: 9.125rem;
   }
   .story-flow-layout, .character-profile, .about-us { gap: var(--sgap); }
-  .story-step-illustration { width: min(13.75rem, calc(var(--avail) - var(--hd) - var(--sgap) - 12.5rem)); height: auto; aspect-ratio: 1; }
+  .story-step-illustration { min-width: max(var(--min-story-step-icon), 6rem); min-height: max(var(--min-story-step-icon), 6rem); width: min(13.75rem, calc(var(--avail) - var(--hd) - var(--sgap) - 12.5rem)); height: auto; aspect-ratio: 1; }
   .character-profile-layout { max-width: min(var(--content-max-width), calc((var(--avail) - var(--hd) - var(--sgap)) * 1440 / 624.56)); }
   .about-us-exhibition { width: min(100%, calc((var(--avail) - var(--hd) - var(--sgap)) * 1920 / 643.594)); }
   .fragrance-hero-content { padding-block: clamp(1.5rem, 4svh, 3rem); }

@@ -7,6 +7,13 @@
     getUser, setUser, getMembers, saveMember, page, esc, rules, bindValidation, nextUrl, showAlert
   } = PT.member;
 
+  if (page === 'register' || page === 'login') {
+    const target = page === 'register' ? 'login.html' : 'register.html';
+    document.querySelectorAll(`a[href="${target}"]`).forEach((link) => {
+      link.search = '?next=' + PT.member.nextPage();
+    });
+  }
+
   /* ---------- 登入 ---------- */
   if (page === 'login') {
     const form = document.getElementById('login-form');

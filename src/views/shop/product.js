@@ -12,12 +12,18 @@
   const viewer = document.querySelector('.product-hero-bottle iframe');
   if (viewer) {
     const hint = document.querySelector('.view-controls__hint');
+    const rotation = document.querySelector('.rotation-hint');
+    function dismissRotation() {
+      rotation.classList.add('is-interacted');
+      rotation.setAttribute('aria-hidden', 'true');
+    }
     const instructions = hint.textContent;
     const controls = document.querySelectorAll('.view-controls__angles, .view-controls__help');
     let timeout;
     let statusObserver;
     function showFallback() {
       if (!viewer.inert) return;
+      rotation.hidden = true;
       hint.textContent = '無法載入 3D 展示，目前顯示靜態商品圖。請確認瀏覽器支援 WebGL 2 或重新整理頁面。';
       controls.forEach((element) => { element.hidden = true; });
     }
@@ -46,7 +52,38 @@
       // 外層沒動才改為轉送；一律攔截會讓 Chromium 失去平滑捲動。Ctrl／⌘ 留給檢視器縮放。
       let forward = null;
       let probeTop = 0;
-      viewer.contentDocument.getElementById('stage')?.addEventListener('wheel', (event) => {
+      const stage = viewer.contentDocument.getElementById('stage');
+      rotation.hidden = !!pendingView;
+      // 只在檢視器真的轉動或縮放後收起提示。直向捲頁會取消指標。
+      const camera = () => viewerApi()?.cameraState();
+      const pointers = new Map();
+      const checkCamera = (before) => {
+        if (!before || rotation.classList.contains('is-interacted')) return;
+        const after = camera();
+        if (after && (before.azimuth !== after.azimuth || before.elevation !== after.elevation ||
+            before.zoom !== after.zoom)) dismissRotation();
+      };
+      // 外頁的動畫幀可能先於 iframe，等檢視器完成一次渲染再比較。
+      const afterRender = (before) => {
+        if (!before || rotation.classList.contains('is-interacted')) return;
+        viewer.contentWindow.requestAnimationFrame(() => requestAnimationFrame(() => checkCamera(before)));
+      };
+      stage?.addEventListener('pointerdown', (event) => {
+        if (event.button === 0) pointers.set(event.pointerId, camera());
+      });
+      stage?.addEventListener('pointercancel', (event) => pointers.delete(event.pointerId));
+      stage?.addEventListener('pointerup', (event) => {
+        afterRender(pointers.get(event.pointerId));
+        pointers.delete(event.pointerId);
+      });
+      // 捕獲階段先記錄按鍵或滾輪操作前的相機狀態。
+      stage?.addEventListener('keydown', (event) => {
+        if (event.key.startsWith('Arrow')) afterRender(camera());
+      }, true);
+      stage?.addEventListener('wheel', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.deltaY) afterRender(camera());
+      }, { capture: true, passive: true });
+      stage?.addEventListener('wheel', (event) => {
         if (event.ctrlKey || event.metaKey || !event.deltaY || forward === false) return;
         const top = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight
           : event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1);
@@ -98,6 +135,7 @@
     angleButtons.forEach((button) => {
       button.addEventListener('click', () => {
         const api = viewerApi();
+        dismissRotation();
         setPressed(button.dataset.view);
         if (api && api.ready && !viewer.hasAttribute('inert')) api.selectView(button.dataset.view);
         else { pendingView = button.dataset.view; loadViewer(); }
