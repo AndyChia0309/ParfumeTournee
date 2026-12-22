@@ -5,6 +5,7 @@ dist/
 .local/
 test-results/
 playwright-report/
+.vite/
 
 # 根目錄文件只留本機（README、CONTRIBUTING、專案開發規格除外）
 /*.md
@@ -13,6 +14,7 @@ playwright-report/
 !/專案開發規格.md
 /*.pdf
 !docs/adr/*.md
+!docs/specs/*/*.md
 
 # 報告只上傳已審查的規格紀錄，其餘留本機
 docs/reports/*

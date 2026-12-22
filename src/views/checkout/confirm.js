@@ -56,8 +56,12 @@
       const id = pending?.id || existing?.id;
       const latest = id && getOrders().find((item) => item?.id === id);
       if (latest && (latest.paymentStatus === '已付款' || latest.paidAt)) {
-        window.alert('這筆訂單已付款。');
-        window.location.replace(PT.page('account', '#orders'));
+        notice.querySelector('.checkout-notice__title').textContent = '這筆訂單已付款';
+        notice.querySelector('.checkout-notice__desc').textContent = `訂單編號 ${id} 已完成付款，無需重複送出。`;
+        notice.hidden = false;
+        submitBtn.textContent = '已付款';
+        submitBtn.disabled = true;
+        notice.focus();
         return;
       }
       if (pending?.id !== existing?.id || JSON.stringify(getCart()) !== JSON.stringify(cart)) {

@@ -388,3 +388,10 @@ a.chapter-direction:hover, button.chapter-direction:hover { background: var(--co
     max-width: calc((100svh - 2 * var(--viewport-gutter)) * 1189 / 1175);
   }
 }
+
+@media (min-width: 1024px) and (max-height: 700px) {
+  .chapter-screen { overflow: clip visible; }
+  .chapter-content, .chapter[data-step="end"] .chapter-content { padding-top: 6rem; }
+  .chapter-title .section-heading__en { font-size: 3rem; line-height: 1.2; }
+  .chapter-scene { min-width: 18rem; }
+}

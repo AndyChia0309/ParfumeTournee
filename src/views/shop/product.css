@@ -747,7 +747,7 @@
   .product-details {
     justify-content: space-between;
     gap: var(--product-desktop-gap);
-    height: var(--product-gallery-height);
+    min-height: var(--product-gallery-height);
   }
   .product-heading { gap: clamp(0.25rem, 2.2svh, 1.5rem); }
   .product-heading__en {
@@ -845,9 +845,10 @@
 .view-controls__help { font-size: 0.75rem; line-height: 1.25rem; }
 .view-controls__help--desktop { display: none; }
 .view-controls__help--mobile { display: inline; }
+/* 桌機（Figma 1042:1854）。根字級可縮至 14px，18rem 須另保留 288px 下限。 */
 @media (min-width: 1024px) {
   .product-main > .product-showcase { gap: 3.125rem; padding-block: 6.25rem 3.375rem; }
-  .product-showcase .product-hero-bottle { height: min(47.5rem, calc(100svh - 20rem)); }
+  .product-showcase .product-hero-bottle { height: clamp(max(var(--min-showcase-bottle-desktop), 18rem), calc(100svh - 20rem), 47.5rem); }
   .view-controls__hint { font-size: 1.125rem; line-height: 1.75rem; }
   .view-controls__angles button { width: 4.5rem; font-size: 0.875rem; }
   .view-controls__help { font-size: 0.875rem; line-height: 1.25rem; }
@@ -855,12 +856,32 @@
   .view-controls__help--mobile { display: none; }
 }
 
-/* 桌機（Figma 1042:1854） */
-@media (min-width: 1024px) {
-  .product-main > .product-showcase { gap: 3.125rem; padding-block: 6.25rem 3.375rem; }
-  .product-showcase .product-hero-bottle {
-    height: min(47.5rem, calc(100svh - 20rem));
-  }
+.rotation-hint {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-full);
+  color: var(--color-ink);
+  background: var(--glass-bg), color-mix(in srgb, var(--color-surface) 72%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight);
+  font-size: max(14px, 0.875rem);
+  line-height: 1.4;
+  transition: opacity var(--duration-hint-fade) var(--easing-standard);
 }
+.rotation-hint:not([hidden]) { display: flex; }
+.rotation-hint.is-interacted { opacity: 0; }
 
 .product-showcase .view-controls > [hidden] { display: none; }
+
+/* 手機橫式從錨點進入時，讓膠囊與固定購買列保持間距。 */
+@media (max-width: 1023px) and (max-height: 540px) and (orientation: landscape) {
+  .product-main > .product-showcase { padding-top: 4rem; }
+}
