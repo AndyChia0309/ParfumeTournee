@@ -221,16 +221,16 @@
           sessionStorage.removeItem(KEYS.info);
         }
       } catch (err) { /* 無法確認草稿時保留購物車 */ }
-      if (!opts.fromCheckout) {
-        dialog.close();
-        return;
-      }
       if (matchesDraft) {
         const remaining = PT.cart.readCart().map((item) => {
           const purchased = order.items.find((line) => line.id === item.id);
           return { ...item, qty: item.qty - (purchased?.qty || 0) };
         }).filter((item) => item.qty > 0);
         PT.cart.writeCart(remaining);
+      }
+      if (!opts.fromCheckout) {
+        dialog.close();
+        return;
       }
       try {
         sessionStorage.setItem(KEYS.complete, order.id);

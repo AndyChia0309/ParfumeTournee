@@ -30,7 +30,7 @@ for (const width of [375, 1280]) {
               date: '2026-01-01',
               id: i ? '001' : '002',
               total: 100,
-              items: [],
+              items: [{ id: 'lazy-day-100ml', qty: 1 }],
             })),
           ),
         );
@@ -59,6 +59,9 @@ for (const width of [375, 1280]) {
         '逾期訂單將自動取消（示意提示，本展示不會自動變更狀態）。',
       );
       await expect(notice).toContainText(/請於 .+ 前完成付款/);
+      const status = p.locator('#panel-orders [role=status]');
+      await expect(status).toHaveCount(1);
+      await expect(p.locator('.od-notice[role=status]')).toHaveCount(0);
       const button = notice.locator('[data-pay-order]');
       await expect(button).toHaveText('前往付款');
       await button.click();
@@ -70,11 +73,14 @@ for (const width of [375, 1280]) {
       await expect(
         p.locator('.order-detail__pay:visible,.od-pay__status:visible'),
       ).toHaveText('已付款');
+      await expect(status).toHaveText('訂單 002 已付款');
       expect(await readDraft()).toEqual(draft);
       if (width >= 1024) await p.click('.od-back');
       await expect(toggle).toBeFocused();
       await p.locator('.order-toggle').last().click();
-      await expect(notice).toContainText('這筆訂單已取消');
+      await expect(notice).toContainText(
+        '此訂單狀態為已取消（示意展示，本展示不會自動取消訂單），不會向你收取任何費用。如果仍想購買，請重新下單。',
+      );
       await expect(notice.getByText('再次選購')).toHaveAttribute(
         'href',
         /product-lazy-day.html/,
@@ -345,7 +351,7 @@ test('member payment clears matching draft and stale confirmation cannot downgra
   await p.goto('pages/shop/cart.html');
   await seedCart(p);
   await p.evaluate((email) => {
-    PT.cart.startCheckout(PT.cart.readCart());
+    PT.cart.startCheckout(PT.cart.readCart().slice(0, 1));
     PT.store.set(
       'pt-checkout-info',
       {
@@ -388,18 +394,70 @@ test('member payment clears matching draft and stale confirmation cannot downgra
       ),
     ),
   ).toEqual([null, null, null]);
-  await p.goBack();
-  await expectSelection(p);
-  const dialog = stale.waitForEvent('dialog').then(async (d) => {
-    const msg = d.message();
-    await d.accept();
-    return msg;
+  expect(
+    await p.evaluate(() =>
+      PT.cart.readCart().map(({ id, qty }) => ({ id, qty })),
+    ),
+  ).toEqual([{ id: 'lazy-day-100ml', qty: 1 }]);
+  await expect(p.locator('[data-cart-badge]').first()).toHaveText('1');
+  let dialogs = 0;
+  stale.on('dialog', async (d) => {
+    dialogs++;
+    await d.dismiss();
   });
   await stale.click('#submit-order');
-  expect(await dialog).toBe('這筆訂單已付款。');
-  await expect(stale).toHaveURL(/account.html#orders/);
-  await expect(stale.locator('.order-toggle')).toBeVisible();
+  const notice = stale.locator('.checkout-notice[data-pay-notice]');
+  await expect(notice).toBeVisible();
+  await expect(notice).toBeFocused();
+  await expect(notice).toContainText('這筆訂單已付款');
+  await expect(notice).toContainText(
+    await p.evaluate(() => PT.getOrders()[0].id),
+  );
+  await expect(notice.getByText('查看我的訂單')).toHaveAttribute(
+    'href',
+    '../member/account.html#orders',
+  );
+  await expect(stale.locator('#submit-order')).toBeDisabled();
+  await expect(stale.locator('#submit-order')).toHaveText('已付款');
+  expect(dialogs).toBe(0);
   expect(
     await stale.evaluate(() => PT.getOrders().map((o) => o.paymentStatus)),
   ).toEqual(['已付款']);
+});
+
+test('AC-14 auth round trip', async ({ page }) => {
+  await page.goto('pages/checkout/login.html');
+  await page.getByText('建立帳戶', { exact: true }).click();
+  for (const next of [
+    'checkout',
+    'cart',
+    'account',
+    'https://evil.example/',
+    'constructor',
+  ]) {
+    if (next !== 'checkout')
+      await page.goto('pages/member/register.html?next=' + next);
+    const safe = ['checkout', 'cart'].includes(next) ? next : 'account';
+    const links = page.getByRole('link', { name: /返回登入/ });
+    await expect(links).toHaveCount(2);
+    for (const link of await links.all())
+      await expect(link).toHaveAttribute(
+        'href',
+        new RegExp('login.html.*next=' + safe + '$'),
+      );
+    await links.first().click();
+    await expect(page.getByText('建立帳戶', { exact: true })).toHaveAttribute(
+      'href',
+      new RegExp('register.html.*next=' + safe + '$'),
+    );
+    expect(await page.evaluate(() => PT.member.nextUrl())).toMatch(
+      new RegExp('/' + safe + '.html$'),
+    );
+    if (next === 'checkout') {
+      await page.fill('#login-email', email);
+      await page.fill('#login-password', 'x');
+      await page.locator('#login-password').press('Enter');
+      await expect(page).toHaveURL(/checkout\/checkout.html$/);
+    }
+  }
 });

@@ -65,6 +65,11 @@
 
   /* Motion */
   --duration-hover: 150ms;
+  --duration-hint-fade: 300ms;
+  --min-hero-logo-mobile: 120px;
+  --min-hero-logo-desktop: 160px;
+  --min-story-step-icon: 96px;
+  --min-showcase-bottle-desktop: 288px;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 

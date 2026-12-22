@@ -300,7 +300,7 @@
       let notice = '';
       if (status === '待付款') {
         notice = `
-          <div class="od-notice od-notice--unpaid" role="status">
+          <div class="od-notice od-notice--unpaid">
             <div class="od-notice__text">
               <p class="od-notice__title">這筆訂單尚未完成付款</p>
               <p class="od-notice__desc">請於 ${esc(deadline(order.date))} 前完成付款。逾期訂單將自動取消（示意提示，本展示不會自動變更狀態）。</p>
@@ -309,10 +309,10 @@
           </div>`;
       } else if (status === '已取消') {
         notice = `
-          <div class="od-notice od-notice--cancelled" role="status">
+          <div class="od-notice od-notice--cancelled">
             <div class="od-notice__text">
               <p class="od-notice__title">這筆訂單已取消</p>
-              <p class="od-notice__desc">未在 ${esc(deadline(order.date))} 前完成付款，訂單已自動取消，不會向你收取任何費用。如果仍想購買，請重新下單。</p>
+              <p class="od-notice__desc">此訂單狀態為已取消（示意展示，本展示不會自動取消訂單），不會向你收取任何費用。如果仍想購買，請重新下單。</p>
             </div>
             <a class="button button--secondary od-notice__action" href="${PT.page('product')}">再次選購</a>
           </div>`;
@@ -320,8 +320,13 @@
       return notice;
     };
     const payOrder = (order) => {
+      const previousPayment = order.paymentStatus;
       PT.paymentDialog.open(order, {
         onClose: (reason) => {
+          // 對話框開啟時由其 alert 即時提示，關閉後只播報實際變更的最終狀態。
+          if (reason === 'paid' || previousPayment !== order.paymentStatus) {
+            document.querySelector('[data-orders-status]').textContent = `訂單 ${order.id} ${order.paymentStatus}`;
+          }
           closeDetail();
           renderOrders();
           const index = shownOrders.findIndex((item) => item.id === order.id);

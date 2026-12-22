@@ -137,11 +137,10 @@
     });
   });
 
-  const nextUrl = () => {
+  const nextPage = () => {
     const next = new URLSearchParams(window.location.search).get('next');
     // 只允許站內固定頁面，避免開放式導向
-    const allowed = { account: PT.page('account'), checkout: PT.page('checkout'), cart: PT.page('cart') };
-    return allowed[next] || PT.page('account');
+    return ['account', 'checkout', 'cart'].includes(next) ? next : 'account';
   };
 
   const showAlert = (el, message) => {
@@ -167,7 +166,8 @@
     errorOf,
     showError,
     bindValidation,
-    nextUrl,
+    nextPage,
+    nextUrl: () => PT.page(nextPage()),
     showAlert,
   };
 })();
