@@ -20,7 +20,6 @@
   if (!article) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const REPLAY_ICON = PT.url('assets/icons/story/chapter-replay.svg');
 
   const data = (PT.story.chapters || {})[article.dataset.chapter];
   if (!data) return;
@@ -43,11 +42,6 @@
   propImg.draggable = false;
   const statusEl = article.querySelector('.chapter-status');
   const actor = data.video ? article.querySelector('.chapter-actor') : null;
-  const sceneEl = article.querySelector('.chapter-scene');
-  // 桌機的返回鈕上緣對齊互動畫面上緣：把畫框的實際高度交給 CSS 計算（--scene-h）
-  if (window.ResizeObserver) {
-    new ResizeObserver(() => article.style.setProperty('--scene-h', `${sceneEl.getBoundingClientRect().height}px`)).observe(sceneEl);
-  }
 
   /* ---------- 狀態 ---------- */
   let stepIndex = -1; // -1 = 開場；steps.length = 章節結束
@@ -79,7 +73,7 @@
   const cutBefore = (step) => (step && step.audioCue ? cueTime(step.audioCue) : null);
 
   /* ---------- 配音（sound.js） ---------- */
-  const sound = data.audio ? PT.story.createSound({ src: data.audio.src, actor, endTime: frameTime(data.end.frame), article, sceneEl }) : null;
+  const sound = data.audio ? PT.story.createSound({ src: data.audio.src, actor, endTime: frameTime(data.end.frame), article }) : null;
   video.sound = sound;
 
   const placeBox = (el, box) => {
@@ -91,14 +85,10 @@
     el.style.transform = '';
   };
 
-  const replayButton = () => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'chapter-direction chapter-direction--replay';
-    btn.innerHTML = `重播本章<img src="${REPLAY_ICON}" alt="" width="20" height="20">`;
-    btn.addEventListener('click', () => { unlockActor(); goTo(-1, { focus: true }); });
-    return btn;
-  };
+  article.querySelector('.chapter-direction--replay').addEventListener('click', () => {
+    unlockActor();
+    goTo(-1, { focus: true });
+  });
 
   const enter = (...els) => els.forEach((el) => replayAnim(el, 'is-entering'));
 
@@ -142,7 +132,7 @@
     textEl.innerHTML = step.mode === 'count' ? step.texts[counter] : step.text;
     actionsEl.replaceChildren(actionBtn);
     actionBtn.textContent = step.mode === 'count' ? step.actions[counter] : step.action;
-    navEl.replaceChildren(replayButton());
+    navEl.replaceChildren();
 
     hotspot.hidden = false;
     hotspot.classList.remove('is-hit', 'is-dragging', 'is-dropped', 'is-pulling');
@@ -178,7 +168,7 @@
       a.textContent = l.label;
       return a;
     });
-    actionsEl.replaceChildren(...links, replayButton());
+    actionsEl.replaceChildren(...links);
     navEl.replaceChildren();
   }
 

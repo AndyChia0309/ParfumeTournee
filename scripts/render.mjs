@@ -55,6 +55,59 @@ function catalog() {
     runInNewContext(readFileSync(file, 'utf8'), ctx);
   return ctx.PT;
 }
+function metaValue(value, path, field) {
+  const text = value.replace(/\s+/g, ' ').trim();
+  if (!text) throw Error(`${path}: missing ${field}`);
+  return text.replaceAll('"', '&quot;');
+}
+
+// 逐一讀取完整標籤，保留模板註解與引號中的 >，不跨越下一個標籤。
+const headToken =
+  /<!--[\s\S]*?-->|<title\s*>([\s\S]*?)<\/title\s*>|<[a-z](?:[^<>"']|"[^"<]*"|'[^'<]*')*>|<meta\s/gi;
+const attribute =
+  /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+
+function metadata(html, path, fallback) {
+  let title, description;
+  html = html.replace(headToken, (tag, heading) => {
+    if (heading !== undefined) {
+      title ??= metaValue(heading, path, 'title');
+      return tag;
+    }
+    if (!/^<meta\s/i.test(tag)) return tag;
+    if (!tag.endsWith('>'))
+      throw Error(`${path}: meta 標籤不完整，或屬性值裡的 < 沒有寫成 &lt;`);
+    const attrs = new Map();
+    for (const match of tag.matchAll(attribute)) {
+      const [, key, double, single, bare] = match;
+      attrs.set(key.toLowerCase(), {
+        value: double ?? single ?? bare ?? '',
+        match,
+      });
+    }
+    if (attrs.get('name')?.value.toLowerCase() !== 'description') return tag;
+    const content = attrs.get('content');
+    const value = metaValue(content?.value ?? '', path, 'description');
+    description ??= value;
+    const { index, 0: original } = content.match;
+    return (
+      tag.slice(0, index) +
+      ` content="${description}"` +
+      tag.slice(index + original.length)
+    );
+  });
+  if (!title) throw Error(`${path}: missing title`);
+  if (description === undefined) {
+    description = metaValue(fallback ?? '', path, 'description');
+    html = html.replace(headToken, (tag, heading) =>
+      heading === undefined
+        ? tag
+        : `${tag}\n  <meta name="description" content="${description}">`,
+    );
+  }
+  return { html, title, description };
+}
+
 export function render(path) {
   const PT = catalog();
   let html = readFileSync(path, 'utf8').replace(
@@ -70,21 +123,19 @@ export function render(path) {
     file = path.split('/').pop().split('.')[0];
   const step = { checkout: 2, confirm: 3, complete: 4 }[file],
     confirm = step === 3;
-  const description =
-    html.match(/name="description" content="([^"]+)"/)?.[1] ??
+  const metadataResult = metadata(
+    html,
+    path,
     {
       cart: '查看已選香水、調整數量與禮物包裝。',
       checkout: '填寫聯絡資料並選擇配送與付款方式。',
       confirm: '核對香水品項、收件資訊與訂單金額。',
       complete: '查看訂單成立資訊與付款狀態。',
       login: '登入會員以繼續香水夢遊結帳流程。',
-    }[file];
-  if (!description) throw Error(path);
-  if (!html.includes('name="description"'))
-    html = html.replace(
-      '</title>',
-      `</title>\n  <meta name="description" content="${description}">`,
-    );
+    }[file],
+  );
+  html = metadataResult.html;
+  const { title, description } = metadataResult;
   return html.replace(marker, (_, name, arg) => {
     const desktop = arg === 'desktop';
     if (name === 'cart-steps')
@@ -98,8 +149,7 @@ export function render(path) {
       root,
       home: top ? '#home-hero' : root + 'index.html',
       index: top ? '' : root + 'index.html',
-      // 標題會插進 meta 的 content 屬性
-      title: html.match(/<title>(.*?)<\/title>/)[1].replaceAll('"', '&quot;'),
+      title,
       description,
       url: site + (top ? '' : path),
       image: site + 'assets/images/hero-logo.png',

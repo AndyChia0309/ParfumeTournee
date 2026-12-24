@@ -12,65 +12,23 @@ body.story-page { background: var(--color-surface); }
   justify-content: center; align-items: center;
   min-height: 100vh; min-height: 100svh;
   padding: 0 2.5rem;
-  overflow: hidden;
+  position: relative; overflow-x: clip;
 }
 
 /* ---------- article.chapter：桌機左文右圖 ---------- */
 .chapter {
-  position: relative;
   grid-template-columns: minmax(22.5rem, 30.5rem) minmax(0, 56.75rem);
   width: 100%; max-width: var(--content-max-width);
 }
 
-/* 左上角返回按鈕 */
-.chapter-back {
-  z-index: 5;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--color-accent);
-  transition: background-color var(--duration-hover) var(--easing-standard), transform var(--duration-hover) var(--easing-standard);
-}
-.chapter-back:hover { background: var(--color-burgundy-soft); }
-.chapter-back:active { transform: scale(0.96); }
-.chapter-back img { transform: translateX(-0.1875rem); }
-
-/* 聲音開關（有配音的章節才出現）：外框圓鈕。手機／平板在頁首列右側，與返回鈕同一列 */
-.chapter-sound {
-  position: absolute; top: 0; right: 0; z-index: 5;
-  display: flex; align-items: center; justify-content: center;
-  width: 3rem; height: 3rem;
-  border: 1px solid var(--color-accent); border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.7);
-  color: var(--color-burgundy);
-  cursor: pointer;
-  transition: background-color var(--duration-hover) var(--easing-standard), transform var(--duration-hover) var(--easing-standard);
-}
-.chapter-sound:hover { background: rgba(152, 68, 68, 0.1); }
-.chapter-sound:active { transform: scale(0.96); }
-.chapter-sound:focus-visible { outline: 0.1875rem solid var(--color-accent); outline-offset: 0.1875rem; }
-.chapter-sound::after { content: ""; position: absolute; inset: -0.125rem; }
-.chapter-sound svg { width: 1.5rem; height: 1.5rem; }
 .chapter-sound__off, .chapter-sound.is-muted .chapter-sound__on { display: none; }
 .chapter-sound.is-muted .chapter-sound__off { display: block; }
-/* 桌機：放在畫框內互動畫面的右下角（按鈕由 JS 移進 .chapter-scene） */
-@media (min-width: 1024px) {
-  .chapter-scene .chapter-sound {
-    left: auto;
-    right: calc(100% - var(--pl) - var(--pw) + 1.75rem);
-    width: 3.25rem; height: 3.25rem;
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 0.25rem 0.75rem rgba(54, 41, 38, 0.12);
-  }
-  .chapter-scene .chapter-sound { top: auto; bottom: calc(100% - var(--pt) - var(--ph) + 1.75rem); }
-  .chapter-scene .chapter-sound:hover { background: var(--color-white); }
-}
 
 /* ---------- 左欄：文字與操作 ---------- */
 .chapter-content {
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   gap: 1.5rem;
   min-height: 0;
-  padding: 15rem 0 1.5rem;
 }
 .chapter[data-step="end"] .chapter-content { justify-content: flex-start; }
 .chapter-copy { display: flex; flex-direction: column; align-items: center; width: 100%; }
@@ -97,7 +55,7 @@ body.story-page { background: var(--color-surface); }
 .button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; border-radius: var(--radius-full); }
 .button[disabled] { background: #b9aca6; color: var(--color-white); cursor: not-allowed; }
 
-/* 章節導覽（上一章／下一章／重播本章） */
+/* 章節導覽（上一章／下一章） */
 .chapter-navigation { display: flex; align-items: center; justify-content: center; }
 .chapter-navigation:empty { display: none; } /* 章節結束時導覽移入 .chapter-actions，空容器不佔間距 */
 .chapter-direction {
@@ -118,7 +76,7 @@ a.chapter-direction:hover, button.chapter-direction:hover { background: var(--co
 @media (min-width: 1024px) {
   .br-m, .br-p { display: none; }
 }
-@media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) { .br-p { display: none; } .br-dl { display: inline; } }
+@media (min-width: 568px) and (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) { .br-p { display: none; } .br-dl { display: inline; } }
 
 /* 步驟切換時左欄文字淡入 */
 .chapter-prompt.is-entering, .chapter-actions.is-entering, .chapter-navigation.is-entering {
@@ -234,10 +192,7 @@ a.chapter-direction:hover, button.chapter-direction:hover { background: var(--co
 /* ---------- 1440 以下：左欄稍微收窄 ---------- */
 /* < 1280px */
 .chapter { column-gap: 2rem; }
-/* 僅 1280px 以下（無法一次覆寫） */
-@media (max-width: 1279px) {
-  .chapter-content { padding-top: 12.5rem; }
-}
+
 .chapter-copy { gap: 3rem; }
 @media (min-width: 1280px) {
   .chapter { column-gap: 2.5rem; }
@@ -246,7 +201,7 @@ a.chapter-direction:hover, button.chapter-direction:hover { background: var(--co
 }
 
 /* ---------- 手機版（< 64rem）：上圖下文（依設計系統推導，無手機設計稿） ---------- */
-/* 整章剛好一個視窗高：上＝返回鈕＋Chapter 0X、中＝插畫（自動縮放填滿剩餘高度）、下＝標題／說明／按鈕 */
+/* 控制列下方依序是章節編號、插畫、說明與操作，空間不足時允許捲動 */
 .chapter-screen { display: block; min-height: 100vh; min-height: 100dvh; }
 /* 僅手機與平板（桌機無法一次覆寫） */
 @media (max-width: 1023px) {
@@ -258,9 +213,7 @@ a.chapter-direction:hover, button.chapter-direction:hover { background: var(--co
 .chapter { display: flex; flex-direction: column; align-items: stretch; min-height: calc(100vh - 1.75rem); min-height: calc(100dvh - 1.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 /* 攤平左欄的包裝層，讓各區塊直接排進上中下（DOM 與閱讀順序不變） */
 .chapter-content, .chapter-copy, .chapter-heading, .chapter-title { display: contents; }
-/* 上：返回鈕在左、Chapter 0X 置中同一列 */
-.chapter-back { order: 0; position: relative; top: auto; left: auto; align-self: flex-start; flex: none; width: 3rem; height: 3rem; }
-.chapter-back img { width: 1.25rem; height: 1.25rem; }
+/* 章節編號 */
 .chapter-title .section-heading__en { position: absolute; top: 0; left: 4rem; right: 4rem; height: 3rem; display: flex; align-items: center; justify-content: center; font-size: 2.25rem; line-height: 3rem; white-space: nowrap; pointer-events: none; }
 /* 中：插畫依剩餘空間等比縮放 */
 .chapter-stage { order: 1; flex: 1 1 0; min-height: 12.5rem; display: flex; align-items: center; justify-content: center; width: 100%; container-type: size; }
@@ -277,16 +230,13 @@ a.chapter-direction:hover, button.chapter-direction:hover { background: var(--co
 .chapter-actions { order: 5; gap: 0.5rem; }
 .chapter-actions .button { width: 100%; max-width: 26.25rem; }
 .chapter-navigation { order: 6; gap: 0.5rem; }
-/* 章節結束（Figma 1175:3210／3548）：按鈕區距說明 16；有兩顆按鈕時（第三章）上下排列，重播本章在最下方 */
+/* 章節結束（Figma 1175:3210／3548）：按鈕區距說明 16；有兩顆按鈕時（第三章）上下排列 */
 .chapter[data-step="end"] .chapter-actions { margin-top: 0.25rem; }
 .chapter-direction { width: auto; min-width: 7.5rem; height: 2.75rem; padding: 0 1rem; }
 @media (min-width: 1024px) {
   .chapter-screen { display: flex; min-height: 100vh; min-height: 100vh; }
   .chapter { display: grid; flex-direction: revert; align-items: start; min-height: revert; min-height: revert; }
   .chapter-content, .chapter-copy, .chapter-heading, .chapter-title { display: flex; }
-  .chapter-back { order: revert; position: absolute; top: 0; left: 0; align-self: revert; flex: revert; width: 3.25rem; height: 3.25rem; }
-  .chapter-back img { width: 1.5rem; height: 1.5rem; }
-  .chapter-back::after { content: ""; position: absolute; inset: -0.125rem; } /* 點擊範圍 ≥ 44 */
   .chapter-title .section-heading__en { position: revert; top: revert; left: revert; right: revert; height: revert; display: revert; align-items: revert; justify-content: revert; font-size: 4.5rem; line-height: 5.625rem; white-space: revert; pointer-events: revert; }
   .chapter-stage { order: revert; flex: revert; min-height: revert; display: revert; align-items: revert; justify-content: revert; width: 100%; container-type: revert; }
   .chapter-scene { width: 100%; flex: revert; }
@@ -304,20 +254,19 @@ a.chapter-direction:hover, button.chapter-direction:hover { background: var(--co
 }
 
 /* ---------- 手機橫式（Figma 06 手機橫式 812×375，例：1145:2356）：左文右圖、整組水平置中 ---------- */
-@media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
+@media (min-width: 568px) and (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
   .chapter-screen {
     display: flex; align-items: center; justify-content: center;
     padding: calc(0.75rem + env(safe-area-inset-top)) calc(1.75rem + env(safe-area-inset-right)) calc(0.75rem + env(safe-area-inset-bottom)) calc(1.75rem + env(safe-area-inset-left));
   }
   .chapter {
-    flex-direction: row; align-items: stretch; justify-content: center; gap: 1.5rem;
+    flex-direction: row; align-items: center; justify-content: center; gap: 1.5rem;
     width: auto; min-height: 0;
-    height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
   /* 左欄：內容垂直置中 */
   .chapter-content {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
-    flex: none; width: 13.25rem; min-height: 0; padding: 0;
+    flex: none; width: 15rem; min-height: 0; padding: 0;
   }
   .chapter-content > *, .chapter-copy > *, .chapter-heading > *, .chapter-title > *, .chapter-divider { order: 0; }
   .chapter-title .section-heading__en {
@@ -337,25 +286,12 @@ a.chapter-direction:hover, button.chapter-direction:hover { background: var(--co
   .chapter-navigation { gap: 0.5rem; }
   .chapter-direction { min-width: 6.25rem; width: 6.25rem; height: 2.125rem; padding: 0; }
 
-  /* 右欄：插畫高度＝可用高度（375 − 24 = 351），寬依畫框比例 1189:1175 */
-  .chapter-stage { flex: none; height: 100%; width: auto; aspect-ratio: 1189 / 1175; min-height: 0; container-type: normal; }
+  /* 右欄依可用空間等比縮放 */
+  .chapter-stage { flex: none; width: clamp(var(--min-chapter-frame-landscape), min(100dvh - 5rem, 100vw - 21rem), 30rem); aspect-ratio: 1189 / 1175; container-type: normal; }
   .chapter-scene { width: 100%; }
-
-  /* 返回鈕固定在左上 */
-  .chapter-back {
-    position: fixed; top: calc(0.625rem + env(safe-area-inset-top)); left: calc(0.625rem + env(safe-area-inset-left));
-    width: 2.5rem; height: 2.5rem;
-  }
-  .chapter-back::after { content: ""; position: absolute; inset: -0.125rem; }
-  /* 聲音開關固定在右上，與返回鈕對稱 */
-  .chapter-sound {
-    position: fixed; top: calc(0.625rem + env(safe-area-inset-top)); right: calc(0.625rem + env(safe-area-inset-right));
-    width: 2.5rem; height: 2.5rem;
-  }
-  .chapter-sound svg { width: 1.25rem; height: 1.25rem; }
 }
 
-/* 矮的直式手機（如 320×568）：舞台最小高度降到 160，整頁一屏放得下、不必捲動 */
+/* 矮的直式手機（如 320×568）：舞台最小高度降到 160 */
 @media (max-width: 1023px) and (max-height: 600px) and (orientation: portrait) {
   .chapter-stage { min-height: 10rem; }
 }
@@ -370,28 +306,45 @@ a.chapter-direction:hover, button.chapter-direction:hover { background: var(--co
   .chapter-hotspot { animation: none; }
 }
 
+/* 控制列隨頁面捲動，預留畫框花飾和安全區。 */
+.chapter-screen {
+  padding-top: calc(4.5rem + env(safe-area-inset-top));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+.chapter-tools {
+  position: absolute; top: calc(0.75rem + env(safe-area-inset-top));
+  left: calc(1rem + env(safe-area-inset-left)); right: calc(1rem + env(safe-area-inset-right));
+  display: flex; gap: 0.5rem;
+}
+.chapter-tools > * {
+  display: grid; place-items: center;
+  width: max(var(--min-chapter-tool), 3rem); aspect-ratio: 1;
+  border-radius: var(--radius-full); color: var(--color-burgundy);
+  background: var(--color-white);
+}
+.chapter-tools > :hover { background: var(--color-rose-paper); }
+.chapter-back { margin-right: auto; }
+.chapter-actions .button { width: max-content; min-width: var(--min-chapter-action); white-space: nowrap; padding-inline: 1.25rem; }
+@media (max-width: 567px), (max-width: 1023px) and (orientation: portrait),
+       (max-width: 1023px) and (min-height: 541px) {
+  .chapter-actions .button { width: 100%; max-width: var(--max-chapter-action-stacked); min-width: 0; margin-inline: auto; }
+  /* 最後一章用第二個導向按鈕填入原本的導覽空間。 */
+  .chapter-navigation:empty { display: block; height: 2.75rem; }
+  .chapter--3[data-step="end"] .chapter-navigation { display: none; }
+  .chapter[data-step="end"] .chapter-actions { margin-top: 0; }
+  .chapter { position: relative; min-height: calc(100dvh - 5.5rem); }
+  .chapter-tools { top: -3.75rem; left: 0; right: 0; }
+  .chapter-title .section-heading__en { position: static; order: 0; }
+}
 @media (min-width: 1024px) {
-  .chapter-screen { padding-block: var(--viewport-gutter); }
-  /* Figma 574:3885／1221:3172：各步驟文字固定從舞台上緣往下 228（1080 高時）開始，不因說明行數上下跳動 */
-  .chapter { align-items: start; }
-  .chapter-content, .chapter[data-step="end"] .chapter-content {
-    min-height: 0;
-    padding-block: min(14.25rem, calc((100svh - 2 * var(--viewport-gutter)) * 228 / 874)) 1.5rem;
-    justify-content: flex-start;
-  }
-  .chapter-copy { gap: clamp(1.25rem, 4svh, 3.5rem); }
-  /* 返回鈕上緣對齊互動畫面上緣往下 1.75rem：
-     高度＝互動畫面上緣 (125.5 − 52) / 1175 × 畫框高 ＋ 1.75rem；畫框高由 JS 寫入 --scene-h */
-  .chapter-back { top: calc(var(--scene-h, 0px) * (125.5 - 52) / 1175 + 1.75rem); }
+  .chapter-screen { padding-block: 5rem; }
+  .chapter { align-items: center; }
   .chapter-scene {
-    justify-self: center;
-    max-width: calc((100svh - 2 * var(--viewport-gutter)) * 1189 / 1175);
+    margin-inline: auto;
+    max-width: max(var(--min-chapter-frame-desktop), calc((100svh - 10rem) * 1189 / 1175));
   }
 }
-
 @media (min-width: 1024px) and (max-height: 700px) {
-  .chapter-screen { overflow: clip visible; }
-  .chapter-content, .chapter[data-step="end"] .chapter-content { padding-top: 6rem; }
   .chapter-title .section-heading__en { font-size: 3rem; line-height: 1.2; }
-  .chapter-scene { min-width: 18rem; }
+  .chapter-content, .chapter-copy, .chapter-heading, .chapter-actions { gap: 0.75rem; }
 }

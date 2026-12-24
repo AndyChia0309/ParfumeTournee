@@ -53,7 +53,9 @@ for (const [width, height] of [
       });
       await expect(page.locator('.buy-bar')).toBeVisible();
       const hint = await box('.rotation-hint');
-      expect(hint.y + hint.height).toBeLessThan((await box('.buy-bar')).y);
+      expect(
+        (await box('.buy-bar')).y - hint.y - hint.height,
+      ).toBeGreaterThanOrEqual(8);
     }
     const bottle = await box('#product-showcase .product-hero-bottle');
     expect(bottle.height).toBeGreaterThanOrEqual(width >= 1024 ? 288 : 240);

@@ -1,3 +1,4 @@
+import { measureField } from './ux-helpers.js';
 import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
   await page.route('https://**', (r) => r.abort());
@@ -40,10 +41,14 @@ test('shop through payment', async ({ page: p }) => {
   await expect(p.locator('[data-cart-badge]').first()).toHaveText('1');
   await p.goto('pages/shop/cart.html');
   await p.click('[data-checkout]');
+  await measureField(p, 'login-email');
   await p.fill('#login-email', 'demo@example.test');
   await p.fill('#login-password', 'test-only-123');
   await p.click('#checkout-login-form button[type=submit]');
   await expect(p.locator('label[for=co-coupon]')).toContainText('模擬');
+  await expect(p.locator('#co-coupon')).toHaveAccessibleDescription(/DREAM100/);
+  await measureField(p, 'co-first-name');
+  await measureField(p, 'co-coupon');
   const total = p.locator(
     '.checkout-summary > .summary-totals .summary-row--total',
   );
@@ -52,6 +57,7 @@ test('shop through payment', async ({ page: p }) => {
     .toBe('1px');
   await p.click('#open-store-picker');
   await expect(p.locator('#store-picker-title')).toContainText('模擬');
+  await measureField(p, 'sp-keyword');
   await p.keyboard.press('Escape');
   await expect(p.locator('#open-store-picker')).toBeFocused();
   await p.click('.shipping-option:has([value=home])');
@@ -67,6 +73,7 @@ test('shop through payment', async ({ page: p }) => {
   await p.click('.payment-option:has([value=online])');
   await p.click('[form=checkout-form]');
   await p.click('#submit-order');
+  await measureField(p, 'pay-exp', '12/35');
   await p.fill('#pay-card', '4242424242424242');
   await p.fill('#pay-exp', '1235');
   await p.fill('#pay-cvc', '123');
@@ -106,3 +113,21 @@ test('reset is a local simulation', async ({ page }) => {
   await expect(page.locator('#reset-sent')).toContainText('不會寄送');
   await expect(page.locator('#reset-title')).toBeFocused();
 });
+
+for (const viewport of [1024, 1440])
+  for (const [name, destination] of [
+    ['線上互動', 'pages/story/chapter-1.html'],
+    ['選購香水', 'pages/shop/product-lazy-day.html'],
+    ['Scroll Down', '#brand-story'],
+  ]) {
+    test(`AC-01 desktop hero click ${viewport}: ${name}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width: viewport, height: 900 });
+      await page.goto('./');
+      // locator.click() 會重試到遮擋消失，直接驗證第一次滑鼠點擊。
+      const link = page.locator('.home-hero').getByRole('link', { name });
+      const { x, y, width, height } = await link.boundingBox();
+      await page.mouse.click(x + width / 2, y + height / 2);
+      await expect(page).toHaveURL(destination);
+    });
+  }

@@ -13,6 +13,7 @@
   if (viewer) {
     const hint = document.querySelector('.view-controls__hint');
     const rotation = document.querySelector('.rotation-hint');
+    const icon = document.querySelector('.rotation-icon');
     function dismissRotation() {
       rotation.classList.add('is-interacted');
       rotation.setAttribute('aria-hidden', 'true');
@@ -23,7 +24,7 @@
     let statusObserver;
     function showFallback() {
       if (!viewer.inert) return;
-      rotation.hidden = true;
+      icon.hidden = rotation.hidden = true;
       hint.textContent = '無法載入 3D 展示，目前顯示靜態商品圖。請確認瀏覽器支援 WebGL 2 或重新整理頁面。';
       controls.forEach((element) => { element.hidden = true; });
     }
@@ -53,7 +54,9 @@
       let forward = null;
       let probeTop = 0;
       const stage = viewer.contentDocument.getElementById('stage');
-      rotation.hidden = !!pendingView;
+      icon.hidden = false;
+      rotation.hidden = false;
+      if (pendingView && pendingView !== 'front') dismissRotation();
       // 只在檢視器真的轉動或縮放後收起提示。直向捲頁會取消指標。
       const camera = () => viewerApi()?.cameraState();
       const pointers = new Map();
@@ -135,7 +138,7 @@
     angleButtons.forEach((button) => {
       button.addEventListener('click', () => {
         const api = viewerApi();
-        dismissRotation();
+        if (!viewer.inert && button.getAttribute('aria-pressed') !== 'true') dismissRotation();
         setPressed(button.dataset.view);
         if (api && api.ready && !viewer.hasAttribute('inert')) api.selectView(button.dataset.view);
         else { pendingView = button.dataset.view; loadViewer(); }
@@ -190,7 +193,8 @@
           t.classList.toggle('is-current', current);
           t.setAttribute('aria-current', String(current));
         });
-        mainSource.srcset = thumb.dataset.avif;
+        if (thumb.dataset.avif) mainSource.srcset = thumb.dataset.avif;
+        else mainSource.removeAttribute('srcset');
         mainImg.src = thumb.dataset.src;
         mainImg.alt = thumb.dataset.alt;
       };

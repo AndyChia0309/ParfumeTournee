@@ -68,6 +68,11 @@
   --duration-hint-fade: 300ms;
   --min-hero-logo-mobile: 120px;
   --min-hero-logo-desktop: 160px;
+  --min-chapter-frame-landscape: 240px;
+  --min-chapter-frame-desktop: 360px;
+  --min-chapter-tool: 44px;
+  --min-chapter-action: 200px;
+  --max-chapter-action-stacked: 420px;
   --min-story-step-icon: 96px;
   --min-showcase-bottle-desktop: 288px;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);

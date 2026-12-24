@@ -152,6 +152,12 @@
       <div class="product-hero-bottle">
         <img src="../../assets/images/shop/lazy-day-hero-v3.webp" alt="白日慵懶香水瓶" width="536" height="776">
         <iframe data-viewer-src="viewer.html?embed=1&amp;capture=front" title="白日慵懶香水瓶 3D 展示，可拖曳旋轉" width="536" height="776" inert></iframe>
+        <span class="rotation-icon" hidden aria-hidden="true">
+          <svg viewBox="0 0 40 32" width="40" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 13C-5 20 11 29 30 24S34 13 33 13M12 21l4 4-5 3"/>
+            <text x="20" y="18" text-anchor="middle" font-size="13" fill="currentColor" stroke="none">3D</text>
+          </svg>
+        </span>
         <span class="rotation-hint" hidden>
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M17 9a7 7 0 1 0-1 5M17 4v5h-5"/>
@@ -240,29 +246,35 @@
       <div class="product-content">
         <div class="product-gallery" data-gallery>
           <div class="product-image">
-            <picture data-gallery-main-picture><source srcset="../../assets/images/shop/product-1.avif" type="image/avif" data-gallery-main-source><img src="../../assets/images/shop/product-1.png" alt="白日慵懶香水，正面角度：霧面瓶身與金色雕花瓶蓋" width="601" height="580" data-gallery-main loading="lazy" decoding="async"></picture>
+            <picture data-gallery-main-picture><source type="image/avif" data-gallery-main-source><img src="../../assets/images/shop/lazy-day-hero-v3.webp" alt="白日慵懶香水正面瓶身與金色瓶蓋" width="536" height="776" data-gallery-main loading="lazy" decoding="async"></picture>
           </div>
           <ul class="product-thumbnails" aria-label="商品圖片">
             <li>
               <button class="product-thumb is-current" type="button" aria-label="第 1 張：正面" aria-current="true"
-                data-gallery-thumb data-src="../../assets/images/shop/product-1.png" data-avif="../../assets/images/shop/product-1.avif" data-alt="白日慵懶香水，正面角度：霧面瓶身與金色雕花瓶蓋">
+                data-gallery-thumb data-src="../../assets/images/shop/lazy-day-hero-v3.webp" data-alt="白日慵懶香水正面瓶身與金色瓶蓋">
+                <img src="../../assets/images/shop/lazy-day-hero-v3.webp" alt="白日慵懶香水正面縮圖" width="536" height="776" loading="lazy" decoding="async">
+              </button>
+            </li>
+            <li>
+              <button class="product-thumb" type="button" aria-label="第 2 張：微斜角度" aria-current="false"
+                data-gallery-thumb data-src="../../assets/images/shop/product-1.png" data-avif="../../assets/images/shop/product-1.avif" data-alt="白日慵懶香水，微斜角度：霧面瓶身與金色雕花瓶蓋">
                 <picture><source srcset="../../assets/images/shop/product-1.avif" type="image/avif"><img src="../../assets/images/shop/product-1.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
               </button>
             </li>
             <li>
-              <button class="product-thumb" type="button" aria-label="第 2 張：斜側面" aria-current="false"
+              <button class="product-thumb" type="button" aria-label="第 3 張：斜側面" aria-current="false"
                 data-gallery-thumb data-src="../../assets/images/shop/product-2.png" data-avif="../../assets/images/shop/product-2.avif" data-alt="白日慵懶香水，斜側面角度，可見瓶身標籤">
                 <picture><source srcset="../../assets/images/shop/product-2.avif" type="image/avif"><img src="../../assets/images/shop/product-2.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
               </button>
             </li>
             <li>
-              <button class="product-thumb" type="button" aria-label="第 3 張：側面" aria-current="false"
+              <button class="product-thumb" type="button" aria-label="第 4 張：側面" aria-current="false"
                 data-gallery-thumb data-src="../../assets/images/shop/product-3.png" data-avif="../../assets/images/shop/product-3.avif" data-alt="白日慵懶香水，側面角度，呈現瓶身厚度">
                 <picture><source srcset="../../assets/images/shop/product-3.avif" type="image/avif"><img src="../../assets/images/shop/product-3.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
               </button>
             </li>
             <li>
-              <button class="product-thumb" type="button" aria-label="第 4 張：背面" aria-current="false"
+              <button class="product-thumb" type="button" aria-label="第 5 張：背面" aria-current="false"
                 data-gallery-thumb data-src="../../assets/images/shop/product-4.png" data-avif="../../assets/images/shop/product-4.avif" data-alt="白日慵懶香水，背面角度，透出淡杏色香水">
                 <picture><source srcset="../../assets/images/shop/product-4.avif" type="image/avif"><img src="../../assets/images/shop/product-4.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
               </button>
@@ -402,11 +414,11 @@
             <div class="review-score-meta">
               <img class="review-stars-lg" src="../../assets/icons/shop/stars-5-lg.svg" alt="" width="106" height="18">
               <span class="review-stars-text" aria-hidden="true">★★★★★</span>
-              <p class="review-count">共 24 則評論</p>
+              <p class="review-count">以下為靜態示意評論</p>
             </div>
           </div>
           <div class="review-actions">
-            <a class="button button--secondary review-write" href="../member/login.html">撰寫評論</a>
+            <button class="button button--secondary review-write" type="button" disabled>撰寫評論未開放</button>
             <button class="review-nav" type="button" data-review-prev aria-label="上一則評論" disabled>‹</button>
             <button class="review-nav" type="button" data-review-next aria-label="下一則評論">›</button>
           </div>

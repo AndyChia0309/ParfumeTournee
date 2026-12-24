@@ -324,7 +324,7 @@
 
 .review-count { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
 .review-actions { display: flex; align-items: center; gap: 0.75rem; }
-.review-write { width: 11.25rem; }
+.review-write:disabled { width: auto; white-space: nowrap; cursor: default; background: transparent; color: var(--color-secondary); border-color: currentColor; }
 .review-nav {
   align-items: center; justify-content: center;
   width: 3rem; height: 3rem;
@@ -856,9 +856,13 @@
   .view-controls__help--mobile { display: none; }
 }
 
+.rotation-icon {
+  position: absolute; top: 0.5rem; right: 0.5rem;
+  color: var(--color-ink); pointer-events: none;
+}
 .rotation-hint {
   position: absolute;
-  bottom: 0.5rem;
+  bottom: 1rem;
   left: 50%;
   transform: translateX(-50%);
   pointer-events: none;
