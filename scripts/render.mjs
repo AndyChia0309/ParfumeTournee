@@ -147,7 +147,7 @@ export function render(path) {
         .join('\n');
     const data = {
       root,
-      home: top ? '#home-hero' : root + 'index.html',
+      home: root + 'index.html',
       index: top ? '' : root + 'index.html',
       title,
       description,
