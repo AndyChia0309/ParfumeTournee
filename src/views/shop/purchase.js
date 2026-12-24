@@ -116,6 +116,9 @@
     refresh();
     // 對話框關閉時會把焦點還給開啟前的元素；Safari 點按鈕不會自動取得焦點
     trigger.focus({ preventScroll: true });
+    // 鎖捲動前先量捲軸寬度，交給 CSS 補回
+    const html = document.documentElement;
+    html.style.setProperty('--scrollbar-compensation', `${window.innerWidth - html.clientWidth}px`);
     dialog.showModal();
     PT.guardOpening(dialog);
     dialog.querySelector('.purchase-scroll').scrollTop = 0;
@@ -133,6 +136,12 @@
   window.addEventListener('hashchange', openFromHash);
 
   closeButton.addEventListener('click', () => dialog.close());
+  // close 事件晚於 dialog.close()：加入購物車後抽屜已經開啟，補償值要留給它用
+  dialog.addEventListener('close', () => {
+    const html = document.documentElement;
+    if (dialog.open || html.matches('.has-cart-drawer, .has-mobile-menu')) return;
+    html.style.removeProperty('--scrollbar-compensation');
+  });
   const onBackdrop = (e) => {
     if (e.target !== dialog || dialog.classList.contains('is-opening')) return false;
     const { left, right, top, bottom } = dialog.getBoundingClientRect();

@@ -23,7 +23,7 @@
 .product-quantity { display: flex; flex-direction: column; }
 
 .purchase-trigger {
-  position: fixed; z-index: var(--z-floating); right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom));
+  position: fixed; z-index: var(--z-floating); right: calc(1rem + var(--scrollbar-compensation, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom));
   display: flex; gap: .625rem; align-items: center; justify-content: center;
   min-width: 52px; min-height: 52px; border-radius: var(--radius-full);
   border: 1px solid var(--color-on-burgundy); font-size: 1rem;
@@ -34,8 +34,10 @@
 .purchase-trigger:hover { background: var(--color-button-hover); }
 .purchase-trigger span { display: none; }
 [data-shop-page="product"] .site-footer { padding-bottom: calc(52px + 3rem + env(safe-area-inset-bottom)); }
-/* 保留捲軸的位置，鎖住捲動時背景不會橫移（不支援的瀏覽器只會略為位移） */
-html:has(.purchase-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+/* 鎖捲動時補回捲軸寬度，背景才不會橫移（寬度由 purchase.js 量測）。
+   不用 scrollbar-gutter：保留的那一條會讓彈窗偏左，點擊也傳不到遮罩 */
+html:has(.purchase-dialog[open]) { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
+html:has(.purchase-dialog[open]) .site-header { right: var(--scrollbar-compensation, 0px); }
 .purchase-dialog {
   margin: auto; padding: 0; border: 0; border-radius: 1.5rem;
   width: min(66rem, 94vw); max-width: calc(100vw - 2rem); overflow: hidden;
@@ -149,6 +151,6 @@ html:has(.purchase-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .purchase-scroll { padding: 4rem 4.75rem 4rem 3rem; }
   .product-content { column-gap: 3rem; }
   .product-price { padding-bottom: 0; border-bottom: 0; }
-  .purchase-trigger { right: 2rem; bottom: 2rem; padding-inline: 1.5rem; }
+  .purchase-trigger { right: calc(2rem + var(--scrollbar-compensation, 0px)); bottom: 2rem; padding-inline: 1.5rem; }
   .purchase-trigger span { display: inline; }
 }
