@@ -92,7 +92,8 @@ for (const [width, height] of [
   }
 test('AC-06 and AC-10 gallery and reviews', async ({ page }) => {
   await page.route(/\/viewer\.html/, (r) => r.abort());
-  await page.goto('pages/shop/product-lazy-day.html#fragrance-product');
+  await page.goto('pages/shop/product-lazy-day.html');
+  await page.click('.purchase-trigger');
   const main = page.locator('[data-gallery-main]'),
     thumbs = page.locator('[data-gallery-thumb]');
   for (const img of [main, thumbs.first().locator('img')]) {
@@ -109,6 +110,7 @@ test('AC-06 and AC-10 gallery and reviews', async ({ page }) => {
   await expect
     .poll(() => main.evaluate((el) => el.currentSrc))
     .toMatch(/lazy-day-hero-v3.webp$/);
+  await page.keyboard.press('Escape');
   await expect(page.locator('.review-count')).toContainText('示意');
   await expect(page.locator('.review-write')).toBeDisabled();
   await page.locator('.review-write').scrollIntoViewIfNeeded();
@@ -168,22 +170,26 @@ test('AC-06 PNG fallback without AVIF', async ({ page, browserName }) => {
     imageTypes: ['avif'],
   });
   await page.route(/\/viewer\.html/, (r) => r.abort());
-  await page.goto('pages/shop/product-lazy-day.html#fragrance-product');
-  const main = page.locator('[data-gallery-main]');
-  for (let i = 1; i <= 4; i++) {
-    await page.locator('[data-gallery-thumb]').nth(i).click();
-    await expect
-      .poll(() =>
-        main.evaluate(
-          (el) => el.complete && el.naturalWidth > 0 && el.currentSrc,
-        ),
-      )
-      .toMatch(new RegExp('product-' + i + '\\.png$'));
-    await capture(
-      page,
-      'png-' + i,
-      await main.evaluate((el) => [el.currentSrc, el.naturalWidth]),
-    );
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('pages/shop/product-lazy-day.html');
+    await page.click('.purchase-trigger');
+    const main = page.locator('[data-gallery-main]');
+    for (let i = 1; i <= 4; i++) {
+      await page.locator('[data-gallery-thumb]').nth(i).click();
+      await expect
+        .poll(() =>
+          main.evaluate(
+            (el) => el.complete && el.naturalWidth > 0 && el.currentSrc,
+          ),
+        )
+        .toMatch(new RegExp('product-' + i + '\\.png$'));
+      await capture(
+        page,
+        'png-' + width + '-' + i,
+        await main.evaluate((el) => [el.currentSrc, el.naturalWidth]),
+      );
+    }
   }
 });
 

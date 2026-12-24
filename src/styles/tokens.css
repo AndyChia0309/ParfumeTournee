@@ -28,6 +28,16 @@
   line-gap-override: 0%;
 }
 
+/* 斷點（CSS 變數不能用在 @media，專案也沒有 PostCSS，所以各檔直接寫數值，
+   由 tests/unit/breakpoints.test.js 檢查是否都在下列範圍內）
+   - 手機為基礎樣式，不包 @media
+   - 平板 (min-width: 768px)；桌機 (min-width: 1024px)，也是切換手機選單的寬度
+   - 寬桌機 (min-width: 1280px)、(min-width: 1440px)
+   - 手機橫式 (min-width: 568px) and (max-width: 1023px) and (max-height: 540px)：
+     只有這個版面需要上限，因為它和桌機沒有共用的排列
+   - (min-width: 375px) 只給故事頁標題字距，讓 320–374 的窄手機放得下
+   - 高度條件（max-height 等）處理矮視窗，依各頁內容決定，不在此限 */
+
 :root {
   /* Color */
   --color-paper: #f4efea;
@@ -37,6 +47,7 @@
   --color-ink-soft: #404040;
   --color-secondary: #66524c;
   --color-hairline: #d8c8bc;      /* 分隔線（Figma Color/Line/Hairline） */
+  --color-field-border: #8c776c;  /* 購物欄位與膠囊按鈕的描邊 */
   --color-accent: #984444;
   --color-burgundy: #611317;
   --color-burgundy-soft: #712125;
@@ -45,6 +56,10 @@
   --color-error: #9b1c1c; /* 欄位錯誤：文字、描邊共用（會員、結帳、付款彈窗） */
   --color-button-hover: var(--color-burgundy-soft);
   --color-button-pressed: #4c0e11;
+
+  /* 遮罩：墨色 40%（抽屜）、45%（購買彈窗） */
+  --color-scrim: rgba(54, 41, 38, 0.4);
+  --color-scrim-strong: rgba(54, 41, 38, 0.45);
 
   /* Type */
   --font-zh: "GenRyuMin2 TW", "GenRyuMin TW", "源流明體", "Noto Serif TC", "Songti TC", serif;
@@ -63,8 +78,19 @@
   --header-height: 4.5rem;
   --radius-full: 62.4375rem;
 
+  /* 固定層由低到高；結帳流程的底部列仍用 118–121 */
+  --z-floating: 90;
+  --z-header: 100;
+  --z-drawer: 160;
+  --z-menu: 170;
+  --z-skip-link: 200;
+
+  /* 觸控目標下限：桌機根字級會縮到 14px，不能用 rem */
+  --min-tap: 44px;
+
   /* Motion */
   --duration-hover: 150ms;
+  --duration-panel: 300ms;
   --duration-hint-fade: 300ms;
   --min-hero-logo-mobile: 120px;
   --min-hero-logo-desktop: 160px;
@@ -79,10 +105,5 @@
 }
 
 @media (min-width: 1024px) {
-  /* Tablet & mobile：< 64rem 使用手機版選單 */
-  :root { --header-height: 5.5rem; }
-}
-
-@media (min-width: 1024px) {
-  :root { --viewport-gutter: clamp(1rem, 3svh, 2.5rem); }
+  :root { --header-height: 5.5rem; --viewport-gutter: clamp(1rem, 3svh, 2.5rem); }
 }

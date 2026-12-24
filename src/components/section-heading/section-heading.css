@@ -1,6 +1,6 @@
 /* 區塊標題：英文花體＋中文標題 */
 
-.section-heading { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.section-heading { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; text-align: center; }
 .section-heading__en {
   font-family: var(--font-display); font-weight: var(--weight-heading);
   color: var(--color-accent);
@@ -8,21 +8,17 @@
 .section-heading__en--burgundy { color: var(--color-burgundy); }
 .section-heading__zh {
   font-weight: 400;
-  letter-spacing: 1.775rem; margin-right: -1.775rem; /* 抵銷最後一字的字距，讓文字置中 */
+  letter-spacing: 0.25rem; margin-right: -0.25rem; /* 抵銷最後一字的字距，讓文字置中 */
   color: var(--color-ink);
 }
 .section-heading--light .section-heading__en,
 .section-heading--light .section-heading__zh { color: var(--color-white); }
 .section-heading__zh--rose { color: var(--color-rose-paper) !important; }
 
-/* 僅手機與平板（桌機無法一次覆寫） */
-@media (max-width: 1023px) {
-  .section-heading { gap: 0.25rem !important; }
-  .section-heading__zh { letter-spacing: 0.25rem; margin-right: -0.25rem; }
-}
 .section-heading__en { font-size: 2rem; line-height: 1.25; }
 .section-heading__zh { font-size: 1.25rem; line-height: 1.5; }
 @media (min-width: 1024px) {
+  .section-heading { gap: normal; } /* 需要間距的區塊在各頁 CSS 設定 */
   .section-heading__en { font-size: 4.5rem; line-height: 5.625rem; }
-  .section-heading__zh { font-size: 2.5rem; line-height: 3.5rem; }
+  .section-heading__zh { font-size: 2.5rem; line-height: 3.5rem; letter-spacing: 1.775rem; margin-right: -1.775rem; }
 }

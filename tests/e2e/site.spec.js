@@ -42,6 +42,7 @@ test('shop through payment', async ({ page: p }) => {
   // 點擊與之競速而逾時。這裡只測購物流程，3D 由 showcase.spec.js 涵蓋
   await p.route(/\/viewer\.html/, (r) => r.abort());
   await p.goto('pages/shop/product-lazy-day.html');
+  await p.click('.purchase-trigger');
   await p.click('.add-to-cart');
   await expect(p.locator('[data-cart-badge]').first()).toHaveText('1');
   await p.reload();

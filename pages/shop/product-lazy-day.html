@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="../../src/components/site-footer/site-footer.css">
   <link rel="stylesheet" href="../../src/views/shop/shared.css">
   <link rel="stylesheet" href="../../src/views/shop/product.css">
+  <link rel="stylesheet" href="../../src/views/shop/purchase.css">
   <link rel="stylesheet" href="../../src/components/cart-drawer/cart-drawer.css">
   <!-- @head -->
 </head>
@@ -30,7 +31,6 @@
       <li><a href="#scent-notes" data-label="香調旅程" aria-label="香調旅程"><span class="section-nav__dot"></span></a></li>
       <li><a href="#product-showcase" data-label="3D 香水展示" aria-label="3D 香水展示"><span class="section-nav__dot"></span></a></li>
       <li><a href="#fragrance-profile" data-label="香氣檔案" aria-label="香氣檔案"><span class="section-nav__dot"></span></a></li>
-      <li><a href="#buy" data-label="商品選購" aria-label="商品選購"><span class="section-nav__dot"></span></a></li>
       <li><a href="#fragrance-guide" data-label="使用與購買須知" aria-label="使用與購買須知"><span class="section-nav__dot"></span></a></li>
       <li><a href="#reviews" data-label="顧客評論" aria-label="顧客評論"><span class="section-nav__dot"></span></a></li>
     </ul>
@@ -45,7 +45,6 @@
           <p class="product-hero-en" lang="en">Lazy in the day time</p>
           <h1 class="product-hero-zh" id="product-hero-title">白日慵懶</h1>
         </hgroup>
-        <a class="button button--primary product-hero-cta" href="#buy" data-buy-link>立即選購</a>
       </div>
       <a class="scroll-hint scroll-hint--down" href="#brand-film">
         <span class="scroll-hint-text" lang="en">Scroll Down</span>
@@ -241,90 +240,6 @@
       </ol>
     </section>
 
-    <!-- ===== 05 商品選購 ===== -->
-    <section class="fragrance-product" id="buy" aria-labelledby="product-title">
-      <div class="product-content">
-        <div class="product-gallery" data-gallery>
-          <div class="product-image">
-            <picture data-gallery-main-picture><source type="image/avif" data-gallery-main-source><img src="../../assets/images/shop/lazy-day-hero-v3.webp" alt="白日慵懶香水正面瓶身與金色瓶蓋" width="536" height="776" data-gallery-main loading="lazy" decoding="async"></picture>
-          </div>
-          <ul class="product-thumbnails" aria-label="商品圖片">
-            <li>
-              <button class="product-thumb is-current" type="button" aria-label="第 1 張：正面" aria-current="true"
-                data-gallery-thumb data-src="../../assets/images/shop/lazy-day-hero-v3.webp" data-alt="白日慵懶香水正面瓶身與金色瓶蓋">
-                <img src="../../assets/images/shop/lazy-day-hero-v3.webp" alt="白日慵懶香水正面縮圖" width="536" height="776" loading="lazy" decoding="async">
-              </button>
-            </li>
-            <li>
-              <button class="product-thumb" type="button" aria-label="第 2 張：微斜角度" aria-current="false"
-                data-gallery-thumb data-src="../../assets/images/shop/product-1.png" data-avif="../../assets/images/shop/product-1.avif" data-alt="白日慵懶香水，微斜角度：霧面瓶身與金色雕花瓶蓋">
-                <picture><source srcset="../../assets/images/shop/product-1.avif" type="image/avif"><img src="../../assets/images/shop/product-1.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
-              </button>
-            </li>
-            <li>
-              <button class="product-thumb" type="button" aria-label="第 3 張：斜側面" aria-current="false"
-                data-gallery-thumb data-src="../../assets/images/shop/product-2.png" data-avif="../../assets/images/shop/product-2.avif" data-alt="白日慵懶香水，斜側面角度，可見瓶身標籤">
-                <picture><source srcset="../../assets/images/shop/product-2.avif" type="image/avif"><img src="../../assets/images/shop/product-2.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
-              </button>
-            </li>
-            <li>
-              <button class="product-thumb" type="button" aria-label="第 4 張：側面" aria-current="false"
-                data-gallery-thumb data-src="../../assets/images/shop/product-3.png" data-avif="../../assets/images/shop/product-3.avif" data-alt="白日慵懶香水，側面角度，呈現瓶身厚度">
-                <picture><source srcset="../../assets/images/shop/product-3.avif" type="image/avif"><img src="../../assets/images/shop/product-3.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
-              </button>
-            </li>
-            <li>
-              <button class="product-thumb" type="button" aria-label="第 5 張：背面" aria-current="false"
-                data-gallery-thumb data-src="../../assets/images/shop/product-4.png" data-avif="../../assets/images/shop/product-4.avif" data-alt="白日慵懶香水，背面角度，透出淡杏色香水">
-                <picture><source srcset="../../assets/images/shop/product-4.avif" type="image/avif"><img src="../../assets/images/shop/product-4.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        <form class="product-details" data-product-form novalidate>
-          <hgroup class="product-heading">
-            <p class="product-heading__en" lang="en">Lazy in the day time</p>
-            <h2 class="product-heading__zh" id="product-title">白日慵懶</h2>
-          </hgroup>
-          <p class="product-price" aria-live="polite" aria-atomic="true">
-            <span class="product-price__amount" data-product-amount>{{price:lazy-day-50ml}}</span>
-          </p>
-          <div class="product-description">
-            <p class="product-tagline">白日的香水是夜晚的夢，幻化而成的</p>
-            <p class="product-text">以清新微涼的果香揭開序幕，交織柔美花香與細膩茶韻，<br class="desktop-br">最後沉浸於溫暖沉穩的木質氣息。<br class="desktop-br">從慵懶、迷惘到重新綻放，讓香氣陪伴你找回屬於自己的從容與自信。</p>
-          </div>
-          <div class="product-options">
-            <fieldset class="product-size">
-              <legend class="field-label">容量</legend>
-              <div class="size-options">
-                <label class="size-option">
-                  <input type="radio" name="variant" value="50ml" checked>
-                  <span>50 ml</span>
-                </label>
-                <label class="size-option">
-                  <input type="radio" name="variant" value="100ml">
-                  <span>100 ml</span>
-                </label>
-              </div>
-            </fieldset>
-            <div class="product-quantity">
-              <span class="field-label" id="product-qty-label">數量</span>
-              <div class="quantity-stepper" data-stepper role="group" aria-labelledby="product-qty-label" aria-describedby="product-qty-hint">
-                <button class="quantity-stepper__btn" type="button" data-step="-1" aria-label="減少數量">−</button>
-                <output class="quantity-stepper__value" data-qty aria-live="polite">1</output>
-                <button class="quantity-stepper__btn" type="button" data-step="1" aria-label="增加數量">+</button>
-              </div>
-              <p class="field-hint" id="product-qty-hint" data-qty-hint></p>
-            </div>
-          </div>
-          <div class="product-actions">
-            <button class="button button--primary add-to-cart" type="submit">加入購物車</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
     <!-- ===== 06 使用與購買須知 ===== -->
     <section class="fragrance-guide" id="fragrance-guide" aria-labelledby="guide-title">
       <hgroup class="shop-heading">
@@ -502,16 +417,104 @@
     </section>
   </main>
 
-  <!-- 加入購物車提示（aria-live） -->
-  <!-- 手機版固定購買列：滑過主視覺後出現，看到購買區或頁尾時隱藏 -->
-  <div class="buy-bar" data-buy-bar aria-hidden="true">
-    <div class="buy-bar__info">
-      <p class="buy-bar__name">白日慵懶</p>
-      <p class="buy-bar__price">{{price:lazy-day-50ml}} 起</p>
+  <button class="purchase-trigger" type="button" aria-haspopup="dialog" aria-label="立即選購">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M5 7h14l1.5 14h-17L5 7Z M8 10V6a4 4 0 0 1 8 0v4"/>
+    </svg>
+    <span>立即選購</span>
+  </button>
+  <dialog class="purchase-dialog" aria-labelledby="product-title">
+    <div class="purchase-header">
+      <hgroup class="product-heading">
+        <p class="product-heading__en" lang="en">Lazy in the day time</p>
+        <h2 class="product-heading__zh" id="product-title">白日慵懶</h2>
+      </hgroup>
+      <button class="purchase-close" type="button" aria-label="關閉選購" autofocus>×</button>
     </div>
-    <a class="button button--primary buy-bar__cta" href="#buy" data-buy-bar-cta data-buy-link tabindex="-1">選擇容量並購買</a>
-  </div>
+    <div class="purchase-scroll">
+      <form class="product-content" data-product-form novalidate>
+        <div class="purchase-story">
+          <div class="product-gallery" data-gallery>
+            <div class="product-image">
+              <picture><source type="image/avif" data-gallery-main-source><img src="../../assets/images/shop/lazy-day-hero-v3.webp" alt="白日慵懶香水正面瓶身與金色瓶蓋" width="536" height="776" data-gallery-main loading="lazy" decoding="async"></picture>
+            </div>
+            <ul class="product-thumbnails" aria-label="商品圖片">
+              <li>
+                <button class="product-thumb is-current" type="button" aria-label="第 1 張：正面" aria-current="true"
+                  data-gallery-thumb data-src="../../assets/images/shop/lazy-day-hero-v3.webp" data-alt="白日慵懶香水正面瓶身與金色瓶蓋">
+                  <img src="../../assets/images/shop/lazy-day-hero-v3.webp" alt="白日慵懶香水正面縮圖" width="536" height="776" loading="lazy" decoding="async">
+                </button>
+              </li>
+              <li>
+                <button class="product-thumb" type="button" aria-label="第 2 張：微斜角度" aria-current="false"
+                  data-gallery-thumb data-src="../../assets/images/shop/product-1.png" data-avif="../../assets/images/shop/product-1.avif" data-alt="白日慵懶香水，微斜角度：霧面瓶身與金色雕花瓶蓋">
+                  <picture><source srcset="../../assets/images/shop/product-1.avif" type="image/avif"><img src="../../assets/images/shop/product-1.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
+                </button>
+              </li>
+              <li>
+                <button class="product-thumb" type="button" aria-label="第 3 張：斜側面" aria-current="false"
+                  data-gallery-thumb data-src="../../assets/images/shop/product-2.png" data-avif="../../assets/images/shop/product-2.avif" data-alt="白日慵懶香水，斜側面角度，可見瓶身標籤">
+                  <picture><source srcset="../../assets/images/shop/product-2.avif" type="image/avif"><img src="../../assets/images/shop/product-2.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
+                </button>
+              </li>
+              <li>
+                <button class="product-thumb" type="button" aria-label="第 4 張：側面" aria-current="false"
+                  data-gallery-thumb data-src="../../assets/images/shop/product-3.png" data-avif="../../assets/images/shop/product-3.avif" data-alt="白日慵懶香水，側面角度，呈現瓶身厚度">
+                  <picture><source srcset="../../assets/images/shop/product-3.avif" type="image/avif"><img src="../../assets/images/shop/product-3.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
+                </button>
+              </li>
+              <li>
+                <button class="product-thumb" type="button" aria-label="第 5 張：背面" aria-current="false"
+                  data-gallery-thumb data-src="../../assets/images/shop/product-4.png" data-avif="../../assets/images/shop/product-4.avif" data-alt="白日慵懶香水，背面角度，透出淡杏色香水">
+                  <picture><source srcset="../../assets/images/shop/product-4.avif" type="image/avif"><img src="../../assets/images/shop/product-4.png" alt="" width="601" height="580" loading="lazy" decoding="async"></picture>
+                </button>
+              </li>
+            </ul>
+          </div>
 
+          <div class="product-details">
+            <p class="product-price" aria-live="polite" aria-atomic="true">
+              <span class="field-label">價格</span>
+              <span class="product-price__amount" data-product-amount>{{price:lazy-day-50ml}}</span>
+            </p>
+            <div class="product-description">
+              <p class="product-tagline">白日的香水是夜晚的夢，幻化而成的</p>
+              <p class="product-text">以清新微涼的果香揭開序幕，交織柔美花香與細膩茶韻，最後沉浸於溫暖沉穩的木質氣息。從慵懶、迷惘到重新綻放，讓香氣陪伴你找回屬於自己的從容與自信。</p>
+            </div>
+          </div>
+        </div>
+        <div class="purchase-controls">
+          <div class="product-options">
+            <fieldset class="product-size">
+              <legend class="field-label">容量</legend>
+              <div class="size-options">
+                <label class="size-option">
+                  <input type="radio" name="variant" value="50ml" checked>
+                  <span>50 ml</span>
+                </label>
+                <label class="size-option">
+                  <input type="radio" name="variant" value="100ml">
+                  <span>100 ml</span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="product-quantity">
+              <span class="field-label" id="product-qty-label">數量</span>
+              <div class="quantity-stepper" data-stepper role="group" aria-labelledby="product-qty-label" aria-describedby="product-qty-hint">
+                <button class="quantity-stepper__btn" type="button" data-step="-1" aria-label="減少數量">−</button>
+                <output class="quantity-stepper__value" data-qty aria-live="polite">1</output>
+                <button class="quantity-stepper__btn" type="button" data-step="1" aria-label="增加數量">+</button>
+              </div>
+            </div>
+          </div>
+          <p class="field-hint" id="product-qty-hint" role="status" data-qty-hint></p>
+          <div class="product-actions">
+            <button class="button button--primary add-to-cart" type="submit">加入購物車</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
   <!-- ===== Footer（自 index.html 複製） ===== -->
   <!-- @footer -->
 
@@ -520,6 +523,7 @@
   <script src="../../src/components/quantity-stepper/quantity-stepper.js"></script>
   <script src="../../src/components/site-header/site-header.js"></script>
   <script src="../../src/components/cart-drawer/cart-drawer.js"></script>
+  <script src="../../src/views/shop/purchase.js"></script>
   <script src="../../src/views/shop/product.js"></script>
 </body>
 </html>

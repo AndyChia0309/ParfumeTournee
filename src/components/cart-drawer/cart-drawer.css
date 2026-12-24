@@ -1,8 +1,8 @@
 /* 側邊購物車：由右側滑出的面板（標記由 cart-drawer.js 補上） */
 .cart-drawer-root {
-  --shop-surface: #fcf9f5;
-  --shop-hairline: #d8c8bc;
-  --shop-field-border: #8c776c;
+  --shop-surface: var(--color-surface);
+  --shop-hairline: var(--color-hairline);
+  --shop-field-border: var(--color-field-border);
 }
 .cart-drawer-root[hidden], .cart-drawer-root [hidden] { display: none !important; } /* 全站通用：不依賴各頁的 [hidden] 規則 */
 
@@ -57,11 +57,11 @@
 .cart-drawer .size-option input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; }
 
 /* 側邊購物車（Cart / Drawer）：遮罩淡入、面板由右滑入 300ms */
-.cart-drawer-root { position: fixed; inset: 0; z-index: 160; }
+.cart-drawer-root { position: fixed; inset: 0; z-index: var(--z-drawer); }
 .cart-drawer-backdrop {
   position: absolute; inset: 0;
-  background: rgba(54, 41, 38, 0.4);
-  opacity: 0; transition: opacity 0.3s var(--easing-standard);
+  background: var(--color-scrim);
+  opacity: 0; transition: opacity var(--duration-panel) var(--easing-standard);
 }
 .cart-drawer {
   position: absolute; top: 0; right: 0; bottom: 0;
@@ -69,7 +69,7 @@
   width: min(38.75rem, 100vw); height: 100dvh;
   background: var(--shop-surface);
   transform: translateX(100%);
-  transition: transform 0.3s var(--easing-standard);
+  transition: transform var(--duration-panel) var(--easing-standard);
 }
 .cart-drawer-root.is-open .cart-drawer-backdrop { opacity: 1; }
 .cart-drawer-root.is-open .cart-drawer { transform: none; }
@@ -78,7 +78,7 @@
 .cart-drawer__overline { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
 .cart-drawer__title { font-size: 1.5rem; line-height: 2.25rem; font-weight: 600; color: var(--color-ink); }
 .cart-drawer__close {
-  flex-shrink: 0; width: 2.75rem; height: 2.75rem; margin-right: -0.25rem;
+  flex-shrink: 0; width: var(--min-tap); height: var(--min-tap); margin-right: -0.25rem;
   border-radius: var(--radius-full);
   display: flex; align-items: center; justify-content: center;
   color: var(--color-secondary);
@@ -137,10 +137,9 @@
 .cart-drawer__empty-text { margin-top: 5.25rem; font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
 .cart-drawer__shop { width: 100%; margin-top: auto; margin-bottom: 2.75rem; }
 /* 開啟時鎖住背景捲動。捲軸消失會讓整頁變寬、重新排版而閃一下，
-   所以用等寬的 padding 補回（寬度由 cart-drawer.js 量測後寫入），固定定位的頁首與購買列一起補 */
+   所以用等寬的 padding 補回（寬度由 cart-drawer.js 量測後寫入），固定定位的頁首一起補 */
 html.has-cart-drawer { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
-html.has-cart-drawer .site-header,
-html.has-cart-drawer .buy-bar { right: var(--scrollbar-compensation, 0px); }
+html.has-cart-drawer .site-header { right: var(--scrollbar-compensation, 0px); }
 
 .cart-drawer { padding: 1.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
 .cart-drawer__footer { gap: 1rem; }
@@ -152,6 +151,15 @@ html.has-cart-drawer .buy-bar { right: var(--scrollbar-compensation, 0px); }
   .drawer-item__main { gap: 1.25rem; }
   .cart-drawer__shop { margin-bottom: 3.25rem; }
   .drawer-item__options { gap: 1.5rem 3.1875rem; }
+}
+
+/* 矮視窗讓清單與結帳區一起捲動，避免固定頁尾擠掉商品。 */
+@media (max-height: 640px) {
+  .cart-drawer__main, .cart-drawer__empty { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .cart-drawer__body { flex: none; overflow: visible; }
+  .cart-drawer__empty { padding-top: 1rem; gap: 1rem; }
+  .cart-drawer__empty-text { margin-top: 0; }
+  .cart-drawer__shop { flex-shrink: 0; margin-bottom: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

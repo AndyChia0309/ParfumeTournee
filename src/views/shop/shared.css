@@ -1,12 +1,11 @@
 /* 購物共用：區塊標題、欄位、數量、勾選框 */
 
 .shop-page {
-  --shop-surface: #fcf9f5;
-  --shop-hairline: #d8c8bc;
-  --shop-field-border: #8c776c;
+  --shop-surface: var(--color-surface);
+  --shop-hairline: var(--color-hairline);
+  --shop-field-border: var(--color-field-border);
   --shop-rose-dust: #873f4a;
   --shop-hero-bg: #faf9f7;
-  --shop-thumb-dim: rgba(227, 227, 227, 0.7);
 }
 
 /* 頁首：目前頁面、購物車徽章 */
@@ -23,7 +22,7 @@
 .cart-badge.is-bump { animation: badge-bump 0.4s var(--easing-standard); }
 @keyframes badge-bump { 50% { transform: scale(1.25); } }
 
-.desktop-br { display: inline; }
+.desktop-br { display: none; }
 
 /* picture 為 display:contents 時，<source> 不可成為 grid/flex 項目 */
 .shop-page picture > source { display: none; }
@@ -103,16 +102,13 @@
 /* 內頁 main：留出固定頁首 */
 .shop-main { display: block; }
 
-/* 僅手機與平板（桌機無法一次覆寫） */
-@media (max-width: 1023px) {
-  .desktop-br { display: none; }
-}
 .cart-badge { top: 0; right: -2px; }
 .shop-heading { gap: 0.25rem; }
 .shop-heading__en { font-size: 2rem; line-height: 1.25; }
 .shop-heading__zh { font-size: 1.25rem; line-height: 1.5; letter-spacing: 0.25rem; margin-right: -0.25rem; }
 .checkbox__box { margin-right: 0.75rem; }
 @media (min-width: 1024px) {
+  .desktop-br { display: inline; }
   .cart-badge { top: 2px; right: 0; }
   .shop-heading { gap: revert; }
   .shop-heading__en { font-size: clamp(2.25rem, 5svh, 4rem); line-height: 1.15; }

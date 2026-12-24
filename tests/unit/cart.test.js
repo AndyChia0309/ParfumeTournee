@@ -53,3 +53,9 @@ test('restores deferred items once', () => {
   cart.restoreLater();
   expect(cart.readCart()[0].qty).toBe(3);
 });
+test('購物車 id 撞到物件內建屬性時視為未知商品', () => {
+  const cart = load({ 'pt-cart': [{ id: 'constructor', qty: 1 }] });
+  expect(cart.readCart()).toEqual([
+    expect.objectContaining({ id: 'constructor', name: '商品', price: 0 }),
+  ]);
+});
