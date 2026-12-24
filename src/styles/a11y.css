@@ -12,7 +12,7 @@
   position: fixed;
   left: 1rem;
   top: -3.75rem;
-  z-index: 200;
+  z-index: var(--z-skip-link);
   padding: 0.5rem 1rem;
   background: var(--color-burgundy);
   color: var(--color-white);
@@ -51,6 +51,11 @@
 /* 手機點擊：取消雙擊縮放的等待，點下去立即反應（不影響兩指縮放） */
 :where(a, button, input, select, textarea, label, summary, [role="tab"]) {
   touch-action: manipulation;
+}
+
+/* 剛打開的彈窗與抽屜（site.js 的 PT.guardOpening）：點擊只落在容器本身 */
+.is-opening > * {
+  pointer-events: none;
 }
 
 /* 依 Figma 的手機斷行：桌機顯示標點（.sep-d），手機改為換行（.lb-m） */

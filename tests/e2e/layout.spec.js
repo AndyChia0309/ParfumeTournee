@@ -51,24 +51,30 @@ for (const [width, height] of [
       await expect(page.locator('.rotation-hint')).toBeVisible({
         timeout: 25000,
       });
-      await expect(page.locator('.buy-bar')).toBeVisible();
+      await expect(page.locator('.purchase-trigger')).toBeVisible();
       const hint = await box('.rotation-hint');
-      expect(hint.y + hint.height).toBeLessThan((await box('.buy-bar')).y);
+      expect(
+        (await box('.purchase-trigger')).y - hint.y - hint.height,
+      ).toBeGreaterThanOrEqual(8);
     }
     const bottle = await box('#product-showcase .product-hero-bottle');
     expect(bottle.height).toBeGreaterThanOrEqual(width >= 1024 ? 288 : 240);
     expect((await box('.view-controls')).y).toBeGreaterThanOrEqual(
       bottle.y + bottle.height,
     );
+    await page.click('.purchase-trigger');
     expect(
       await page
-        .locator('#buy .product-details')
+        .locator('.product-details')
         .evaluate((e) => e.scrollHeight - e.clientHeight),
     ).toBeLessThanOrEqual(1);
-    const buy = await box('#buy');
-    expect(buy.y + buy.height).toBeLessThanOrEqual(
-      (await box('#buy + *')).y + 0.5,
+    const buy = await box('.product-content');
+    const actions = await box('.add-to-cart');
+    expect(actions.y + actions.height).toBeLessThanOrEqual(
+      buy.y + buy.height + 1,
     );
+    await page.locator('.add-to-cart').click({ trial: true });
+    await expect(page.locator('.purchase-close')).toBeInViewport();
     for (const n of [1, 2, 3]) {
       await visit('pages/story/chapter-' + n + '.html');
       await page.locator('.chapter-action').click({ trial: true });

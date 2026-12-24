@@ -1,7 +1,7 @@
 /* 頁首：桌機導覽列、購物車徽章、手機版選單 */
 
 .site-header {
-  position: fixed; inset: 0 0 auto 0; z-index: 100;
+  position: fixed; inset: 0 0 auto 0; z-index: var(--z-header);
   pointer-events: none;
   transition: transform 0.35s var(--easing-standard);
 }
@@ -33,7 +33,7 @@
   pointer-events: none;
 }
 .header-brand-link { display: flex; align-items: center; }
-.header-brand-mark { width: 3rem; height: 1.9rem; object-fit: cover; }
+.header-brand-mark, .mobile-menu__brand img { width: 3rem; height: 1.9rem; object-fit: cover; }
 .primary-nav-list {
   flex: 1; display: flex; justify-content: center; gap: 3rem;
 }
@@ -100,7 +100,7 @@
 /* 手機版選單（Figma：Navigation / Mobile Menu）
    全螢幕、由右滑入 300ms；結構由 site-header.js 產生，並移到 <body> 底下 */
 .mobile-menu {
-  position: fixed; inset: 0; z-index: 170;
+  position: fixed; inset: 0; z-index: var(--z-menu);
   overflow-y: auto; overscroll-behavior: contain;
   background: var(--color-paper);
   transform: translateX(100%);
@@ -116,10 +116,10 @@
 }
 .mobile-menu__header {
   display: flex; align-items: center; justify-content: space-between;
-  height: 4.5rem; padding: 0 1rem 0 2rem; flex-shrink: 0;
+  /* 對齊頁首左右各 1rem、導覽邊框 1px 與膠囊內距。 */
+  height: 4.5rem; padding: 0 calc(1.5rem + 1px) 0 calc(2.25rem + 1px); flex-shrink: 0;
 }
 .mobile-menu__brand { display: flex; align-items: center; padding: 0.5rem 0; }
-.mobile-menu__brand img { width: 3rem; height: 1.875rem; }
 .mobile-menu__close {
   display: flex; align-items: center; justify-content: center;
   width: 2.75rem; height: 2.75rem; border-radius: var(--radius-full);
@@ -158,8 +158,7 @@
 
 /* 鎖住背景捲動，並用等寬 padding 補回消失的捲軸，避免整頁變寬閃一下（寬度由 site-header.js 寫入） */
 html.has-mobile-menu { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
-html.has-mobile-menu .site-header,
-html.has-mobile-menu .buy-bar { right: var(--scrollbar-compensation, 0px); }
+html.has-mobile-menu .site-header { right: var(--scrollbar-compensation, 0px); }
 
 @media (min-width: 1024px) {
   .mobile-menu { display: none !important; }

@@ -159,6 +159,7 @@ for (const failure of ['module', 'WebGL2']) {
     });
     await expect(section.getByRole('status')).toBeVisible();
     await expect(section.locator('.rotation-hint')).toBeHidden();
+    await expect(section.locator('.rotation-icon')).toBeHidden();
     await expect(section.locator('img')).toBeVisible();
     await expect(section.locator('iframe')).toHaveAttribute('inert', '');
     await expect(section.locator('.view-controls__angles')).toBeHidden();
@@ -300,6 +301,9 @@ for (const action of ['key', 'angle']) {
     await page.goto(url);
     const hint = page.locator('.rotation-hint');
     await expect(hint).toBeVisible({ timeout: 25000 });
+    const icon = page.locator('.rotation-icon');
+    await expect(icon).toBeVisible();
+    await expect(icon).toHaveCSS('pointer-events', 'none');
     await expect(hint).toHaveCSS('transition-duration', '0.3s');
     if (action === 'key')
       await page
@@ -309,6 +313,7 @@ for (const action of ['key', 'angle']) {
     else await page.locator('.view-controls [data-view]').last().click();
     await expect(hint).toHaveClass(/\bis-interacted\b/, { timeout: 30000 });
     await expect(hint).toHaveCSS('opacity', '0', { timeout: 60000 });
+    await expect(icon).toBeVisible();
   });
 }
 
@@ -324,10 +329,12 @@ test('AC-04 viewer timeout at 30 seconds', async ({ page }) => {
   const section = page.locator('#product-showcase');
   await expect(section.locator('iframe')).toHaveAttribute('src', /viewer/);
   await expect(section.locator('.rotation-hint')).toBeHidden();
+  await expect(section.locator('.rotation-icon')).toBeHidden();
   await expect(section.getByRole('status')).not.toContainText('靜態商品圖');
   await page.clock.fastForward(30000);
   await expect(section.getByRole('status')).toContainText('靜態商品圖');
   await expect(section.locator('.rotation-hint')).toBeHidden();
+  await expect(section.locator('.rotation-icon')).toBeHidden();
 });
 
 test('AC-03 pinch zoom and reload', async ({ page, browserName }) => {

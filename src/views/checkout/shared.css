@@ -102,20 +102,29 @@
 .form-field__label { font-size: 1rem; line-height: 1.5rem; font-weight: var(--weight-emphasis); color: var(--color-ink); padding-bottom: 0.1875rem; }
 .form-field__required { color: var(--color-accent); margin-left: 2px; }
 .form-field__control {
-  width: 100%; height: 3.375rem; padding: 0 1rem;
+  /* 不設 height：高度固定時瀏覽器會忽略 line-height，源流明體的 g、y 會被內層編輯框裁掉 */
+  width: 100%; min-height: 3.375rem; padding: 0.25rem 1rem;
   border: 1px solid var(--color-hairline); border-radius: var(--field-radius);
   background: var(--color-surface); color: var(--color-ink);
-  font: inherit; font-size: 1rem; line-height: 1.5rem;
+  font: 1rem/2 var(--font-zh);
   transition: border-color var(--duration-hover) var(--easing-standard), box-shadow var(--duration-hover) var(--easing-standard);
 }
 select.form-field__control {
   appearance: none; -webkit-appearance: none; padding-right: 2.75rem; cursor: pointer;
   background: var(--color-surface) url("../../../assets/icons/chevron-down.svg") right 1rem center / 0.75rem 0.75rem no-repeat;
 }
-.form-field__control::placeholder { color: var(--color-secondary); opacity: 1; }
+.form-field__control::placeholder { color: var(--color-secondary); opacity: 1; overflow: clip visible; } /* 提示文字自成一層，g、y 也會被裁 */
 .form-field__control:hover { border-color: #c4ad9d; }
 .form-field__control:focus { outline: none; border-color: var(--color-burgundy); box-shadow: inset 0 0 0 1px var(--color-burgundy); }
 .form-field__control[aria-invalid="true"] { border-color: var(--color-error); box-shadow: inset 0 0 0 1px var(--color-error); }
+/* 自動填入的底色帶 !important，只能用內陰影蓋掉；focus／錯誤框線也是內陰影，要疊在上層。不做漸變，避免藍底閃現 */
+.form-field__control:is(:-webkit-autofill, :autofill) {
+  -webkit-text-fill-color: var(--color-ink);
+  box-shadow: inset 0 0 0 100vmax var(--color-surface);
+  transition: none;
+}
+.form-field__control:is(:-webkit-autofill, :autofill):focus { box-shadow: inset 0 0 0 1px var(--color-burgundy), inset 0 0 0 100vmax var(--color-surface); }
+.form-field__control[aria-invalid="true"]:is(:-webkit-autofill, :autofill) { box-shadow: inset 0 0 0 1px var(--color-error), inset 0 0 0 100vmax var(--color-surface); }
 .form-field__control:disabled { background: #f0ebe6; color: #8a8a8a; border-color: #bdbdbd; cursor: not-allowed; }
 .form-field__hint { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
 .form-field__error { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; color: var(--color-error); }
