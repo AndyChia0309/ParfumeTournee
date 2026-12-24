@@ -15,7 +15,7 @@
 .footer-tagline { font-size: 1.5rem; line-height: 2.25rem; }
 .footer-brand-description { width: 15rem; padding-top: 0.625rem; font-size: 1.25rem; line-height: 2rem; }
 
-.footer-group { display: flex; flex-direction: column; gap: 1rem; padding-top: 2rem; width: 11.75rem; }
+.footer-group { display: flex; flex-direction: column; gap: 1rem; padding-top: 2rem; }
 .footer-columns .footer-group:nth-child(2), .footer-social { width: 12rem; }
 .footer-group-title { font-weight: 400; font-size: 1.5rem; line-height: 2.25rem; color: var(--color-white); white-space: nowrap; }
 .footer-links a {
@@ -43,10 +43,6 @@
 .footer-columns { display: flex; align-items: flex-start; gap: 1.5rem; width: 100%; }
 .footer-group { align-items: center; }
 .footer-columns .footer-group { flex: 1; padding-top: 0; }
-/* 僅手機與平板（桌機無法一次覆寫） */
-@media (max-width: 1023px) {
-  .footer-columns .footer-group { width: auto; }
-}
 .footer-links { width: fit-content; }
 .footer-social { width: 100%; padding-top: 0; }
 .footer-links--social { flex-direction: row; justify-content: center; align-items: center; gap: 1.5rem; width: 100%; }
@@ -57,7 +53,7 @@
   .footer-tagline { width: revert; white-space: nowrap; text-align: revert; }
   .footer-brand-description { height: revert; }
   .footer-columns { display: contents; align-items: revert; gap: revert; width: revert; }
-  .footer-group { align-items: revert; }
+  .footer-group { align-items: revert; width: 11.75rem; }
   .footer-columns .footer-group { flex: revert; padding-top: 2rem; }
   .footer-links { width: revert; }
   .footer-social { width: 12rem; padding-top: 2rem; }

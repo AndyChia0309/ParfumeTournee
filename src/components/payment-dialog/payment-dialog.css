@@ -53,12 +53,13 @@ html.pay-dialog-open { overflow: hidden; }
 .pay-field__label { font-size: 1rem; line-height: 1.5rem; font-weight: 600; color: var(--color-ink); }
 .pay-field__required { color: var(--color-accent); margin-left: 2px; }
 .pay-field__control {
-  width: 100%; height: 3.375rem; padding: 0 1rem;
+  /* 不設 height：高度固定時瀏覽器會忽略 line-height，源流明體的 g、y 會被內層編輯框裁掉 */
+  width: 100%; min-height: 3.375rem; padding: 0.25rem 1rem;
   border: 1px solid var(--pay-hairline); border-radius: var(--pay-radius);
   background: var(--color-surface); color: var(--color-ink);
-  font: inherit; font-size: 1rem; line-height: 1.5rem;
+  font: 1rem/2 var(--font-zh);
 }
-.pay-field__control::placeholder { color: var(--color-secondary); opacity: 1; }
+.pay-field__control::placeholder { color: var(--color-secondary); opacity: 1; overflow: clip visible; } /* 提示文字自成一層，g、y 也會被裁 */
 .pay-field__control:hover { border-color: #c4ad9d; }
 .pay-field__control:focus { outline: none; border-color: var(--color-burgundy); box-shadow: inset 0 0 0 1px var(--color-burgundy); }
 .pay-field__control[aria-invalid="true"] { border-color: var(--pay-error); box-shadow: inset 0 0 0 1px var(--pay-error); }
@@ -94,10 +95,6 @@ html.pay-dialog-open { overflow: hidden; }
 .pay-dialog__order { margin-top: 1.25rem; padding: 0.875rem 1rem; }
 .pay-dialog__order-total dd { font-size: 1.25rem; line-height: 2rem; }
 .pay-dialog__grid { gap: 1rem 0.75rem; margin-top: 1.25rem; }
-/* 僅手機與平板（桌機無法一次覆寫） */
-@media (max-width: 1023px) {
-  .pay-dialog__order, .pay-dialog__alert, .pay-dialog__test { margin-top: 1.25rem; }
-}
 .pay-dialog__actions { margin-top: 1.25rem; padding-top: 1.25rem; gap: 0.75rem; }
 /* 與結帳動作列一致：兩顆按鈕左右並排，主要按鈕在右 */
 .pay-button { flex: 1 1 0; min-width: 0; padding-inline: 0.75rem; }

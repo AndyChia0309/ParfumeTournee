@@ -81,11 +81,12 @@
 .discount-code__label { font-size: 1rem; line-height: normal; color: var(--color-secondary); }
 .discount-code__row { display: flex; gap: 0.9375rem; }
 .discount-code__input {
-  flex: 1; min-width: 0; height: 3.125rem; padding: 0 0.9375rem;
+  /* 不設 height：高度固定時瀏覽器會忽略 line-height，源流明體的 g、y 會被內層編輯框裁掉 */
+  flex: 1; min-width: 0; min-height: 3.125rem; padding: 0.25rem 0.9375rem;
   border: 1px solid var(--color-hairline); border-radius: 1rem; background: var(--color-paper);
-  font: inherit; font-size: 1rem; color: var(--color-ink);
+  font: 1rem/2 var(--font-zh); color: var(--color-ink);
 }
-.discount-code__input::placeholder { color: var(--color-secondary); opacity: 1; }
+.discount-code__input::placeholder { color: var(--color-secondary); opacity: 1; overflow: clip visible; } /* 提示文字自成一層，g、y 也會被裁 */
 .discount-code__input:focus { outline: none; border-color: var(--color-burgundy); box-shadow: inset 0 0 0 1px var(--color-burgundy); }
 .discount-code__input[aria-invalid="true"] { border-color: var(--color-error); box-shadow: inset 0 0 0 1px var(--color-error); }
 .discount-code__apply { width: 8.375rem; height: 3.125rem; letter-spacing: 0.8px; }

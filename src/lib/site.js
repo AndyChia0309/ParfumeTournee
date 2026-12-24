@@ -81,5 +81,12 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
 
-  window.PT = Object.assign(window.PT || {}, { url, page, isCurrent, PAGES, store, signIn, signInError, sortOrders, getUser, getOrders, formatPrice, esc });
+  /** 彈窗或抽屜剛打開時先不收點擊：連點的第二下會落在同位置新出現的按鈕或遮罩上。
+      500ms 是系統預設的連點間隔。鍵盤操作不受影響。 */
+  const guardOpening = (el) => {
+    el.classList.add('is-opening');
+    setTimeout(() => el.classList.remove('is-opening'), 500);
+  };
+
+  window.PT = Object.assign(window.PT || {}, { url, page, isCurrent, PAGES, store, signIn, signInError, sortOrders, getUser, getOrders, formatPrice, esc, guardOpening });
 })();

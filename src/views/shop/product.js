@@ -1,18 +1,14 @@
-/* 商品頁：3D 檢視器、選購、香調時間軸、評論輪播、區塊導覽、手機購買列 */
+/* 商品頁：3D 展示、香調時間軸、評論輪播與區塊導覽 */
 (() => {
   'use strict';
 
-  const {
-    CART_KEY, PRODUCTS, formatPrice, stockOf, readCart, writeCart, updateBadge
-  } = PT.cart;
-  const { createStepper } = PT;
-  const VARIANT_TO_ID = { '50ml': 'lazy-day-50ml', '100ml': 'lazy-day-100ml' };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const viewer = document.querySelector('.product-hero-bottle iframe');
   if (viewer) {
     const hint = document.querySelector('.view-controls__hint');
     const rotation = document.querySelector('.rotation-hint');
+    const icon = document.querySelector('.rotation-icon');
     function dismissRotation() {
       rotation.classList.add('is-interacted');
       rotation.setAttribute('aria-hidden', 'true');
@@ -23,7 +19,7 @@
     let statusObserver;
     function showFallback() {
       if (!viewer.inert) return;
-      rotation.hidden = true;
+      icon.hidden = rotation.hidden = true;
       hint.textContent = '無法載入 3D 展示，目前顯示靜態商品圖。請確認瀏覽器支援 WebGL 2 或重新整理頁面。';
       controls.forEach((element) => { element.hidden = true; });
     }
@@ -53,7 +49,9 @@
       let forward = null;
       let probeTop = 0;
       const stage = viewer.contentDocument.getElementById('stage');
-      rotation.hidden = !!pendingView;
+      icon.hidden = false;
+      rotation.hidden = false;
+      if (pendingView && pendingView !== 'front') dismissRotation();
       // 只在檢視器真的轉動或縮放後收起提示。直向捲頁會取消指標。
       const camera = () => viewerApi()?.cameraState();
       const pointers = new Map();
@@ -135,7 +133,7 @@
     angleButtons.forEach((button) => {
       button.addEventListener('click', () => {
         const api = viewerApi();
-        dismissRotation();
+        if (!viewer.inert && button.getAttribute('aria-pressed') !== 'true') dismissRotation();
         setPressed(button.dataset.view);
         if (api && api.ready && !viewer.hasAttribute('inert')) api.selectView(button.dataset.view);
         else { pendingView = button.dataset.view; loadViewer(); }
@@ -175,109 +173,6 @@
       viewerObserver.observe(viewer);
     }
   }
-
-  let drawerRefresh = () => {};
-  const initProductPage = () => {
-    /* 圖庫：點縮圖切換大圖 */
-    const gallery = document.querySelector('[data-gallery]');
-    if (gallery) {
-      const mainImg = gallery.querySelector('[data-gallery-main]');
-      const mainSource = gallery.querySelector('[data-gallery-main-source]');
-      const thumbs = [...gallery.querySelectorAll('[data-gallery-thumb]')];
-      const select = (thumb) => {
-        thumbs.forEach((t) => {
-          const current = t === thumb;
-          t.classList.toggle('is-current', current);
-          t.setAttribute('aria-current', String(current));
-        });
-        mainSource.srcset = thumb.dataset.avif;
-        mainImg.src = thumb.dataset.src;
-        mainImg.alt = thumb.dataset.alt;
-      };
-      thumbs.forEach((thumb, i) => {
-        thumb.addEventListener('click', () => select(thumb));
-        thumb.addEventListener('keydown', (e) => {
-          const dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-          if (!dir) return;
-          e.preventDefault();
-          const next = thumbs[(i + dir + thumbs.length) % thumbs.length];
-          next.focus();
-          select(next);
-        });
-      });
-    }
-
-    /* 選購表單：容量、數量、加入購物車 */
-    const form = document.querySelector('[data-product-form]');
-    if (form) {
-      const hint = form.querySelector('[data-qty-hint]');
-      const amount = form.querySelector('[data-product-amount]');
-      const currentId = () => VARIANT_TO_ID[form.querySelector('input[name="variant"]:checked').value];
-      const refreshPrice = () => {
-        const product = PRODUCTS[currentId()];
-        amount.textContent = formatPrice(product.price);
-      };
-      const inCart = (id) => (readCart().find((i) => i.id === id) || { qty: 0 }).qty;
-      const remaining = (id) => Math.max(0, stockOf(id) - inCart(id));
-      const setHint = (text) => {
-        hint.textContent = text;
-        hint.classList.toggle('is-visible', Boolean(text));
-      };
-      const stepper = createStepper(form.querySelector('[data-stepper]'), {
-        value: 1,
-        max: Math.max(1, remaining(currentId())),
-        onChange: () => setHint(''),
-        onLimit: (max) => setHint(`庫存不足：此容量目前最多可再加入 ${max} 件。`),
-      });
-      const refreshLimit = () => {
-        const left = remaining(currentId());
-        stepper.setMax(Math.max(1, left));
-        setHint(left === 0 ? '此容量已達購物車上限（每項最多 10 件），可到購物車調整數量。' : '');
-      };
-      form.addEventListener('change', (e) => {
-        if (e.target.name !== 'variant') return;
-        refreshPrice();
-        refreshLimit();
-      });
-      refreshPrice();
-      refreshLimit();
-      window.addEventListener('pageshow', (e) => {
-        if (e.persisted) refreshPrice();
-      });
-      drawerRefresh = refreshLimit;
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = currentId();
-        const product = PRODUCTS[id];
-        const left = remaining(id);
-        if (left === 0) {
-          setHint('此容量已達購物車上限（每項最多 10 件），可到購物車調整數量。');
-          return;
-        }
-        const qty = Math.min(stepper.value, left);
-        const cart = readCart();
-        const found = cart.find((i) => i.id === id);
-        if (found) found.qty += qty;
-        else cart.push({ id, name: product.name, variant: product.variant, price: product.price, qty, image: product.image });
-        if (!writeCart(cart)) {
-          setHint('目前無法儲存購物車（瀏覽器可能封鎖了儲存空間），請稍後再試。');
-          return;
-        }
-        stepper.set(1);
-        refreshLimit();
-        drawer.open(form.querySelector('.add-to-cart'), `已加入 ${product.name} ${product.variant} × ${qty}`);
-      });
-    }
-
-    drawer.onChange = () => drawerRefresh();
-    initAccordion();
-    initTimeline();
-    initReviews();
-  };
-
-  /* ---------- 側邊購物車（cart-drawer.js） ---------- */
-  const drawer = PT.cartDrawer || { onChange: null, open() {} };
 
   /* ---------- 手風琴（Product / Accordion） ---------- */
   const initAccordion = () => {
@@ -363,10 +258,9 @@
     update();
   };
 
-  /* ---------- 啟動（暫存商品已由 cart-drawer.js 合併回購物車） ---------- */
-  updateBadge();
-  window.addEventListener('storage', (e) => { if (e.key === CART_KEY) updateBadge(); });
-  initProductPage();
+  initAccordion();
+  initTimeline();
+  initReviews();
 })();
 
 /* ---------- 商品頁區塊導覽 ---------- */
@@ -403,53 +297,6 @@
   update();
 })();
 
-/* ---------- 前往購買區（主視覺「立即選購」、手機版固定購買列） ---------- */
-(() => {
-  const buy = document.getElementById('buy');
-  if (!buy) return;
-  // 點擊後捲到購買區，並把焦點移到容量選項，方便接著選擇
-  document.querySelectorAll('[data-buy-link]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      buy.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-      const first = buy.querySelector('input[name="variant"]:checked') || buy.querySelector('input, button');
-      if (first) first.focus({ preventScroll: true });
-      history.replaceState(null, '', '#buy');
-    });
-  });
-})();
-
-/* ---------- 手機版固定購買列 ---------- */
-(() => {
-  const bar = document.querySelector('[data-buy-bar]');
-  if (!bar || !('IntersectionObserver' in window)) return;
-  const cta = bar.querySelector('[data-buy-bar-cta]');
-  const watched = {
-    hero: document.querySelector('.product-hero'),
-    buy: document.getElementById('buy'),
-    footer: document.querySelector('.site-footer'),
-  };
-  const inView = { hero: true, buy: false, footer: false };
-  const update = () => {
-    const show = !inView.hero && !inView.buy && !inView.footer;
-    bar.classList.toggle('is-visible', show);
-    bar.setAttribute('aria-hidden', show ? 'false' : 'true');
-    cta.tabIndex = show ? 0 : -1;
-  };
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      const key = Object.keys(watched).find((k) => watched[k] === entry.target);
-      if (key) inView[key] = entry.isIntersecting;
-    });
-    update();
-  });
-  Object.values(watched).forEach((el) => el && io.observe(el));
-
-  /* ---------- 品牌影片：關閉下載 ----------
-     控制列的下載鈕由 controlslist="nodownload" 隱藏；這裡再關掉影片上的右鍵選單（另存影片） */
-  const film = document.querySelector('.film-video');
-  if (film) {
-    film.addEventListener('contextmenu', (e) => e.preventDefault());
-  }
-})();
+/* ---------- 品牌影片：關閉下載 ----------
+   控制列的下載鈕由 controlslist="nodownload" 隱藏；這裡再關掉影片上的右鍵選單（另存影片） */
+document.querySelector('.film-video')?.addEventListener('contextmenu', (e) => e.preventDefault());

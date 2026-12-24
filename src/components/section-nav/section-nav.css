@@ -1,7 +1,7 @@
 /* 左側區塊圓點導覽（首頁、商品頁） */
 
 .section-nav {
-  position: fixed; left: 1rem; top: 50%; z-index: 90;
+  position: fixed; left: 1rem; top: 50%; z-index: var(--z-floating);
   transform: translateY(-50%);
 }
 .section-nav-list a {

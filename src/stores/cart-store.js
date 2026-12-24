@@ -12,6 +12,7 @@
   const THUMB = 'assets/images/shop/lazy-day-thumb.webp';
 
   const PRODUCTS = {
+    __proto__: null, // 購物車資料的 id 來自 storage，不可對到 constructor 等內建屬性
     'lazy-day-50ml': {
       id: 'lazy-day-50ml',
       name: '白日慵懶',
@@ -72,7 +73,8 @@
       // 僅本分頁主動變更商品時失效，其他分頁的 storage 事件不會清除選品。
       try { sessionStorage.removeItem('pt-checkout-items'); } catch (err) { /* 儲存已停用 */ }
     }
-    updateBadge(cart);
+    // 存不進去時徽章維持原本的數量
+    updateBadge(ok ? cart : readCart());
     return ok;
   };
   const readUnselected = () => {

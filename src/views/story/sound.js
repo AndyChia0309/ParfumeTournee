@@ -1,11 +1,11 @@
 /* 配音（Web Audio）：跟著影片播，影片停在互動點時淡出；手勢帶動時跟著進度播；停點循環以交叉淡化接起來
    AudioContext 在頁面載入時先建立並解碼，使用者點擊時才恢復（瀏覽器規定）。
-   PT.story.createSound({ src, actor, endTime, article, sceneEl })；不支援或沒有配音時回傳 null */
+   PT.story.createSound({ src, actor, endTime, article })；不支援或沒有配音時回傳 null */
 (() => {
   window.PT.story = window.PT.story || {};
 
   // endTime：章節結尾影格的時間（秒），影片在結尾停住時讓最後的尾音自然播完
-  window.PT.story.createSound = ({ src, actor, endTime, article, sceneEl }) => {
+  window.PT.story.createSound = ({ src, actor, endTime, article }) => {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!src || !actor || !AC) return null;
     let ctx = null;
@@ -153,11 +153,7 @@
     };
     btn.addEventListener('click', () => { api.unlock(); api.setMuted(!muted); render(); });
     render();
-    // 手機／平板：放在頁首列右側；桌機：放進互動畫面右下角（視窗大小改變時跟著搬移）
-    const desktop = window.matchMedia('(min-width: 1024px)');
-    const place = () => (desktop.matches ? sceneEl.append(btn) : article.append(btn));
-    place();
-    if (desktop.addEventListener) desktop.addEventListener('change', place); else desktop.addListener(place);
+    article.querySelector('.chapter-tools').append(btn);
     return api;
   };
 })();

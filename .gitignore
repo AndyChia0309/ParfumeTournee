@@ -13,9 +13,6 @@ playwright-report/
 !/CONTRIBUTING.md
 !/專案開發規格.md
 /*.pdf
-!docs/adr/*.md
-!docs/specs/*/*.md
 
-# 報告只上傳已審查的規格紀錄，其餘留本機
-docs/reports/*
-!docs/reports/2026-12-21-jerry-technical-spec.md
+# 決策、規格與報告只留本機
+docs/

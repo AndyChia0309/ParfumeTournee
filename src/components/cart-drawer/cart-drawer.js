@@ -46,7 +46,7 @@
       <div class="cart-drawer__empty" data-drawer-empty hidden>
         <h3 class="cart-drawer__empty-title" id="cart-drawer-empty-title" tabindex="-1">購物車目前沒有商品</h3>
         <p class="cart-drawer__empty-text">從《白日慵懶》開始，尋找你的日常香氣。</p>
-        <a class="button button--primary button--lg cart-drawer__shop" href="${PT.page('product', '#buy')}" data-drawer-shop>前往選購</a>
+        <a class="button button--primary button--lg cart-drawer__shop" href="${PT.page('product', '#purchase')}" data-drawer-shop>前往選購</a>
       </div>
     </aside>
   </div>`;
@@ -93,8 +93,13 @@
       const item = cart.find((c) => c.id === id);
       if (!item) return;
       const message = fn(cart, item);
-      writeCart(cart.filter((c) => c.qty > 0));
+      const saved = writeCart(cart.filter((c) => c.qty > 0));
       render(focusSelector);
+      if (!saved) {
+        errorEl.hidden = false;
+        errorEl.textContent = '目前無法儲存購物車（瀏覽器可能封鎖了儲存空間），請稍後再試。';
+        return;
+      }
       changed();
       if (message) announce(message);
     };
@@ -278,9 +283,11 @@
     };
     const open = (from, message) => {
       opener = from || document.activeElement;
+      root.querySelector('#cart-drawer-title').textContent = message ? '已加入購物車' : '購物車';
       clearTimeout(closeTimer);
       render();
       root.hidden = false;
+      PT.guardOpening(root);
       // 鎖捲動前先量捲軸寬度，交給 CSS 補回，避免整頁變寬閃一下
       const html = document.documentElement;
       if (!html.classList.contains('has-cart-drawer')) {
@@ -303,13 +310,12 @@
     };
     root.querySelectorAll('[data-cart-drawer-close]').forEach((n) => n.addEventListener('click', close));
     root.querySelector('[data-drawer-shop]').addEventListener('click', (e) => {
-      // 已在商品頁：關閉面板並移到選購區；其他頁面照連結前往商品頁選購區
-      const buy = document.getElementById('buy');
-      if (!buy) return;
+      const trigger = document.querySelector('.purchase-trigger');
+      if (!trigger) return;
       e.preventDefault();
-      opener = buy.querySelector('input[name="variant"]:checked');
+      opener = trigger;
       close();
-      buy.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      trigger.click();
     });
 
     api.open = open;

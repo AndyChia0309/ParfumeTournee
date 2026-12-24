@@ -61,14 +61,22 @@ body:has(> .member-page) { background: var(--color-surface); }
   transition: border-color var(--duration-hover) var(--easing-standard), box-shadow var(--duration-hover) var(--easing-standard);
 }
 .form-field__input {
-  flex: 1; min-width: 0; height: 100%;
+  /* 不設 height：高度固定時瀏覽器會忽略 line-height，源流明體的 g、y 會被內層編輯框裁掉 */
+  flex: 1; min-width: 0; align-self: stretch;
   padding: 0 1rem;
   border: 0; border-radius: var(--field-radius);
   background: transparent;
-  font: inherit; font-size: 1rem; line-height: 1.5rem; color: var(--color-ink);
+  min-height: 2.75rem; padding-block: 0.25rem;
+  font: 1rem/2 var(--font-zh); color: var(--color-ink);
 }
-.form-field__input::placeholder { color: var(--color-secondary); opacity: 1; }
+.form-field__input::placeholder { color: var(--color-secondary); opacity: 1; overflow: clip visible; } /* 提示文字自成一層，g、y 也會被裁 */
 .form-field__input:focus { outline: none; }
+/* 自動填入的底色帶 !important，只能用內陰影蓋掉；四周裁掉 1px，露出外框的 focus／錯誤框線 */
+.form-field__input:is(:-webkit-autofill, :autofill) {
+  -webkit-text-fill-color: var(--color-ink);
+  box-shadow: inset 0 0 0 100vmax var(--field-bg);
+  clip-path: inset(1px round var(--field-radius));
+}
 .form-field__control:focus-within {
   border-color: var(--field-border-focus);
   box-shadow: inset 0 0 0 1px var(--field-border-focus); /* 視覺上 2px 框線 */
