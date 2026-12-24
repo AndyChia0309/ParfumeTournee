@@ -10,10 +10,10 @@
 | --- | --- |
 | 首頁 | 品牌故事、故事流程、角色介紹、線上互動入口、香水主視覺、關於我們 |
 | 線上互動 | 三章互動故事：去背角色影片、配音與點擊、搓動、拖曳等手勢互動 |
-| 選購香水 | 商品頁、3D 香水瓶檢視器（可拖曳旋轉、切換視角）、香調時間軸、顧客評論 |
+| 選購香水 | 商品頁、3D 香水瓶檢視器（360° 提示、可拖曳旋轉、切換視角）、香調時間軸、顧客評論 |
 | 購物車 | 側邊購物車、購物車頁（勾選、數量、禮物包裝） |
-| 結帳流程 | 填寫資料、選擇超商門市、確認訂單、付款彈窗、訂單成立 |
-| 會員中心 | 登入、註冊、重設密碼、訂單紀錄與明細、收件地址 |
+| 結帳流程 | 需登入後填寫資料、選擇超商門市、確認訂單、付款彈窗、訂單成立 |
+| 會員中心 | 登入、註冊、重設密碼、訂單紀錄與明細、桌機與手機補付、收件地址 |
 
 ### 三章互動故事
 
@@ -39,7 +39,7 @@
 index.html              首頁
 pages/                  其他頁面（story、shop、checkout、member）
 src/
-  styles/               全站基礎樣式：設計變數、重設樣式、無障礙
+  styles/               全站基礎樣式：設計變數、重設樣式、無障礙、login-notice.css 登入提示
   lib/                  共用工具（網站路徑、storage、格式化）
   stores/               購物車資料
   layouts/              每頁共用的字型與基礎樣式（base）、分享資訊（head）、跳到主要內容連結（skip）
@@ -66,14 +66,39 @@ npm run e2e
 npm run preview -- --host 127.0.0.1 --port 4173 --base=/ParfumeTournee/
 ```
 
-[本機預覽](http://127.0.0.1:4173/ParfumeTournee/) 使用 dist。E2E 本機使用 Google Chrome，CI 安裝 Chromium。要重拍兩種尺寸，可建立 .local 目錄並在預覽執行時跑 `node scripts/screens.mjs after http://127.0.0.1:4173/ParfumeTournee/`。截圖測試阻擋外部字型，使用減少動態設定。
+[本機預覽](http://127.0.0.1:4173/ParfumeTournee/) 使用 dist。E2E 本機跑 Chromium（Google Chrome）與 WebKit，CI 只跑 Chromium。要重拍兩種尺寸，可建立 .local 目錄並在預覽執行時跑 `node scripts/screens.mjs after http://127.0.0.1:4173/ParfumeTournee/`。截圖測試阻擋外部字型，使用減少動態設定。
 
 ## 開發說明
 
-- 15 個入口維持原網址。頁面內的 `<!-- @header -->` 等標記由 scripts/render.mjs 的 `partials` 白名單對應到 src/layouts、src/components、src/views/<組>/partials 的模板，並產生相對路徑、導覽狀態、結帳變體與分享資訊。新增標記時要登記白名單，check 會擋下未登記的標記與被複製進 dist 的模板。新增入口時更新檢查數量和描述。詳見 [ADR 001](docs/adr/001-static-pages.md)。
-- site.js 提供 PT 路徑和儲存工具。購物車沿用 pt-cart 商品 ID。會員、門市、付款、優惠和重設皆為前端示範，請只用測試資料。故事由各章資料與 player.js 控制。
+參閱 [專案開發規格](專案開發規格.md)。
+
+- 15 個入口維持原網址。頁面內的 `<!-- @header -->` 等標記由 scripts/render.mjs 的 `partials` 白名單對應到 src/layouts、src/components、src/views/<組>/partials 的模板，並產生相對路徑、導覽狀態、結帳變體與分享資訊。新增標記時要登記白名單，check 會擋下未登記的標記與被複製進 dist 的模板。新增入口時更新檢查數量和描述。
+- site.js 提供 PT 路徑和儲存工具，PT.signIn 統一登入，PT.sortOrders 保留同日訂單順序。結帳以 sessionStorage 的 pt-checkout-items 保存本分頁選品快照。購物車沿用 pt-cart 商品 ID。會員、門市、付款、優惠和重設皆為前端示範，請只用測試資料。故事由各章資料與 player.js 控制。
 - MonteCarlo 採用 vendors/fonts/montecarlo 內附 OFL 字型。中文採用本機源流明體、Google Fonts 的 Noto Serif TC 或系統襯線字，未散布額外中文字型。
 - 一般 CI 做檢查，Pages 工作流程只接受手動觸發，發佈對象為 dist。切換網站網址時同步調整 scripts/render.mjs 的 site 與預覽路徑。
+
+### 購物資料流
+
+```mermaid
+flowchart TD
+    cart["購物車（localStorage：pt-cart）"]
+    snapshot["結帳快照（sessionStorage：pt-checkout-items）"]
+    info["填寫／確認（sessionStorage：pt-checkout-info）"]
+    order["建立訂單：待付款（pt-orders／pt-checkout-order）"]
+    paid["付款成功：處理中／已付款（更新 pt-orders、扣已購數量、清草稿）"]
+    member["會員中心（讀取 pt-orders、待付款可補付）"]
+
+    cart -->|勾選前往結帳| snapshot
+    snapshot -->|填寫資料| info
+    info -->|確認送出| order
+    order -->|完成付款| paid
+    order -->|查詢或待付款補付| member
+    member -->|補付成功| paid
+```
+
+- **`localStorage`（跨分頁持久）**：`pt-cart` 與 `pt-orders` 在關閉分頁或重新整理後仍會保留；會員中心會讀取 `pt-orders` 並跨分頁同步，待付款訂單也能在此補付。
+- **`sessionStorage`（僅限本分頁）**：`pt-checkout-items`、`pt-checkout-info` 與 `pt-checkout-order` 只保留在當下結帳分頁；付款成功且符合本分頁草稿時，會清除草稿並從 `pt-cart` 扣除已購數量（付款失敗或取消則維持「待付款」）。
+- **為什麼多一層快照**：購物車可只勾選部分商品結帳，先將本次選品寫入 `pt-checkout-items`，即使在別的分頁改動購物車，也不會誤結未勾選的商品。
 
 ## 開發流程
 
