@@ -23,7 +23,7 @@
 .product-quantity { display: flex; flex-direction: column; }
 
 .purchase-trigger {
-  position: fixed; z-index: var(--z-floating); right: calc(1rem + var(--scrollbar-compensation, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom));
+  position: fixed; z-index: var(--z-floating); right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom));
   display: flex; gap: .625rem; align-items: center; justify-content: center;
   min-width: 52px; min-height: 52px; border-radius: var(--radius-full);
   border: 1px solid var(--color-on-burgundy); font-size: 1rem;
@@ -38,6 +38,8 @@
    不用 scrollbar-gutter：保留的那一條會讓彈窗偏左，點擊也傳不到遮罩 */
 html:has(.purchase-dialog[open]) { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
 html:has(.purchase-dialog[open]) .site-header { right: var(--scrollbar-compensation, 0px); }
+/* 只在鎖捲動時補償：close 事件晚一步才清掉變數，若一律套用，彈窗關閉瞬間按鈕會偏左 */
+html:is(.has-cart-drawer, .has-mobile-menu, :has(.purchase-dialog[open])) .purchase-trigger { margin-right: var(--scrollbar-compensation, 0px); }
 .purchase-dialog {
   margin: auto; padding: 0; border: 0; border-radius: 1.5rem;
   width: min(66rem, 94vw); max-width: calc(100vw - 2rem); overflow: hidden;
@@ -150,6 +152,6 @@ html:has(.purchase-dialog[open]) .site-header { right: var(--scrollbar-compensat
   .purchase-scroll { padding: 4rem 4.75rem 4rem 3rem; }
   .product-content { column-gap: 3rem; }
   .product-price { padding-bottom: 0; border-bottom: 0; }
-  .purchase-trigger { right: calc(2rem + var(--scrollbar-compensation, 0px)); bottom: 2rem; padding-inline: 1.5rem; }
+  .purchase-trigger { right: 2rem; bottom: 2rem; padding-inline: 1.5rem; }
   .purchase-trigger span { display: inline; }
 }
