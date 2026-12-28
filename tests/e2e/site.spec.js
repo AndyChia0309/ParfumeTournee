@@ -1,6 +1,7 @@
 import { measureField } from './ux-helpers.js';
 import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('pt-intro-seen', '1'));
   await page.route('https://**', (r) => r.abort());
 });
 test('mobile keyboard and reveal', async ({ page: p, browserName }) => {

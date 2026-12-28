@@ -1,0 +1,132 @@
+html:has(.intro[open]) {
+  overflow: hidden;
+}
+
+/* 窄螢幕下避免背景內容的次像素溢位擴大捲動範圍。 */
+body:has(.intro[open]) {
+  overflow-x: clip;
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-burgundy);
+  transition: opacity 500ms ease;
+}
+
+.intro::backdrop {
+  background: transparent;
+}
+
+/* 片尾才換底色：海報載入前仍需酒紅底襯托淺色文字，也避免先閃一次亮底。 */
+.intro.ending {
+  background: var(--color-surface);
+}
+
+.intro.closing {
+  opacity: 0;
+}
+
+/* 同一個 16:9 cover 座標系，按鈕跟隨首幀的卡片邊緣。 */
+.intro-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, 177.778vh);
+  width: max(100vw, 177.778dvh);
+  aspect-ratio: 16 / 9;
+}
+
+.intro video,
+.intro img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.intro-open {
+  position: absolute;
+  left: 38%;
+  top: 30.3%;
+  width: 24.4%;
+  height: 26%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--color-on-burgundy);
+  transition: opacity 180ms;
+}
+
+.intro-open span {
+  position: absolute;
+  bottom: 108%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: clamp(1.6rem, 4.6vmin, 3.5rem)/1.25 var(--font-display);
+  animation: intro-glow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes intro-glow {
+  from {
+    opacity: 0.82;
+    text-shadow: 0 0 4px currentColor;
+  }
+  to {
+    opacity: 1;
+    text-shadow: 0 0 12px currentColor;
+  }
+}
+
+.intro-open:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro p {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  transform: translateY(-50%);
+  margin: 0;
+  text-align: center;
+  color: var(--color-burgundy);
+  font: clamp(1.25rem, min(6.6vw, 5.2vh), 3.5rem)/2 var(--font-zh);
+  letter-spacing: 0.14em;
+}
+
+.intro-skip {
+  position: absolute;
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-full);
+  border: 1px solid currentColor;
+  color: var(--color-on-burgundy);
+  background: var(--color-burgundy);
+  font: 1rem/1.5 var(--font-zh);
+}
+
+.intro button {
+  cursor: pointer;
+}
+
+.intro button:focus-visible {
+  outline: 3px solid var(--color-on-burgundy);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 8px var(--color-burgundy);
+}
