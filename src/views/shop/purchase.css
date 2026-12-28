@@ -55,11 +55,14 @@ html:is(.has-cart-drawer, .has-mobile-menu, :has(.purchase-dialog[open])) .purch
 }
 .purchase-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .purchase-close {
-  flex-shrink: 0;
-  width: var(--min-tap); height: var(--min-tap); font-size: 1.5rem; border-radius: 50%;
-  background: var(--color-paper); border: 1px solid var(--shop-hairline);
+  flex-shrink: 0; width: var(--min-tap); height: var(--min-tap);
+  border-radius: var(--radius-full);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-secondary);
+  transition: background-color var(--duration-hover) var(--easing-standard);
 }
-.purchase-close:hover { background: var(--color-rose-paper); }
+.purchase-close svg { width: 1.25rem; height: 1.25rem; }
+.purchase-close:hover { background: var(--color-rose-paper); color: var(--color-burgundy); }
 @media (prefers-reduced-motion: no-preference) {
   .purchase-dialog[open] { animation: purchase-in var(--duration-hover) var(--easing-standard); }
 }
