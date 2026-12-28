@@ -80,7 +80,6 @@ html:has(.purchase-dialog[open]) .site-header { right: var(--scrollbar-compensat
   background: radial-gradient(var(--color-surface), var(--color-paper));
 }
 .product-image { position: relative; flex: 1; min-height: clamp(12rem, 34svh, 28rem); }
-.product-gallery img { mix-blend-mode: multiply; }
 .product-image img { position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain; }
 .product-thumbnails { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
 .product-thumb { display: block; width: 100%; min-width: 0; height: 4rem; border-radius: .625rem; padding: .25rem; }
