@@ -623,6 +623,11 @@ for (const [name, options, path, ratio] of [
         await expect(
           page.locator('#product-showcase iframe'),
         ).not.toHaveAttribute('inert', '', { timeout: 25000 });
+      // 畫布在編譯著色器前就已放進頁面，此時仍是預設寬度 300；ready 在設好尺寸並畫完第一格後才成立
+      else
+        await page.waitForFunction(() => window.perfume?.ready, null, {
+          timeout: 25000,
+        });
       const canvas = (
         embedded ? page.frameLocator('#product-showcase iframe') : page
       ).locator('#stage canvas');
