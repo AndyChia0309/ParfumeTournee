@@ -309,20 +309,23 @@ for (const [width, height] of [
       // WebKit 的 fonts.ready 要等頁面載完，這裡 iframe 還沒放行
       await document.fonts.load('2rem MonteCarlo');
     });
+    // 以展示區為基準：進頁的平滑捲動可能還沒停，相對視窗的位置會跟著變
     const rects = () =>
-      section.evaluate((el) =>
-        [
+      section.evaluate((el) => {
+        const origin = el.getBoundingClientRect();
+        return [
           '.shop-heading',
           '.product-hero-bottle',
+          'iframe',
           '.view-controls__angles',
           '.view-controls__help',
         ].map((selector) => {
           const { x, y, width, height } = el
             .querySelector(selector)
             .getBoundingClientRect();
-          return [x, y, width, height].map(Math.round);
-        }),
-      );
+          return [x - origin.x, y - origin.y, width, height].map(Math.round);
+        });
+      });
     const before = await rects();
     if (browserName === 'chromium')
       await page.evaluate(() => {
