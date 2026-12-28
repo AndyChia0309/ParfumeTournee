@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { render } from '../../scripts/render.mjs';
+import { pages, render } from '../../scripts/render.mjs';
 
 const page = vi.hoisted(() => ({ html: '' }));
 const home = 'index.html';
@@ -8,8 +8,15 @@ vi.mock('node:fs', async (importOriginal) => {
   const fs = await importOriginal();
   return {
     ...fs,
-    readFileSync: (path, ...args) =>
-      [home, cart].includes(path) ? page.html : fs.readFileSync(path, ...args),
+    // 模擬 Windows：globSync 回傳反斜線路徑，讀檔則兩種斜線都接受
+    globSync: (...args) =>
+      fs.globSync(...args).map((path) => path.replaceAll('/', '\\')),
+    readFileSync: (path, ...args) => {
+      const file = path.replaceAll('\\', '/');
+      return [home, cart].includes(file)
+        ? page.html
+        : fs.readFileSync(file, ...args);
+    },
   };
 });
 
@@ -127,4 +134,35 @@ test('preserve &lt; in keywords alongside the cart description', () => {
   const html = output(cart, keywords);
   expect(html).toContain(keywords);
   verify(html, '查看已選香水、調整數量與禮物包裝。');
+});
+
+test('Windows 的 globSync 結果統一成 /', () => {
+  expect(pages).toHaveLength(15);
+  expect(pages).toContain(cart);
+  expect(pages.filter((path) => path.includes('\\'))).toEqual([]);
+});
+
+test('反斜線路徑的購物車頁與 / 相同', () => {
+  page.html = '<title>購物車</title><!-- @head --><!-- @header -->';
+  const html = render('pages\\shop\\cart.html');
+  verify(html, '查看已選香水、調整數量與禮物包裝。');
+  expect(html).toContain(
+    'href="https://andychia0309.github.io/ParfumeTournee/pages/shop/cart.html"',
+  );
+  expect(html).toContain(
+    'class="is-section-active" href="../../pages/shop/product-lazy-day.html"',
+  );
+  expect(html).toContain(
+    'href="../../pages/shop/cart.html" aria-current="page"',
+  );
+  expect(html).toBe(render(cart));
+});
+
+// 分別涵蓋結帳步驟 step、會員 authEn 與故事章節 number
+test.each([
+  'pages/checkout/checkout.html',
+  'pages/member/login.html',
+  'pages/story/chapter-1.html',
+])('反斜線路徑的 %s 與 / 相同', (path) => {
+  expect(render(path.replaceAll('/', '\\'))).toBe(render(path));
 });

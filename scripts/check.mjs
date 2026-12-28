@@ -1,12 +1,19 @@
 import { readFileSync, globSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import assert from 'node:assert/strict';
-import { pages, partials, generated, marker, isTemplate } from './render.mjs';
+import {
+  pages,
+  partials,
+  generated,
+  marker,
+  isTemplate,
+  toPosix,
+} from './render.mjs';
 assert.equal(pages.length, 15);
 // 只允許原本 15 頁出現在 dist，模板 HTML 不得被複製出去
 assert.deepEqual(
   globSync('dist/**/*.html')
-    .map((p) => p.slice(5))
+    .map((p) => toPosix(p).slice(5))
     .sort(),
   [...pages].sort(),
 );
@@ -27,7 +34,7 @@ for (const dir of ['assets', 'src', 'vendors']) {
   for (const path of globSync(dir + '/**/*').filter(
     (p) => /\.[a-z0-9]+$/i.test(p) && !isTemplate(p),
   )) {
-    const alias = path.replace(
+    const alias = toPosix(path).replace(
       'member/colleen-portrait',
       'brand-story-illustration',
     );
