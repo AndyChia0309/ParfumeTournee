@@ -7,6 +7,7 @@ for (const [width, height] of [
   [1920, 1080],
   [1280, 720],
   [390, 844],
+  [768, 1024],
 ]) {
   test('AC-06–10 layout ' + width + 'x' + height, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -41,27 +42,85 @@ for (const [width, height] of [
       .getByText('開始互動')
       .click({ trial: true });
     await visit('pages/shop/product-lazy-day.html#product-showcase');
-    // 桌機閒置預載 3D 的首次繪製會占用主執行緒，等就緒再量測，行動版保留延遲載入。
-    if (width >= 1024) {
-      await expect(
-        page.locator('#product-showcase iframe'),
-      ).not.toHaveAttribute('inert', '', { timeout: 25000 });
-    }
-    if (width === 844 || width === 812) {
-      await expect(page.locator('.rotation-hint')).toBeVisible({
-        timeout: 25000,
-      });
-      await expect(page.locator('.purchase-trigger')).toBeVisible();
-      const hint = await box('.rotation-hint');
+    await expect(page.locator('#product-showcase iframe')).not.toHaveAttribute(
+      'inert',
+      '',
+      { timeout: 25000 },
+    );
+    // 手機橫式改為左瓶右按鈕，其他尺寸上下排列
+    const landscape = width < 1024 && height <= 540;
+    const icon = await box('.rotation-icon');
+    const angles = await box('.view-controls__angles');
+    const help = await box('.view-controls__help');
+    const text = await box('.view-controls__text--mouse');
+    expect(icon.x + icon.width).toBeLessThan(text.x);
+    expect(
+      Math.abs(icon.y + icon.height / 2 - text.y - text.height / 2),
+    ).toBeLessThan(1);
+    expect(help.x).toBeGreaterThanOrEqual(0);
+    expect(help.x + help.width).toBeLessThanOrEqual(width);
+    const fontSize = await page
+      .locator('.view-controls__text--mouse')
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(Math.abs(icon.height - fontSize)).toBeLessThanOrEqual(2);
+    const buttons = page.locator('.view-controls__angles button');
+    await expect(buttons).toHaveCount(6);
+    const first = await buttons.first().boundingBox();
+    for (const button of await buttons.all()) {
+      const rect = await button.boundingBox();
+      expect(rect.height).toBeGreaterThanOrEqual(47);
+      expect(rect.width).toBeGreaterThan(54);
       expect(
-        (await box('.purchase-trigger')).y - hint.y - hint.height,
-      ).toBeGreaterThanOrEqual(8);
+        await button.evaluate((el) =>
+          parseFloat(getComputedStyle(el).fontSize),
+        ),
+      ).toBeGreaterThanOrEqual(15);
+      expect(Math.abs(rect.width - first.width)).toBeLessThan(1);
+    }
+    expect(fontSize).toBeGreaterThanOrEqual(
+      width >= 768 && !landscape ? 15 : 14,
+    );
+    expect(angles.y + angles.height).toBeLessThan(help.y);
+    await expect(page.locator('.view-controls__text:visible')).toHaveText(
+      '拖曳旋轉 · Ctrl 或 ⌘ 加捲動縮放 · 方向鍵旋轉',
+    );
+    const contrast = await page
+      .locator('.view-controls__help')
+      .evaluate((el) => {
+        const luminance = (color) =>
+          color.match(/[0-9.]+/g).reduce((sum, channel, i) => {
+            const v = Number(channel) / 255;
+            return (
+              sum +
+              [0.2126, 0.7152, 0.0722][i] *
+                (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+            );
+          }, 0);
+        const background = getComputedStyle(
+          el.closest('section'),
+        ).backgroundColor;
+        return (
+          (luminance(background) + 0.05) /
+          (luminance(getComputedStyle(el).color) + 0.05)
+        );
+      });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    await expect(page.locator('.purchase-trigger')).toBeVisible();
+    for (const item of landscape
+      ? [angles]
+      : [angles, await box('#product-showcase iframe')]) {
+      expect(
+        Math.abs(item.x + item.width / 2 - help.x - help.width / 2),
+      ).toBeLessThan(1);
     }
     const bottle = await box('#product-showcase .product-hero-bottle');
     expect(bottle.height).toBeGreaterThanOrEqual(width >= 1024 ? 288 : 240);
-    expect((await box('.view-controls')).y).toBeGreaterThanOrEqual(
-      bottle.y + bottle.height,
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
     );
+    expect(help.y - angles.y - angles.height).toBeCloseTo(rem, 0);
+    if (landscape) expect(angles.x).toBeGreaterThan(bottle.x + bottle.width);
+    else expect(angles.y - bottle.y - bottle.height).toBeCloseTo(2.5 * rem, 0);
     await page.click('.purchase-trigger');
     expect(
       await page
@@ -87,3 +146,37 @@ for (const [width, height] of [
     }
   });
 }
+
+test('320px wraps the guidance beside the icon without clipping controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.route('https://**', (r) => r.abort());
+  await page.goto('pages/shop/product-lazy-day.html#product-showcase');
+  await expect(page.locator('#product-showcase iframe')).not.toHaveAttribute(
+    'inert',
+    '',
+    { timeout: 25000 },
+  );
+  const icon = await page.locator('.rotation-icon').boundingBox();
+  const text = await page.locator('.view-controls__text:visible').boundingBox();
+  expect(text.height).toBeGreaterThan(icon.height);
+  expect(icon.x + icon.width).toBeLessThan(text.x);
+  expect(
+    Math.abs(icon.y + icon.height / 2 - text.y - text.height / 2),
+  ).toBeLessThan(1);
+  for (const selector of ['.view-controls__angles', '.view-controls__help']) {
+    const rect = await page.locator(selector).boundingBox();
+    expect(rect.width).toBeLessThanOrEqual(320);
+    expect(Math.abs(rect.x + rect.width / 2 - 160)).toBeLessThan(1);
+  }
+  // 量實際文字而非外框，換行後圖文仍要整組置中
+  const right = await page
+    .locator('.view-controls__text:visible')
+    .evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return Math.max(...[...range.getClientRects()].map((r) => r.right));
+    });
+  expect(Math.abs((icon.x + right) / 2 - 160)).toBeLessThan(2);
+});

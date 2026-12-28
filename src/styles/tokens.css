@@ -77,6 +77,10 @@
   --content-max-width: 90rem;
   --header-height: 4.5rem;
   --radius-full: 62.4375rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-xl: 2.5rem;
 
   /* 固定層由低到高；結帳流程的底部列仍用 118–121 */
   --z-floating: 90;
@@ -91,7 +95,6 @@
   /* Motion */
   --duration-hover: 150ms;
   --duration-panel: 300ms;
-  --duration-hint-fade: 300ms;
   --min-hero-logo-mobile: 120px;
   --min-hero-logo-desktop: 160px;
   --min-chapter-frame-landscape: 240px;

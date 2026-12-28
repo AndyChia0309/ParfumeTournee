@@ -595,67 +595,117 @@
 .product-showcase { overflow-x: clip; }
 .product-showcase .product-hero-bottle > iframe { left: 50%; right: auto; width: 100vw; margin-left: -50vw; }
 
-/* 視角切換（Figma footer.view-controls）：說明、六個角度按鈕、操作提示 */
-.view-controls { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; width: 100%; max-width: 47.5rem; text-align: center; }
-.view-controls__hint { color: var(--color-secondary); }
-.view-controls__angles { display: flex; background: #fcfbf9; }
+/* 靜態圖依高度取景才會和 3D 重合；手機的瓶身框比圖略窄，contain 會讓圖小約 0.3% */
+.product-showcase .product-hero-bottle > img { object-fit: cover; }
+.product-showcase.is-ready .product-hero-bottle > img { visibility: hidden; }
+
+/* 載入提示：放在瓶底，不蓋住瓶身上的品牌與香水名 */
+.viewer-loading {
+  position: absolute; bottom: 5%; left: 50%; translate: -50% 0;
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-hairline); border-radius: var(--radius-full);
+  background: var(--color-surface); color: var(--color-ink);
+  font-size: 0.875rem; line-height: 1.5; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+}
+.product-showcase.is-loading .viewer-loading { opacity: 1; }
+.viewer-loading__ring {
+  width: 1em; height: 1em; border: 1px solid var(--color-hairline); border-top-color: var(--color-burgundy);
+  border-radius: 50%;
+}
+/* 3D 疊在靜態圖上淡入，靜態圖等淡入結束才隱藏 */
+@media (prefers-reduced-motion: no-preference) {
+  .product-showcase .product-hero-bottle > iframe, .viewer-loading { transition: opacity var(--duration-panel) linear; }
+  .product-showcase.is-ready .product-hero-bottle > img { transition: visibility 0s var(--duration-panel); }
+  .product-showcase.is-loading .viewer-loading__ring { animation: viewer-loading-spin 1.2s linear infinite; }
+}
+@keyframes viewer-loading-spin { to { rotate: 1turn; } }
+
+/* 扣掉容器本身的 gap，標題到瓶子的距離才和其他區塊一樣是 --section-heading-gap。
+   3D 畫布不透明又橫跨整個視窗，手機橫式時標題要疊在上面。 */
+.product-showcase .shop-heading { position: relative; z-index: 1; margin-bottom: calc(var(--section-heading-gap) - var(--space-xl)); }
+
+/* 視角切換（Figma footer.view-controls）：六個角度按鈕、圖文操作提示。
+   容器查詢讓提示依實際可用寬度決定是否換行，直式與橫式共用。 */
+.view-controls {
+  position: relative; z-index: 1; /* 3D 畫布橫跨整個視窗寬，手機橫式時會伸到按鈕底下 */
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-md);
+  width: 100%; max-width: 47.5rem; text-align: center; container-type: inline-size;
+}
+.view-controls__status { color: var(--color-secondary); font-size: 0.875rem; line-height: 1.375rem; }
+.view-controls__angles {
+  display: grid; grid-template-columns: repeat(6, minmax(var(--min-tap), 1fr));
+  width: min(100%, 22.5rem); padding: var(--space-xs);
+  border: 1px solid var(--color-hairline); border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
 .view-controls__angles button {
-  width: 3.375rem; height: 2.75rem; border-radius: var(--radius-full);
+  min-height: max(var(--min-tap), 3.125rem); padding: 0.5rem 0.375rem;
+  border-radius: var(--radius-full); font-size: 0.9375rem;
   line-height: 1.375rem; color: var(--color-ink);
   transition: background-color var(--duration-hover), color var(--duration-hover);
 }
-.view-controls__angles button[aria-pressed="false"]:hover { background: var(--color-rose-paper); }
-.view-controls__angles button[aria-pressed="true"] { background: var(--color-burgundy); color: #fff; }
-.view-controls__help { color: var(--color-secondary); }
+/* 全站按鈕滑過會上浮，在膠囊裡會和底框錯開 */
+.product-showcase .view-controls__angles button[data-view]:hover { translate: none; }
+.view-controls__angles button[aria-pressed="false"]:enabled:hover { background: var(--color-rose-paper); }
+.view-controls__angles button[aria-pressed="true"] { background: var(--color-burgundy); color: var(--color-white); }
+/* 3D 就緒前不能切換視角：膠囊退成底色，選取的圓形改為分隔線色 */
+.view-controls__angles button:disabled { color: var(--color-field-border); cursor: not-allowed; }
+.view-controls__angles button[aria-pressed="true"]:disabled { background: var(--color-hairline); color: var(--color-secondary); }
+.view-controls__help {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-sm); max-width: 100%;
+  color: var(--color-secondary); font-size: 0.875rem; line-height: 1.5;
+}
+/* 3D 就緒後才顯示提示；先保留位置，出現時版面不會跳動 */
+.product-showcase:not(.is-ready) .view-controls__help { visibility: hidden; }
+/* 寬度縮到最長的一段，換行後圖示與文字仍能整組置中 */
+.view-controls__text { width: min-content; text-align: start; }
+.view-controls__text--touch, .view-controls__text > span { white-space: nowrap; }
+.view-controls__text--mouse { display: none; }
+@container (min-width: 20rem) {
+  .view-controls__text { width: auto; }
+}
+/* 依主要輸入裝置而非寬度：觸控平板也用手機提示，桌機縮窄視窗仍用滑鼠提示 */
+@media not all and (pointer: coarse) {
+  .view-controls__text--touch { display: none; }
+  .view-controls__text--mouse { display: block; }
+}
+.rotation-icon { display: flex; flex: none; color: var(--color-ink); pointer-events: none; }
+.rotation-icon svg { width: auto; height: 1em; }
 
 /* 手機（Figma 1042:1856） */
-.product-main > .product-showcase { gap: 4rem; padding-block: 5.4375rem 5.375rem; }
+.product-main > .product-showcase { gap: var(--space-xl); }
 .product-showcase .product-hero-bottle { height: clamp(15rem, min(calc(100svh - 21.6875rem), calc((100vw - 3.375rem) * 760 / 525)), 35rem); }
-.view-controls__hint { font-size: 0.875rem; line-height: 1.375rem; }
-.view-controls__angles button { font-size: 0.8125rem; }
-.view-controls__help { font-size: 0.75rem; line-height: 1.25rem; }
-.view-controls__help--desktop { display: none; }
-.view-controls__help--mobile { display: inline; }
-/* 手機橫式從錨點進入時，讓膠囊與浮動選購鈕保持間距。桌機由下一段覆寫。 */
-@media (max-height: 540px) and (orientation: landscape) {
-  .product-main > .product-showcase { padding-top: 4rem; }
+@media (min-width: 768px) {
+  .view-controls__angles { width: 27rem; }
+  .view-controls__angles button { padding-inline: 0.75rem; font-size: 1rem; }
+  .view-controls__help { font-size: 1rem; }
 }
-/* 桌機（Figma 1042:1854）。根字級可縮至 14px，18rem 須另保留 288px 下限。 */
+/* 手機橫式：左瓶，右側標題與按鈕，一屏內看得到全部。上下兩列 1fr 讓右側整組垂直置中。 */
+@media (min-width: 568px) and (max-width: 1023px) and (max-height: 540px) {
+  .product-main > .product-showcase {
+    display: grid; grid-template: 1fr auto auto 1fr / auto minmax(0, 22.5rem); justify-content: center;
+    gap: 0 var(--space-xl);
+    min-height: 100svh; padding-block: var(--header-height) var(--space-md);
+  }
+  .product-showcase .product-hero-bottle { grid-area: 1 / 1 / -1; height: calc(100svh - var(--header-height) - var(--space-md)); }
+  .product-showcase .shop-heading { grid-area: 2 / 2; margin-bottom: var(--section-heading-gap); }
+  .view-controls { grid-area: 3 / 2; }
+  .view-controls__angles { width: 100%; }
+  .view-controls__angles button { padding-inline: 0.375rem; font-size: 0.9375rem; }
+  .view-controls__help { font-size: 0.875rem; }
+}
+/* 桌機（Figma 1042:1854）。根字級可縮至 14px，18rem 須另保留 288px 下限。
+   瓶高＝視窗高扣掉標題與其間距（隨視窗高縮放，合計 16.3svh）和其餘留白、按鈕、提示（17.25rem），整區剛好一屏。 */
 @media (min-width: 1024px) {
-  .product-main > .product-showcase { gap: 3.125rem; padding-block: 6.25rem 3.375rem; }
-  .product-showcase .product-hero-bottle { height: clamp(max(var(--min-showcase-bottle-desktop), 18rem), calc(100svh - 20rem), 47.5rem); }
-  .view-controls__hint { font-size: 1.125rem; line-height: 1.75rem; }
-  .view-controls__angles button { width: 4.5rem; font-size: 0.875rem; }
-  .view-controls__help { font-size: 0.875rem; line-height: 1.25rem; }
-  .view-controls__help--desktop { display: revert; }
-  .view-controls__help--mobile { display: none; }
+  .product-main > .product-showcase { padding-block: var(--header-height) var(--space-xl); }
+  .product-showcase .product-hero-bottle { height: clamp(max(var(--min-showcase-bottle-desktop), 18rem), calc(83.7svh - 17.25rem), 47.5rem); }
+  .view-controls__status { font-size: 1.125rem; line-height: 1.75rem; }
+  .view-controls__angles { width: 31.5rem; }
+  .view-controls__angles button { min-height: max(var(--min-tap), 3.375rem); font-size: 1.125rem; }
+  .view-controls__help { font-size: 1.125rem; }
 }
 
-.rotation-icon {
-  position: absolute; top: 0.5rem; right: 0.5rem;
-  color: var(--color-ink); pointer-events: none;
-}
-.rotation-hint {
-  position: absolute;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  align-items: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-full);
-  color: var(--color-ink);
-  background: var(--glass-bg), color-mix(in srgb, var(--color-surface) 72%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-highlight);
-  font-size: max(14px, 0.875rem);
-  line-height: 1.4;
-  transition: opacity var(--duration-hint-fade) var(--easing-standard);
-}
-.rotation-hint:not([hidden]) { display: flex; }
-.rotation-hint.is-interacted { opacity: 0; }
-
+.view-controls__status:empty,
 .product-showcase .view-controls > [hidden] { display: none; }
