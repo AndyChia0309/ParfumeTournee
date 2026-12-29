@@ -36,6 +36,8 @@
   const isOpen = () => html.classList.contains('summary-sheet-open');
   const setOpen = (open, { restoreFocus = true } = {}) => {
     if (open === isOpen()) return;
+    if (open) html.style.setProperty('--scrollbar-compensation', `${window.innerWidth - html.clientWidth}px`);
+    else html.style.removeProperty('--scrollbar-compensation');
     html.classList.toggle('summary-sheet-open', open);
     trigger.setAttribute('aria-expanded', String(open));
     // 展開後按鈕只剩箭頭，補上可讀的名稱
@@ -52,8 +54,8 @@
   });
   // 換到桌機寬度時收起（桌機的訂單摘要在頁面右側）
   mobile.addEventListener('change', () => { if (!mobile.matches) setOpen(false, { restoreFocus: false }); });
-  // 開啟付款彈窗等動作時一併收起
+  // 捕獲階段先解鎖，讓付款彈窗量到原本的捲軸寬度
   document.addEventListener('click', (e) => {
     if (isOpen() && e.target.closest('.checkout-dock button, .checkout-dock a')) setOpen(false, { restoreFocus: false });
-  });
+  }, true);
 })();

@@ -8,7 +8,8 @@
   background: var(--color-surface); color: var(--color-ink);
 }
 .pay-dialog::backdrop { background: rgba(54, 41, 38, 0.44); }
-html.pay-dialog-open { overflow: hidden; }
+html.pay-dialog-open { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
+html.pay-dialog-open :is(.site-header, .checkout-progress, .checkout-dock) { right: var(--scrollbar-compensation, 0px); }
 
 .pay-dialog__inner { display: flex; flex-direction: column; }
 .pay-dialog__head { position: relative; }

@@ -17,7 +17,19 @@ test('mobile keyboard and reveal', async ({ page: p, browserName }) => {
   await expect(social).toHaveAttribute('rel', 'noopener noreferrer');
   const first = p.locator('.mobile-menu__brand');
   const last = p.locator('.mobile-menu__social a').last();
+  const items = await p
+    .locator('#mobile-menu :is(a[href],button):visible')
+    .all();
   await first.focus();
+  for (const item of items) {
+    await expect(item).toBeFocused();
+    await p.keyboard.press('Tab');
+  }
+  await expect(first).toBeFocused();
+  for (const item of items.reverse()) {
+    await p.keyboard.press('Shift+Tab');
+    await expect(item).toBeFocused();
+  }
   await p.keyboard.press('Shift+Tab');
   await expect(last).toBeFocused();
   await p.keyboard.press('Tab');

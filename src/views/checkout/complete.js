@@ -15,7 +15,7 @@
       showEmpty({
         title: '找不到剛成立的訂單',
         text: '這個頁面只會在付款完成後顯示訂單內容。你可以到會員中心查看所有訂單紀錄。',
-        actions: [{ href: PT.page('account'), label: '查看我的訂單', primary: true }, { href: PT.page('home'), label: '返回首頁' }],
+        actions: [{ href: PT.page('account', '#orders'), label: '查看我的訂單', primary: true }, { href: PT.page('home'), label: '返回首頁' }],
       });
       return;
     }

@@ -81,20 +81,21 @@
       const items = loggedIn
         ? [
             ['會員中心', PT.page('account')],
-            ['訂單紀錄', PT.page('account')],
+            ['訂單紀錄', PT.page('account', '#orders')],
             ['購物車', PT.page('cart')],
           ]
         : [
             ['會員登入', PT.page('login')],
             ['建立帳戶', PT.page('register')],
-            ['訂單紀錄', PT.page('account')],
+            ['訂單紀錄', PT.page('account', '#orders')],
             ['購物車', PT.page('cart')],
           ];
       memberList.textContent = '';
+      const current = items.findIndex(([, href]) => PT.isCurrent(href));
       items.forEach(([label, href], i) => {
         const a = el('a', 'mobile-menu__link', label);
         a.href = href;
-        if (PT.isCurrent(href) && items.findIndex((it) => it[1] === href) === i)
+        if (i === current)
           a.setAttribute('aria-current', 'page');
         const li = el('li');
         li.append(a);
@@ -141,7 +142,7 @@
     let closeTimer;
     const focusables = () =>
       [...menu.querySelectorAll('a[href], button')].filter(
-        (n) => n.offsetParent !== null,
+        (n) => n.getClientRects().length > 0 && n.tabIndex >= 0,
       );
     const onKeydown = (e) => {
       if (e.key === 'Escape') {
@@ -151,18 +152,12 @@
       }
       if (e.key !== 'Tab') return;
       const items = focusables();
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      } else if (!menu.contains(document.activeElement)) {
-        e.preventDefault();
-        first.focus();
-      }
+      // WebKit 的預設 Tab 順序可能跳過連結，兩個方向都依選單內的 DOM 順序移動。
+      if (!items.length) return;
+      e.preventDefault();
+      const current = items.indexOf(document.activeElement);
+      const start = current < 0 && e.shiftKey ? 0 : current;
+      items[(start + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
     };
     const setMenu = (open, { restoreFocus = true } = {}) => {
       const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';

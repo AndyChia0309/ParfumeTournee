@@ -44,7 +44,9 @@ body:has([data-checkout-content][hidden] [data-summary-sheet]) .checkout-summary
 @media (max-width: 1023px) {
   @keyframes summary-backdrop-in { from { opacity: 0; } }
 }
-:root.summary-sheet-open { overflow: hidden; }
+:root.summary-sheet-open { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
+:root.summary-sheet-open .site-header { right: var(--scrollbar-compensation, 0px); }
+:root.summary-sheet-open :is(.checkout-progress, .checkout-dock) { right: 0; padding-right: calc(1rem + var(--scrollbar-compensation, 0px)); }
 .summary-sheet-open .summary-sheet__close { display: flex; align-items: center; justify-content: center; position: absolute; top: 0.75rem; right: 0.5rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius-full); background: none; color: var(--color-ink); cursor: pointer; }
 /* 僅手機與平板（桌機無法一次覆寫） */
 @media (max-width: 1023px) {

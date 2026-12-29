@@ -13,19 +13,20 @@
     }
     const form = document.getElementById('checkout-login-form');
     const alertBox = form.querySelector('[data-form-alert]');
-    const email = form.elements.email;
-    const password = form.elements.password;
+    const email = document.getElementById('login-email');
+    const password = document.getElementById('login-password');
+    const fields = { email, password };
     const rules = {
       email: () => validateEmail(email.value),
       password: () => (!password.value ? '請輸入密碼' : ''),
     };
     const check = (name) => {
       const msg = rules[name]();
-      setFieldError(form.elements[name], msg);
+      setFieldError(fields[name], msg);
       return !msg;
     };
     ['email', 'password'].forEach((name) => {
-      const c = form.elements[name];
+      const c = fields[name];
       c.addEventListener('blur', () => { if (c.value) check(name); });
       c.addEventListener('input', () => {
         if (c.getAttribute('aria-invalid') === 'true') check(name);

@@ -30,17 +30,17 @@
             <p class="member-auth__desc">結帳前請先登入會員<span class="sep-d">，</span><br class="lb-m">訂單會記錄在會員中心，方便隨時查詢與追蹤。</p>
           </hgroup>
           <p class="member-auth__status" role="status" data-login-status></p>
-          <form class="member-form" id="checkout-login-form" novalidate>
+          <form method="dialog" class="member-form" id="checkout-login-form" novalidate>
             <p class="login-notice">示意登入：不驗證密碼，資料僅儲存在此瀏覽器。</p>
             <div class="form-alert" role="alert" data-form-alert></div>
             <div class="form-field">
               <label class="form-field__label" for="login-email">電子郵件<span class="form-field__required" aria-hidden="true">*</span></label>
-              <input class="form-field__control" id="login-email" name="email" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required aria-describedby="login-email-error">
+              <input class="form-field__control" id="login-email" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required aria-describedby="login-email-error">
               <p class="form-field__error" id="login-email-error" aria-live="polite"></p>
             </div>
             <div class="form-field">
               <label class="form-field__label" for="login-password">密碼<span class="form-field__required" aria-hidden="true">*</span></label>
-              <input class="form-field__control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required aria-describedby="login-password-error">
+              <input class="form-field__control" id="login-password" type="password" autocomplete="current-password" placeholder="請輸入密碼" required aria-describedby="login-password-error">
               <p class="form-field__error" id="login-password-error" aria-live="polite"></p>
             </div>
             <div class="member-form__help"><a href="../member/reset-password.html">忘記密碼？</a></div>

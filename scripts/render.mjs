@@ -172,7 +172,7 @@ export function render(path) {
       tag: step === 4 ? 'a' : 'button',
       action:
         step === 4
-          ? 'href="../member/account.html"'
+          ? 'href="../member/account.html#orders"'
           : confirm
             ? 'type="button" id="submit-order"'
             : 'type="submit" form="checkout-form"',

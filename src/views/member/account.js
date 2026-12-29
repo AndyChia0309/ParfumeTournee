@@ -179,7 +179,7 @@
             <p class="member-empty__title">目前還沒有訂單</p>
             <p class="member-empty__text">完成結帳後，訂單會自動出現在這裡，<br>你可以隨時回來查看付款與配送進度。</p>
             <span class="member-empty__rule" aria-hidden="true"></span>
-            <a class="button button--primary" href="${PT.page('product')}">前往選購</a>
+            <a class="button button--primary" href="${PT.page('product', '#purchase')}">前往選購</a>
           </div>`;
         return;
       }

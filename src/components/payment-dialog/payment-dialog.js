@@ -172,6 +172,7 @@
     dialog.addEventListener('click', (e) => { if (e.target === dialog) cancel(); });
     dialog.addEventListener('close', () => {
       document.documentElement.classList.remove('pay-dialog-open');
+      document.documentElement.style.removeProperty('--scrollbar-compensation');
       const s = state; state = null;
       if (s && s.opts.onClose) s.opts.onClose(s.closedBy || 'cancel', s.order);
     });
@@ -266,7 +267,9 @@
       dialog.querySelector('[data-pay-title]').textContent = '付款尚未完成';
       dialog.querySelector('[data-pay-submit]').textContent = '重新付款';
     }
-    document.documentElement.classList.add('pay-dialog-open');
+    const html = document.documentElement;
+    html.style.setProperty('--scrollbar-compensation', `${window.innerWidth - html.clientWidth}px`);
+    html.classList.add('pay-dialog-open');
     dialog.showModal();
     dialog.querySelector('#pay-card').focus();
   };

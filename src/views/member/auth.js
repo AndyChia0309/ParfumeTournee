@@ -10,7 +10,7 @@
   if (page === 'register' || page === 'login') {
     const target = page === 'register' ? 'login.html' : 'register.html';
     document.querySelectorAll(`a[href="${target}"]`).forEach((link) => {
-      link.search = '?next=' + PT.member.nextPage();
+      link.search = '?next=' + encodeURIComponent(PT.member.nextPage());
     });
   }
 
@@ -25,7 +25,7 @@
       notice.hidden = false;
     }
     const params = new URLSearchParams(window.location.search);
-    if (params.get('next') === 'account') {
+    if (['account', 'account#orders'].includes(params.get('next'))) {
       showAlert(alertEl, '請先登入會員，才能查看會員中心。');
     } else if (params.get('loggedout') === '1') {
       alertEl.classList.add('form-alert--success');

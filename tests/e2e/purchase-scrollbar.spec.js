@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { checkCheckoutLock } from './checkout-scrollbar.js';
 // macOS 預設是覆蓋式捲軸，量不到寬度；這裡強制使用 Linux、Windows 的傳統捲軸。
 // launchOptions 屬於 worker 層級，只能放在檔案最上層，所以獨立成一個檔案。
 test.skip(
@@ -77,4 +78,12 @@ for (const [width, height] of [
       await expect(drawer).toBeHidden();
       expect(await background()).toEqual(before);
     },
+  );
+for (const [width, height] of [
+  [375, 812],
+  [812, 375],
+  [1280, 720],
+])
+  test('checkout scroll lock ' + width, async ({ page }) =>
+    checkCheckoutLock(page, width, height, true),
   );

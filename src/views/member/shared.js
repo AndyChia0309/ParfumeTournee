@@ -21,7 +21,7 @@
 
   /* ---------- 會員中心：未登入先導向登入頁 ---------- */
   if (page === 'account' && !getUser()) {
-    window.location.replace(PT.page('login', '?next=account'));
+    window.location.replace(PT.page('login', location.hash === '#orders' ? '?next=account%23orders' : '?next=account'));
     return;
   }
 
@@ -140,7 +140,7 @@
   const nextPage = () => {
     const next = new URLSearchParams(window.location.search).get('next');
     // 只允許站內固定頁面，避免開放式導向
-    return ['account', 'checkout', 'cart'].includes(next) ? next : 'account';
+    return ['account', 'account#orders', 'checkout', 'cart'].includes(next) ? next : 'account';
   };
 
   const showAlert = (el, message) => {
@@ -167,7 +167,10 @@
     showError,
     bindValidation,
     nextPage,
-    nextUrl: () => PT.page(nextPage()),
+    nextUrl: () => {
+      const next = nextPage();
+      return next === 'account#orders' ? PT.page('account', '#orders') : PT.page(next);
+    },
     showAlert,
   };
 })();
