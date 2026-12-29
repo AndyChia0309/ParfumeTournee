@@ -1,0 +1,16 @@
+/* 首頁光塵（dust.js）：整頁共用一張固定在視窗的畫布，墊在內容底下、頁面底色之上。
+   只有沒設背景的區塊會透出光塵，深色區塊以自己的底色蓋住，所以交界沒有接縫 */
+.home-dust {
+  position: fixed; left: 0; top: 0; z-index: -1;
+  width: 100%;
+  /* 用 lvh 而不是 svh：手機網址列收合時畫布不變大，才不會重設尺寸，底部也不會露空 */
+  height: 100vh; height: 100lvh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+.home-dust.is-on { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-dust { transition: none; }
+}

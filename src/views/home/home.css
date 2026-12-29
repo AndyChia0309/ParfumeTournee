@@ -19,13 +19,16 @@ body { background: var(--color-surface); }
 
 /* ---------- 01 Hero ---------- */
 .home-hero {
+  --hero-gap: 2rem;
   position: relative;
   min-height: 100vh; min-height: 100svh;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: calc(var(--header-height) + 1.5rem) 1rem calc(5.5rem + env(safe-area-inset-bottom));
 }
 .home-hero-logo {
-  aspect-ratio: 658.75 / 579; object-fit: contain;
+  aspect-ratio: 658.75 / 579; max-width: 100%;
+  margin-top: var(--hero-gap); /* 補回舊 <picture> 內空 <source> 佔的一格，維持原本位置 */
+  color: var(--color-logo);
   animation: fade-up 1.2s var(--easing-standard) both;
 }
 .home-hero-tagline { font-size: 1rem; line-height: 1.625rem; text-align: center; }
@@ -201,7 +204,7 @@ body { background: var(--color-surface); }
 .brand-ornament { width: 17.5rem; height: 1.125rem; }
 /* Hero */
 /* 手機版 Hero 占滿一個視窗高度（svh：網址列顯示時也完整可見），下滑提示固定在畫面底部 */
-.home-hero { min-height: 100vh; min-height: 100svh; gap: 2rem; }
+.home-hero { min-height: 100vh; min-height: 100svh; gap: var(--hero-gap); }
 /* 矮螢幕時依剩餘高度縮小 Logo，預留一列按鈕的高度 */
 .home-hero-logo { min-width: max(var(--min-hero-logo-mobile), 7.5rem); width: min(100%, 26.25rem, calc((100svh - var(--header-height) - 1.5rem - 5.5rem - 4rem - 1.5rem - 3rem - env(safe-area-inset-bottom)) * 658.75 / 579)); height: auto; }
 .home-hero-tagline { display: block; }
@@ -289,7 +292,7 @@ body { background: var(--color-surface); }
 @media (min-width: 1024px) {
   .section { min-height: 100svh; }
   .brand-ornament { width: 100%; height: 2.5rem; }
-  .home-hero { min-height: 100svh; padding-inline: 2.5rem; gap: 2rem; }
+  .home-hero { min-height: 100svh; padding-inline: 2.5rem; gap: var(--hero-gap); }
   .home-hero-logo { width: auto; height: min(36.1875rem, 51svh, calc(100svh - var(--header-height) - var(--viewport-gutter) - var(--hero-bottom) - 16.625rem)); }
   .home-hero-actions { gap: 1.5rem; max-width: revert; }
   .home-hero-actions .button--primary { width: 12.5rem; }
