@@ -30,9 +30,10 @@ for (const [width, height] of [
           () => innerWidth - document.documentElement.clientWidth,
         ),
       ).toBeGreaterThan(0);
-      const background = () =>
-        page.evaluate(() =>
-          [
+      const background = (closeDialog = false) =>
+        page.evaluate((closeDialog) => {
+          if (closeDialog) document.querySelector('.purchase-dialog').close();
+          return [
             '#product-hero',
             '.site-header',
             '.site-header [data-cart-link]',
@@ -42,8 +43,8 @@ for (const [width, height] of [
               .querySelector(selector)
               .getBoundingClientRect();
             return [selector, Math.round(left), Math.round(right)];
-          }),
-        );
+          });
+        }, closeDialog);
       const before = await background();
       const dialog = page.locator('.purchase-dialog');
       const open = async () => {
@@ -59,6 +60,11 @@ for (const [width, height] of [
       await page.mouse.click(width - 2, height / 2);
       await expect(dialog).toBeHidden();
       expect(await background()).toEqual(before);
+
+      // 在同一段程式關閉並量測，此時 close 事件還沒觸發，背景也必須已經回正
+      await open();
+      expect(await background(true)).toEqual(before);
+      await expect(dialog).toBeHidden();
 
       // 彈窗關閉後抽屜接手鎖捲動，補償值不可被彈窗的 close 事件清掉
       await open();

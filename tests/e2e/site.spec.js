@@ -1,6 +1,7 @@
 import { measureField } from './ux-helpers.js';
 import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('pt-intro-seen', '1'));
   await page.route('https://**', (r) => r.abort());
 });
 test('mobile keyboard and reveal', async ({ page: p, browserName }) => {
@@ -38,7 +39,7 @@ test('viewer', async ({ page: p }) => {
   );
 });
 test('shop through payment', async ({ page: p }) => {
-  // 桌機在 idle 時預載同源 3D iframe；CI 以 SwiftShader 繪圖會佔住同一個主執行緒 7～8 秒，
+  // 首屏穩定後預載同源 3D iframe；CI 以 SwiftShader 繪圖會佔住同一個主執行緒 7～8 秒，
   // 點擊與之競速而逾時。這裡只測購物流程，3D 由 showcase.spec.js 涵蓋
   await p.route(/\/viewer\.html/, (r) => r.abort());
   await p.goto('pages/shop/product-lazy-day.html');

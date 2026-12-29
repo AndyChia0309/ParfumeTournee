@@ -101,7 +101,7 @@ test('AC-06 and AC-10 gallery and reviews', async ({ page }) => {
     await img.scrollIntoViewIfNeeded();
     await expect
       .poll(() => img.evaluate((el) => el.naturalWidth && el.currentSrc))
-      .toMatch(/lazy-day-hero-v3.webp$/);
+      .toMatch(/purchase-front.webp$/);
   }
   await capture(page, 'gallery');
   await thumbs.nth(1).click();
@@ -109,7 +109,7 @@ test('AC-06 and AC-10 gallery and reviews', async ({ page }) => {
   await thumbs.nth(1).press('ArrowLeft');
   await expect
     .poll(() => main.evaluate((el) => el.currentSrc))
-    .toMatch(/lazy-day-hero-v3.webp$/);
+    .toMatch(/purchase-front.webp$/);
   await page.keyboard.press('Escape');
   await expect(page.locator('.review-count')).toContainText('示意');
   await expect(page.locator('.review-write')).toBeDisabled();
@@ -164,11 +164,24 @@ for (const width of [390, 1280])
   });
 
 test('AC-06 PNG fallback without AVIF', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'CDP image emulation');
-  const session = await page.context().newCDPSession(page);
-  await session.send('Emulation.setDisabledImageTypes', {
-    imageTypes: ['avif'],
-  });
+  if (browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setDisabledImageTypes', {
+      imageTypes: ['avif'],
+    });
+  } else {
+    // WebKit 無 CDP，以瀏覽器不支援的 MIME 模擬跳過 AVIF。
+    await page.route('**/product-lazy-day.html', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        body: (await response.text()).replaceAll(
+          'type="image/avif"',
+          'type="image/unsupported"',
+        ),
+      });
+    });
+  }
   await page.route(/\/viewer\.html/, (r) => r.abort());
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
@@ -261,3 +274,51 @@ for (const [width, height, expected] of [
     }
   });
 }
+test('購買圖庫五個角度共用透明留白，縮圖與主圖一致', async ({ page }) => {
+  await page.route(/\/viewer\.html/, (r) => r.abort());
+  await page.goto('pages/shop/product-lazy-day.html');
+  await page.click('.purchase-trigger');
+  const main = page.locator('[data-gallery-main]');
+  await expect(main).toHaveCSS('mix-blend-mode', 'normal');
+  await expect(main).toHaveCSS('filter', 'none');
+  for (const thumb of await page.locator('[data-gallery-thumb]').all()) {
+    await thumb.click();
+    const url = await thumb.locator('img').evaluate(async (el) => {
+      await el.decode();
+      return el.currentSrc;
+    });
+    await expect
+      .poll(() => main.evaluate((el) => el.complete && el.currentSrc))
+      .toBe(url);
+    const bounds = await main.evaluate(async (el) => {
+      await el.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = el.naturalWidth;
+      canvas.height = el.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(el, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let top = canvas.height,
+        bottom = 0,
+        left = canvas.width,
+        right = 0;
+      for (let i = 0; i < pixels.length / 4; i++) {
+        if (pixels[i * 4 + 3] < 16) continue;
+        const x = i % canvas.width,
+          y = Math.floor(i / canvas.width);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+      }
+      return [canvas.width, canvas.height, top, bottom, left + right];
+    });
+    expect(bounds.slice(0, 2)).toEqual([536, 776]);
+    for (const [actual, target] of [
+      [bounds[2], 39],
+      [bounds[3], 736],
+      [bounds[4], 535],
+    ])
+      expect(Math.abs(actual - target)).toBeLessThanOrEqual(3);
+  }
+});

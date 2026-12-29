@@ -1,6 +1,11 @@
 import { readFileSync, globSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-export const pages = ['index.html', ...globSync('pages/**/*.html')];
+// Windows 的 globSync 與 cpSync 給反斜線路徑；檔名解析、網址與路徑比對都以 / 為準
+export const toPosix = (path) => path.replaceAll('\\', '/');
+export const pages = [
+  'index.html',
+  ...globSync('pages/**/*.html').map(toPosix),
+];
 // 頁面標記名稱沿用搬移前的寫法，15 頁不必跟著改；未列出的標記一律視為錯誤
 export const partials = {
   head: 'src/layouts/head.html',
@@ -26,7 +31,7 @@ export const marker = /<!-- @(\w[\w-]*)(?: ([^>]*?))? -->/g;
 // 模板只在建置時讀取，不能隨 src 複製到 dist；vite.config.js 與 check.mjs 共用這個判斷
 export const isTemplate = (path) =>
   /^src\/(components\/[^/]+|views\/[^/]+\/partials|layouts)\/[^/]+\.html$/.test(
-    path.replaceAll('\\', '/'),
+    toPosix(path),
   );
 const site = 'https://andychia0309.github.io/ParfumeTournee/';
 const labels = ['購物車', '結帳資料', '確認訂單', '完成'];
@@ -109,6 +114,7 @@ function metadata(html, path, fallback) {
 }
 
 export function render(path) {
+  path = toPosix(path);
   const PT = catalog();
   let html = readFileSync(path, 'utf8').replace(
     /{{price:([\w-]+)}}/g,

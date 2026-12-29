@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { pages, render, isTemplate } from './scripts/render.mjs';
+import { pages, render, isTemplate, toPosix } from './scripts/render.mjs';
 import { cpSync, readdirSync, statSync } from 'node:fs';
 // isTemplate 只認 .html，模板資料夾本身不會被排除；整個資料夾都是模板時也跳過，免得 dist 留下空資料夾
 const onlyTemplates = (dir) =>
@@ -62,7 +62,7 @@ export default {
               !path.endsWith('.DS_Store') &&
               !isTemplate(path) &&
               !onlyTemplates(path) &&
-              !/member\/colleen-portrait\.(avif|png)$/.test(path),
+              !/member\/colleen-portrait\.(avif|png)$/.test(toPosix(path)),
           });
       },
     },

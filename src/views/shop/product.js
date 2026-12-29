@@ -6,24 +6,20 @@
 
   const viewer = document.querySelector('.product-hero-bottle iframe');
   if (viewer) {
-    const hint = document.querySelector('.view-controls__hint');
-    const rotation = document.querySelector('.rotation-hint');
-    const icon = document.querySelector('.rotation-icon');
-    function dismissRotation() {
-      rotation.classList.add('is-interacted');
-      rotation.setAttribute('aria-hidden', 'true');
-    }
-    const instructions = hint.textContent;
+    const section = viewer.closest('.product-showcase');
+    const statusMessage = section.querySelector('.view-controls__status');
+    const loadingText = section.querySelector('.viewer-loading__text');
     const controls = document.querySelectorAll('.view-controls__angles, .view-controls__help');
     let timeout;
     let statusObserver;
     function showFallback() {
       if (!viewer.inert) return;
-      icon.hidden = rotation.hidden = true;
-      hint.textContent = '無法載入 3D 展示，目前顯示靜態商品圖。請確認瀏覽器支援 WebGL 2 或重新整理頁面。';
+      section.classList.remove('is-loading');
+      loadingText.textContent = '';
+      statusMessage.textContent = '無法載入 3D 展示，目前顯示靜態商品圖。請確認瀏覽器支援 WebGL 2 或重新整理頁面。';
       controls.forEach((element) => { element.hidden = true; });
     }
-    viewer.addEventListener('load', () => {
+    viewer.addEventListener('load', async () => {
       if (!viewer.src || !viewer.inert) return;
       const status = viewer.contentDocument?.getElementById('status');
       if (!status) return showFallback();
@@ -33,54 +29,45 @@
       statusObserver = new MutationObserver(check);
       statusObserver.observe(status, { childList: true, subtree: true });
       check();
+
+      // 第一幀可能長時間佔用主執行緒，讓已按下的購買操作先完成。
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const purchaseOpen = () => document.querySelector('.purchase-dialog[open], [data-cart-drawer]:not([hidden])');
+      if (purchaseOpen()) {
+        clearTimeout(timeout);
+        await new Promise((resolve) => {
+          const observer = new MutationObserver(() => {
+            if (purchaseOpen()) return;
+            observer.disconnect();
+            resolve();
+          });
+          document.querySelectorAll('.purchase-dialog, [data-cart-drawer]').forEach((element) => {
+            observer.observe(element, { attributeFilter: ['open', 'hidden'] });
+          });
+        });
+        timeout = setTimeout(showFallback, 30000);
+      }
+      viewer.contentWindow.dispatchEvent(new Event('parfum-start'));
     });
     function showViewer(event) {
       if (event.source !== viewer.contentWindow || event.origin !== location.origin ||
           event.data !== 'parfum-viewer-ready') return;
       clearTimeout(timeout);
       statusObserver?.disconnect();
-      hint.textContent = instructions;
+      statusMessage.textContent = '';
       controls.forEach((element) => { element.hidden = false; });
+      angleButtons.forEach((button) => { button.disabled = false; });
       viewer.removeAttribute('inert');
-      viewer.previousElementSibling.hidden = true;
+      // 靜態圖留在 3D 底下，由 CSS 等 3D 淡入後才隱藏，中間不會露出空白
+      section.classList.remove('is-loading');
+      section.classList.add('is-ready');
+      loadingText.textContent = '3D 模型已就緒';
       window.removeEventListener('message', showViewer);
       // 部分 WebKit 版本不會把 iframe 內的滾輪交回外層頁面。第一次先讓瀏覽器原生處理，
       // 外層沒動才改為轉送；一律攔截會讓 Chromium 失去平滑捲動。Ctrl／⌘ 留給檢視器縮放。
       let forward = null;
       let probeTop = 0;
       const stage = viewer.contentDocument.getElementById('stage');
-      icon.hidden = false;
-      rotation.hidden = false;
-      if (pendingView && pendingView !== 'front') dismissRotation();
-      // 只在檢視器真的轉動或縮放後收起提示。直向捲頁會取消指標。
-      const camera = () => viewerApi()?.cameraState();
-      const pointers = new Map();
-      const checkCamera = (before) => {
-        if (!before || rotation.classList.contains('is-interacted')) return;
-        const after = camera();
-        if (after && (before.azimuth !== after.azimuth || before.elevation !== after.elevation ||
-            before.zoom !== after.zoom)) dismissRotation();
-      };
-      // 外頁的動畫幀可能先於 iframe，等檢視器完成一次渲染再比較。
-      const afterRender = (before) => {
-        if (!before || rotation.classList.contains('is-interacted')) return;
-        viewer.contentWindow.requestAnimationFrame(() => requestAnimationFrame(() => checkCamera(before)));
-      };
-      stage?.addEventListener('pointerdown', (event) => {
-        if (event.button === 0) pointers.set(event.pointerId, camera());
-      });
-      stage?.addEventListener('pointercancel', (event) => pointers.delete(event.pointerId));
-      stage?.addEventListener('pointerup', (event) => {
-        afterRender(pointers.get(event.pointerId));
-        pointers.delete(event.pointerId);
-      });
-      // 捕獲階段先記錄按鍵或滾輪操作前的相機狀態。
-      stage?.addEventListener('keydown', (event) => {
-        if (event.key.startsWith('Arrow')) afterRender(camera());
-      }, true);
-      stage?.addEventListener('wheel', (event) => {
-        if ((event.ctrlKey || event.metaKey) && event.deltaY) afterRender(camera());
-      }, { capture: true, passive: true });
       stage?.addEventListener('wheel', (event) => {
         if (event.ctrlKey || event.metaKey || !event.deltaY || forward === false) return;
         const top = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight
@@ -102,14 +89,22 @@
           probeTop = 0;
         }, 150);
       }, { passive: false });
+      describeStage();
       connectAngles();
     }
+    // 檢視器裡的朗讀說明要和外頁顯示的提示相同；顯示哪一句由 CSS 依輸入裝置決定。
+    const coarse = window.matchMedia('(pointer: coarse)');
+    function describeStage() {
+      const help = viewer.contentDocument?.getElementById('controls-help');
+      const text = document.querySelector(`.view-controls__text--${coarse.matches ? 'touch' : 'mouse'}`);
+      if (help) help.textContent = text.textContent;
+    }
+    coarse.addEventListener('change', describeStage);
     window.addEventListener('message', showViewer);
 
     // 視角按鈕（Figma footer.view-controls）：呼叫檢視器的 perfume.selectView；
     // 使用者在檢視器裡拖曳時，檢視器會清掉自己按鈕的選取狀態，這裡同步過來。
     const angleButtons = [...document.querySelectorAll('.view-controls__angles [data-view]')];
-    let pendingView = null;
     const setPressed = (view) => {
       angleButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
     };
@@ -119,7 +114,6 @@
     function connectAngles() {
       const api = viewerApi();
       if (!api) return;
-      if (pendingView) { api.selectView(pendingView); pendingView = null; }
       let frameButtons = [];
       try { frameButtons = [...viewer.contentDocument.querySelectorAll('[data-view]')]; } catch (error) { return; }
       const sync = () => {
@@ -132,46 +126,34 @@
     }
     angleButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        const api = viewerApi();
-        if (!viewer.inert && button.getAttribute('aria-pressed') !== 'true') dismissRotation();
         setPressed(button.dataset.view);
-        if (api && api.ready && !viewer.hasAttribute('inert')) api.selectView(button.dataset.view);
-        else { pendingView = button.dataset.view; loadViewer(); }
+        viewerApi()?.selectView(button.dataset.view);
       });
     });
 
-    // 3D 檢視器約 730KB：等首屏內容載完、瀏覽器空閒時在背景載入，不和首屏搶頻寬；
-    // 若使用者在那之前就捲近展示區，立刻開始載入。載入完成前先顯示靜態瓶身圖。
-    // 觸控為主的裝置（手機、平板）CPU 弱、流量可能計費，Three.js 解析會長時間佔住主執行緒，
-    // 所以不做空閒預載，只在捲近、錨點進入或按視角按鈕時載入。以觸控而非視窗寬度判斷，
-    // 是因為成本來自裝置效能；桌機縮窄視窗仍有足夠效能，維持預載。
-    // rootMargin 一個視窗高：展示區在手機約第三屏，使用者離開首屏後才開始下載，到達前約有一屏的下載時間。
-    let viewerObserver;
+    // 由程式填入文字，螢幕報讀器才會把它當成狀態變更唸出來
+    section.classList.add('is-loading');
+    loadingText.textContent = '3D 模型載入中';
+
     const loadViewer = () => {
-      if (viewerObserver) viewerObserver.disconnect();
-      if (!viewer.src) {
-        timeout = setTimeout(showFallback, 30000);
-        viewer.src = viewer.dataset.viewerSrc;
-      }
+      if (viewer.src) return;
+      timeout = setTimeout(showFallback, 30000);
+      viewer.src = viewer.dataset.viewerSrc;
     };
-    const loadWhenIdle = () => {
-      if ('requestIdleCallback' in window) window.requestIdleCallback(loadViewer, { timeout: 2000 });
-      else window.setTimeout(loadViewer, 200);
+    // 首屏是文字主視覺。等待字型、首屏圖示與靜態瓶身解碼，跨一個繪製週期後立即預載。
+    // 直接指定展示區時優先載入。
+    const preload = async () => {
+      const images = document.querySelectorAll('#product-hero img, .product-hero-bottle > img');
+      await Promise.allSettled([document.fonts.ready, ...Array.from(images, (img) => img.decode())]);
+      requestAnimationFrame(() => requestAnimationFrame(loadViewer));
     };
-    const hasObserver = 'IntersectionObserver' in window;
-    if (!hasObserver || !window.matchMedia('(pointer: coarse)').matches) {
-      if (document.readyState === 'complete') loadWhenIdle();
-      else window.addEventListener('load', loadWhenIdle, { once: true });
-    }
-    const showcaseLinked = () => location.hash === '#' + viewer.closest('section').id;
-    if (showcaseLinked()) loadViewer();
-    window.addEventListener('hashchange', () => { if (showcaseLinked()) loadViewer(); });
-    if (hasObserver) {
-      viewerObserver = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) loadViewer();
-      }, { rootMargin: '100% 0px' });
-      viewerObserver.observe(viewer);
-    }
+    const loadLinked = () => {
+      if (location.hash === '#' + viewer.closest('section').id) loadViewer();
+    };
+    loadLinked();
+    window.addEventListener('hashchange', loadLinked);
+    if (document.readyState === 'complete') preload();
+    else window.addEventListener('load', preload, { once: true });
   }
 
   /* ---------- 手風琴（Product / Accordion） ---------- */

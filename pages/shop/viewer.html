@@ -113,9 +113,13 @@ html.embed, .embed body, .embed .viewer { height: 100%; min-height: 0; overflow:
       document.getElementById('controls-help').textContent =
         '拖曳旋轉 · Ctrl 或 ⌘ 加捲動縮放 · 雙指縮放 · 方向鍵旋轉';
     }
-    import('../../src/views/shop/viewer.js').catch(() => {
+    const start = () => import('../../src/views/shop/viewer.js').catch(() => {
       document.getElementById('status').textContent = '無法載入 3D 模型。';
     });
+    // 商品頁先透過 modulepreload 下載，父頁再通知何時可開始 WebGL 初始化。
+    if (window.frameElement?.hasAttribute('data-viewer-src')) {
+      window.addEventListener('parfum-start', start, { once: true });
+    } else start();
   </script>
 </body>
 </html>

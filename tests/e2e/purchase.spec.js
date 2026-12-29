@@ -575,3 +575,52 @@ test('抽屜減量後可再加購的數量會更新', async ({ page }) => {
   await expect(page.locator('.product-content [data-qty]')).toHaveText('2');
   await expect(plus).toHaveAttribute('aria-disabled', 'true');
 });
+
+for (const reducedMotion of ['reduce', 'no-preference']) {
+  test('選購與購物車關閉鈕一致 ' + reducedMotion, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto(product);
+    async function states(button) {
+      await expect(button).toBeFocused();
+      await page.mouse.move(1, 1);
+      await page.keyboard.press('ArrowRight');
+      await expect(button).toHaveCSS('outline-style', 'solid');
+      const read = () =>
+        button.evaluate((el) => {
+          const svg = el.querySelector('svg');
+          const s = getComputedStyle(el);
+          const icon = getComputedStyle(svg);
+          return [
+            svg.outerHTML,
+            icon.width,
+            icon.height,
+            s.width,
+            s.height,
+            s.color,
+            s.backgroundColor,
+            s.border,
+            s.borderRadius,
+            s.outline,
+            s.outlineOffset,
+            s.transition,
+          ];
+        });
+      const focus = await read();
+      await button.hover();
+      await button.evaluate((el) =>
+        Promise.all(el.getAnimations().map((a) => a.finished)),
+      );
+      const hover = await read();
+      await page.mouse.down();
+      const active = await read();
+      await page.mouse.up();
+      return { focus, hover, active };
+    }
+    await page.click('.purchase-trigger');
+    const close = page.getByRole('button', { name: '關閉選購' });
+    const purchase = await states(close);
+    await expect(close).toBeHidden();
+    await page.click('[data-cart-link]');
+    expect(await states(page.locator('.cart-drawer__close'))).toEqual(purchase);
+  });
+}

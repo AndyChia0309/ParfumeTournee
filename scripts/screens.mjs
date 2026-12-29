@@ -1,5 +1,6 @@
 import { chromium } from '@playwright/test';
-import { globSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
+import { pages } from './render.mjs';
 const browser = await chromium.launch({ channel: 'chrome' });
 const [label, url] = process.argv.slice(2);
 for (const width of [1440, 390]) {
@@ -9,7 +10,7 @@ for (const width of [1440, 390]) {
   });
   await page.route('https://**', (r) => r.abort());
   page.on('pageerror', (e) => console.error(e.message));
-  for (const path of ['index.html', ...globSync('pages/**/*.html')]) {
+  for (const path of pages) {
     await page.goto(url + path);
     await page.waitForTimeout(350);
     const name = '.local/' + label + width + path.replaceAll('/', '-');
