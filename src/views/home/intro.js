@@ -16,15 +16,24 @@
   const open = intro.querySelector('.intro-open');
   const skip = intro.querySelector('.intro-skip');
   const slogan = intro.querySelector('p');
+  const loading = intro.querySelector('.intro-loading');
   let closing = false;
   let frame;
   let timeout;
+  let deadline;
+  let lastTime = 0;
+
+  // iOS 不理會 preload="auto"，點擊後才開始下載；手機改用低位元率版本，避免邊播邊等。
+  if (matchMedia('(max-width: 767px), (pointer: coarse)').matches)
+    video.src = video.dataset.mobileSrc;
 
   function finish() {
     if (closing) return;
     closing = true;
     clearTimeout(timeout);
+    clearTimeout(deadline);
     cancelAnimationFrame(frame);
+    loading.hidden = true;
     video.pause();
     if (!open.disabled) {
       video.removeAttribute('src');
@@ -49,7 +58,8 @@
 
   function watchProgress() {
     clearTimeout(timeout);
-    if (!closing) timeout = setTimeout(finish, 8000);
+    // 起播可等 8 秒；播放中途停住 5 秒就直接進首頁。
+    if (!closing) timeout = setTimeout(finish, lastTime ? 5000 : 8000);
   }
 
   // 以媒體時鐘決定透明度，緩衝或暫停時文字與片尾轉場也會停下。
@@ -70,7 +80,10 @@
     if (closing) return;
     open.disabled = true;
     skip.focus({ preventScroll: true });
+    loading.hidden = false;
     watchProgress();
+    // 影片約 14 秒；斷斷續續的緩衝會一直重設上面的計時，所以另設總時限。
+    deadline = setTimeout(finish, 25000);
     try {
       if (video.currentTime) video.currentTime = 0;
       video.play().catch(finish);
@@ -98,11 +111,18 @@
   };
   motion.addEventListener('change', finish);
   video.onended = video.onerror = finish;
+  video.onwaiting = () => {
+    if (open.disabled && !closing) loading.hidden = false;
+  };
   video.onplaying = () => {
+    loading.hidden = true;
     poster.parentElement?.remove();
   };
   video.ontimeupdate = () => {
-    if (open.disabled) watchProgress();
+    // 只有畫面真的前進才算進度，停在原地的 timeupdate 不延長等待。
+    if (!open.disabled || video.currentTime === lastTime) return;
+    lastTime = video.currentTime;
+    watchProgress();
   };
 
   // 等待首頁 load 和海報繪製，再讓同一個 video 自行決定緩衝量。

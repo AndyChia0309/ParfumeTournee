@@ -121,6 +121,27 @@ body:has(.intro[open]) {
   font: 1rem/1.5 var(--font-zh);
 }
 
+/* 延遲出現，網路夠快時不會閃一下。 */
+.intro-loading {
+  position: absolute;
+  left: 50%;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-full);
+  color: var(--color-on-burgundy);
+  background: var(--color-burgundy);
+  font: 1rem/1.5 var(--font-zh);
+  white-space: nowrap;
+  animation: intro-loading 200ms 400ms both;
+}
+
+@keyframes intro-loading {
+  from {
+    opacity: 0;
+  }
+}
+
 .intro button {
   cursor: pointer;
 }

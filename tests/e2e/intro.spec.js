@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, devices } from '@playwright/test';
 test.use({ reducedMotion: 'no-preference' });
 test.beforeEach(async ({ page }) => {
   await page.route('https://**', (r) => r.abort());
@@ -299,3 +299,93 @@ for (const mode of ['saveData', 'seen', 'reduce', 'skip', 'early play'])
     else await home(page);
     if (mode !== 'early play') expect(requests).toHaveLength(0);
   });
+
+test.describe('iPhone', () => {
+  // defaultBrowserType 不能放在 describe 內，兩個引擎都沿用專案設定。
+  const iphone = { ...devices['iPhone 15'] };
+  delete iphone.defaultBrowserType;
+  test.use(iphone);
+
+  // 模擬 play() 的各種結果；時鐘會停住或走走停停。
+  const fakePlay = (page, mode) =>
+    page.addInitScript((mode) => {
+      HTMLMediaElement.prototype.play = function () {
+        if (mode === 'NotAllowedError')
+          return Promise.reject(new DOMException('blocked', mode));
+        let time = 0;
+        Object.defineProperty(this, 'currentTime', { get: () => time });
+        const fire = (type) => this.dispatchEvent(new Event(type));
+        fire('playing');
+        const step = () => {
+          time += 0.1;
+          fire('timeupdate');
+          fire('waiting');
+        };
+        step();
+        // frozen：事件照發但時間不動；stutter：每 3 秒才前進一點。
+        if (mode === 'frozen') setInterval(() => fire('timeupdate'), 250);
+        if (mode === 'stutter') setInterval(step, 3000);
+        return Promise.resolve();
+      };
+    }, mode);
+
+  test('tap plays the light MP4 inside the gesture', async ({ page }) => {
+    const requests = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith('.mp4')) requests.push(r.url().split('/').pop());
+    });
+    await page.goto('./');
+    await page.evaluate(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        // 事件仍在派送中，代表 play() 位於點擊的同步呼叫鏈。
+        window.playEvent = window.event?.type;
+        return play.call(this);
+      };
+    });
+    await invitation(page).tap();
+    await page.waitForFunction(
+      () => document.querySelector('.intro video')?.currentTime > 0.5,
+    );
+    expect(await page.evaluate(() => window.playEvent)).toBe('click');
+    await expect(page.locator('.intro video')).toHaveAttribute(
+      'playsinline',
+      '',
+    );
+    await expect(page.locator('.intro-loading')).toBeHidden();
+    expect([...new Set(requests)]).toEqual(['home-intro-mobile.mp4']);
+    await skip(page).tap();
+    await home(page);
+  });
+
+  test('blocked play() enters the homepage at once', async ({ page }) => {
+    await fakePlay(page, 'NotAllowedError');
+    await page.goto('./');
+    await invitation(page).tap();
+    await expect(page.locator('.intro')).toHaveCount(0, { timeout: 2000 });
+    await home(page);
+  });
+
+  test('missing data shows loading, then releases', async ({ page }) => {
+    await page.route('**/home-intro-mobile.mp4', () => {});
+    await page.goto('./', { waitUntil: 'domcontentloaded' });
+    await invitation(page).tap();
+    await expect(page.locator('.intro-loading')).toBeVisible();
+    await expect(skip(page)).toBeVisible();
+    await expect(page.locator('.intro')).toHaveCount(0, { timeout: 10000 });
+    await home(page);
+  });
+
+  for (const [mode, limit] of [
+    ['frozen', 7000],
+    ['stutter', 27000],
+  ])
+    test('playback that is ' + mode + ' still releases', async ({ page }) => {
+      await fakePlay(page, mode);
+      await page.goto('./');
+      await invitation(page).tap();
+      await expect(page.locator('.intro-loading')).toBeVisible();
+      await expect(page.locator('.intro')).toHaveCount(0, { timeout: limit });
+      await home(page);
+    });
+});

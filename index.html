@@ -27,7 +27,7 @@
     <template id="home-intro">
       <dialog autofocus class="intro" aria-label="香水夢遊邀請函">
         <div class="intro-stage">
-          <video src="assets/videos/home-intro.mp4" preload="none" playsinline aria-hidden="true"></video>
+          <video src="assets/videos/home-intro.mp4" data-mobile-src="assets/videos/home-intro-mobile.mp4" preload="none" playsinline aria-hidden="true"></video>
           <picture>
             <source srcset="assets/videos/home-intro-poster.webp" type="image/webp" />
             <img src="assets/videos/home-intro-poster.jpg" alt="" fetchpriority="high" />
@@ -37,6 +37,7 @@
           </button>
         </div>
         <p aria-live="polite" hidden>白日的香水是夜晚的夢<br />幻化而成的</p>
+        <span class="intro-loading" role="status" hidden>影片載入中…</span>
         <button type="button" class="intro-skip">跳過動畫</button>
       </dialog>
     </template>
