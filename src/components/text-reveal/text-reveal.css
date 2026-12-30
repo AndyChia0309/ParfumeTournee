@@ -1,0 +1,18 @@
+/* 文字由左至右淡入，搭配 text-reveal.js。
+   遮罩只在 JS 加上 .is-ready 後存在：沒有 JS、減少動態或不支援遮罩時，文字都直接可見。 */
+
+/* 縮到文字寬度，遮罩才不會把時間花在兩側空白。 */
+.text-reveal { display: inline-block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .text-reveal.is-ready {
+    mask: linear-gradient(to right, #000 40%, transparent 60%) 0 0 / 250% 100% no-repeat;
+    animation: text-reveal var(--duration-reveal) var(--easing-reveal) both paused;
+  }
+  .text-reveal.is-ready.is-visible { animation-play-state: running; }
+}
+
+@keyframes text-reveal {
+  from { mask-position: 100% 0; }
+  to { mask-position: 0 0; }
+}

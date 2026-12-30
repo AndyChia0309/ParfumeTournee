@@ -97,6 +97,7 @@
   /* Motion */
   --duration-hover: 150ms;
   --duration-panel: 300ms;
+  --duration-reveal: 2000ms; /* 文字由左至右淡入；首頁標語只出現約 4 秒，要留時間讀完 */
   --min-hero-logo-mobile: 120px;
   --min-hero-logo-desktop: 160px;
   --min-chapter-frame-landscape: 240px;
@@ -107,6 +108,7 @@
   --min-story-step-icon: 96px;
   --min-showcase-bottle-desktop: 288px;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-reveal: cubic-bezier(0.45, 0, 0.55, 1); /* 掃過文字要勻速；standard 起步太快，看不出方向 */
 }
 
 @media (min-width: 1024px) {

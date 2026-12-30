@@ -19,6 +19,7 @@
     />
     <link rel="stylesheet" href="src/components/button/button.css" />
     <link rel="stylesheet" href="src/components/scroll-hint/scroll-hint.css" />
+    <link rel="stylesheet" href="src/components/text-reveal/text-reveal.css" />
     <link rel="stylesheet" href="src/components/site-footer/site-footer.css" />
     <link rel="stylesheet" href="src/views/home/home.css" />
     <link rel="stylesheet" href="src/views/home/dust.css" />
@@ -41,7 +42,7 @@
           </button>
         </div>
         <div class="intro-fade" aria-hidden="true"></div>
-        <p aria-live="polite" hidden>白日的香水是夜晚的夢<br />幻化而成的</p>
+        <p aria-live="polite" hidden><span class="text-reveal">白日的香水是夜晚的夢<br />幻化而成的</span></p>
         <span class="intro-loading" role="status" hidden>影片載入中…</span>
         <button type="button" class="intro-skip" hidden>跳過動畫</button>
       </div>
@@ -579,6 +580,7 @@
     <!-- @footer -->
 
     <script src="src/views/home/intro.js"></script>
+    <script src="src/components/text-reveal/text-reveal.js"></script>
     <script src="src/lib/site.js"></script>
     <script src="src/stores/cart-store.js"></script>
     <script src="src/components/quantity-stepper/quantity-stepper.js"></script>
