@@ -140,12 +140,13 @@ for (const mode of ['disabled', 'blocked', 'delayed', 'get']) {
           page.evaluate(() => [location.href, history.length, history.state]);
         const initial = await state();
         const events = [];
-        const origin = new URL(page.url()).origin;
         page.on('request', (r) => {
           const url = new URL(r.url());
+          // 字型可能在記錄期間才下載；網址含表單資料時仍要記錄
           if (
-            r.resourceType() === 'font' &&
-            url.origin === origin &&
+            (r.resourceType() === 'font' ||
+              (r.resourceType() === 'stylesheet' &&
+                url.origin === 'https://fonts.googleapis.com')) &&
             !Object.values(values).some((value) =>
               decodeURIComponent(url.href).includes(value),
             )
