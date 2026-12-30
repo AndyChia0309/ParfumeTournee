@@ -86,7 +86,7 @@ test('poster, Escape before opening and tab lifetime', async ({
 });
 test('real MP4 with sound, slogan and natural ending', async ({ page }) => {
   await page.goto('./');
-  await invitation(page).click();
+  await openAndObserve(page, true);
   const video = page.locator('.intro video');
   await expect(video).toHaveJSProperty('muted', false);
   // 一進站就點要先等整支下載，電腦忙碌時 WebKit 開始播 Blob 也較慢。
@@ -96,24 +96,18 @@ test('real MP4 with sound, slogan and natural ending', async ({ page }) => {
   await expect(page.locator('.intro-open')).toHaveCSS('opacity', '0');
   const slogan = page.locator('.intro p');
   await expect(slogan).toBeHidden();
-  await expect(slogan).toHaveCSS('opacity', '1', { timeout: 13000 });
-  await expect(slogan).toHaveText('白日的香水是夜晚的夢幻化而成的');
-  await expect(slogan).toBeHidden();
-  // 播完開始退場時，影片必須已完全淡到網站底色。
-  const closing = await page.waitForFunction(() => {
-    const intro = document.querySelector('.intro.closing');
-    return (
-      intro && {
-        ended: intro.querySelector('video').ended,
-        opacity: getComputedStyle(intro.querySelector('video')).opacity,
-        background: getComputedStyle(intro).backgroundColor,
-      }
-    );
-  });
+  // 標語依媒體時間顯示，換片和緩衝不算播放時間。沿用實播測試的總時限。
+  const { exit, ended } = await finished(page);
+  expect({ exit, ended }).toEqual({ exit: 'ended', ended: true });
+  const { sloganText, hiddenAfter, closing } = await page.evaluate(
+    () => window.introPlayback,
+  );
+  expect(sloganText).toBe('白日的香水是夜晚的夢幻化而成的');
+  expect(hiddenAfter).toBe(true);
   const surface = await page
     .locator('body')
     .evaluate((body) => getComputedStyle(body).backgroundColor);
-  expect(await closing.jsonValue()).toEqual({
+  expect(closing).toEqual({
     ended: true,
     opacity: '0',
     background: surface,
@@ -364,8 +358,11 @@ for (const [name, options] of [
       await expect(video).toHaveAttribute('src', /^blob:/);
       const src = await video.getAttribute('src');
       await invitation(page).click();
+      // 媒體時鐘可以在網頁尚未收到下一個動畫影格時繼續前進。
       await page.waitForFunction(
         () => document.querySelector('.intro video')?.currentTime > 0.3,
+        null,
+        { polling: 50 },
       );
       await expect(page.locator('.intro picture')).toHaveCount(0);
       await expect(video).toHaveAttribute('src', src);
@@ -516,17 +513,42 @@ test('unavailable video keeps the poster, then releases on click', async ({
   await home(page);
 });
 
-// 記下退場當時的狀態；影片元素在退場後就會移除。
+// 退場只保留 500ms。在點擊前就開始記錄，避免忙碌時錯過退場或標語。
+async function openAndObserve(page, checkSlogan = false) {
+  await page.locator('.intro').evaluate((intro, checkSlogan) => {
+    const video = intro.querySelector('video');
+    const slogan = intro.querySelector('p');
+    const state = (window.introPlayback = {});
+    const observer = new MutationObserver(() => {
+      if (checkSlogan) {
+        if (!slogan.hidden && getComputedStyle(slogan).opacity === '1')
+          state.sloganText = slogan.textContent;
+        if (state.sloganText && slogan.hidden) state.hiddenAfter = true;
+      }
+      if (!intro.dataset.exit) return;
+      observer.disconnect();
+      const { ended, videoWidth } = video;
+      state.result = { exit: intro.dataset.exit, ended, videoWidth };
+      if (checkSlogan && intro.classList.contains('closing')) {
+        state.closing = {
+          ended,
+          opacity: getComputedStyle(video).opacity,
+          background: getComputedStyle(intro).backgroundColor,
+        };
+      }
+    });
+    observer.observe(intro, { attributeFilter: ['data-exit'] });
+    if (checkSlogan)
+      observer.observe(slogan, { attributeFilter: ['style', 'hidden'] });
+  }, checkSlogan);
+  await invitation(page).click();
+}
+
 async function finished(page) {
   const result = await page.waitForFunction(
-    () => {
-      const intro = document.querySelector('.intro[data-exit]');
-      if (!intro) return;
-      const { ended, videoWidth } = intro.querySelector('video');
-      return { exit: intro.dataset.exit, ended, videoWidth };
-    },
+    () => window.introPlayback.result,
     null,
-    { timeout: 40000 },
+    { timeout: 40000, polling: 100 },
   );
   return result.jsonValue();
 }
@@ -553,7 +575,7 @@ test('smooth 4K decoding picks the 4K file', async ({ page }) => {
   const requests = videos(page);
   await page.goto('./');
   await expect(page.locator('.intro video')).toHaveAttribute('src', /^blob:/);
-  await invitation(page).click();
+  await openAndObserve(page);
   expect(await finished(page)).toEqual({
     exit: 'ended',
     ended: true,
@@ -587,7 +609,7 @@ for (const [name, info, reason, memory] of [
     const intro = page.locator('.intro');
     await expect(intro).toHaveAttribute('data-video-reason', reason);
     await expect(page.locator('.intro video')).toHaveAttribute('src', /^blob:/);
-    await invitation(page).click();
+    await openAndObserve(page);
     expect(await finished(page)).toEqual({
       exit: 'ended',
       ended: true,
@@ -607,7 +629,7 @@ for (const [mode, reason] of [
     await page.goto('./');
     const video = page.locator('.intro video');
     await expect(video).toHaveAttribute('src', /^blob:/);
-    await invitation(page).click();
+    await openAndObserve(page);
     await page.waitForFunction(
       () => document.querySelector('.intro video').currentTime > 2,
       null,
@@ -673,7 +695,7 @@ test('4K that never paints falls back to 1080p from the start', async ({
   const release = await holdLite(page);
   await page.goto('./');
   const intro = page.locator('.intro');
-  await invitation(page).click();
+  await openAndObserve(page);
   await expect(intro).toHaveAttribute('data-video-switch', 'no-frames', {
     timeout: 10000,
   });
@@ -700,7 +722,7 @@ test('undecodable 4K is replaced before the click', async ({ page }) => {
     'videoWidth',
     1920,
   );
-  await invitation(page).click();
+  await openAndObserve(page);
   expect(await finished(page)).toMatchObject({ exit: 'ended', ended: true });
   expect(requests).toEqual(['home-intro.mp4', LITE]);
   await home(page);
