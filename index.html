@@ -401,55 +401,44 @@
           </p>
           <h2 class="section-heading__zh">主角介紹</h2>
         </hgroup>
-        <div class="character-profile-layout">
-          <picture
-            ><source
-              srcset="assets/images/character-ribbon.avif"
-              type="image/avif" />
-            <img
-              class="character-portrait-ribbon"
-              src="assets/images/character-ribbon.png"
-              alt=""
-              width="931"
-              height="541"
-              loading="lazy"
-              decoding="async"
-          /></picture>
-          <figure class="character-portrait">
-            <picture
-              ><source
-                srcset="assets/images/character-illustration.avif"
-                type="image/avif" />
-              <img
-                class="character-illustration"
-                src="assets/images/character-illustration.png"
-                alt="主角可琳：蓬鬆捲髮、穿著紅色睡衣"
-                width="201"
-                height="517"
-                loading="lazy"
-                decoding="async"
-            /></picture>
-          </figure>
-          <ul class="character-traits">
-            <li class="character-trait character-trait--sleepy">
-              <span>總是睡眼惺忪的表情</span>
-            </li>
-            <li class="character-trait character-trait--relaxed">
-              <span>喜歡慵懶地度過日常</span>
-            </li>
-            <li class="character-trait character-trait--sensitive">
-              <span>有點敏感也有點迷糊</span>
-            </li>
-            <li class="character-trait character-trait--appearance">
-              <span>蓬鬆捲髮、圓潤可愛</span>
-            </li>
-            <li class="character-trait character-trait--willful">
-              <span>慢半拍、有點任性</span>
-            </li>
-            <li class="character-trait character-trait--imaginative">
-              <span>愛胡思亂想、小劇場很多</span>
-            </li>
-          </ul>
+        <div class="colleen-profile">
+          <div class="colleen-scene">
+            <div class="colleen-cloud" aria-hidden="true"></div>
+            <figure class="character-portrait" data-colleen-stage>
+              <picture
+                ><source
+                  srcset="assets/images/character-illustration.avif"
+                  type="image/avif" />
+                <img
+                  class="character-illustration"
+                  src="assets/images/character-illustration.png"
+                  alt="主角可琳：蓬鬆捲髮、穿著紅色睡衣"
+                  width="201"
+                  height="517"
+                  loading="lazy"
+                  decoding="async"
+              /></picture>
+            </figure>
+          </div>
+          <p>可琳總是睡眼惺忪，喜歡在慵懶的日常裡做白日夢。</p>
+        </div>
+        <div class="colleen-picker">
+          <p id="colleen-question">你對可琳的第一印象是什麼？</p>
+          <div class="colleen-options" role="group" aria-labelledby="colleen-question">
+            <button type="button" aria-pressed="false">溫柔</button>
+            <button type="button" aria-pressed="false">自由</button>
+            <button type="button" aria-pressed="false">白日夢</button>
+            <button type="button" aria-pressed="false">微醺</button>
+            <button type="button" aria-pressed="false">清晨</button>
+            <button type="button" aria-pressed="false">花香</button>
+            <button type="button" aria-pressed="false">優雅</button>
+            <button type="button" aria-pressed="false">慵懶</button>
+            <button type="button" aria-pressed="false">夢遊</button>
+            <button type="button" aria-pressed="false">好奇</button>
+            <button type="button" aria-pressed="false">自在</button>
+            <button type="button" aria-pressed="false">浪漫</button>
+          </div>
+          <p class="colleen-status" role="status" aria-live="polite"><span></span></p>
         </div>
       </section>
 
@@ -589,6 +578,7 @@
     <script src="src/components/site-header/site-header.js"></script>
     <script src="src/components/cart-drawer/cart-drawer.js"></script>
     <script src="src/views/home/home.js"></script>
+    <script src="src/views/home/word-cloud.js"></script>
     <script src="src/views/home/dust.js"></script>
   </body>
 </html>
