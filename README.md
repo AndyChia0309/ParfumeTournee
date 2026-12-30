@@ -37,6 +37,7 @@
 
 ```
 index.html              首頁
+favicon.ico             網站圖示（由品牌「香」字轉出，15 頁共用）
 pages/                  其他頁面（story、shop、checkout、member）
 src/
   styles/               全站基礎樣式：設計變數、重設樣式、無障礙、login-notice.css 會員登入切換帳號提示
@@ -73,7 +74,7 @@ npm run preview -- --host 127.0.0.1 --port 4173 --base=/ParfumeTournee/
 參閱 [專案開發規格](專案開發規格.md)。
 
 - 15 個入口維持原網址。頁面內的 `<!-- @header -->` 等標記由 scripts/render.mjs 的 `partials` 白名單對應到 src/layouts、src/components、src/views/<組>/partials 的模板，並產生相對路徑、導覽狀態、結帳變體與分享資訊。新增標記時要登記白名單，check 會擋下未登記的標記與被複製進 dist 的模板。新增入口時更新檢查數量和描述。
-- site.js 提供 PT 路徑和儲存工具，PT.signIn 統一登入，PT.sortOrders 保留同日訂單順序。結帳以 sessionStorage 的 pt-checkout-items 保存本分頁選品快照。購物車沿用 pt-cart 商品 ID。會員、門市、付款、優惠和重設皆為前端示範，請只用測試資料。故事由各章資料與 player.js 控制。
+- site.js 提供 PT 路徑和儲存工具，也集中維護運費、折扣碼、主導覽與社群連結（建置時代入各頁），PT.signIn 統一登入，PT.sortOrders 保留同日訂單順序。結帳以 sessionStorage 的 pt-checkout-items 保存本分頁選品快照。購物車沿用 pt-cart 商品 ID。會員、門市、付款、優惠和重設皆為前端示範，請只用測試資料。故事由各章資料與 player.js 控制。
 - MonteCarlo 採用 vendors/fonts/montecarlo 內附 OFL 字型。中文採用本機源流明體、Google Fonts 的 Noto Serif TC 或系統襯線字，未散布額外中文字型。
 - 一般 CI 做檢查，Pages 工作流程只接受手動觸發，發佈對象為 dist。切換網站網址時同步調整 scripts/render.mjs 的 site 與預覽路徑。
 
