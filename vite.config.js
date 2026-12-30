@@ -55,7 +55,7 @@ export default {
           this.emitFile({ type: 'asset', fileName, source: render(fileName) });
       },
       writeBundle(options) {
-        for (const dir of ['assets', 'src', 'vendors'])
+        for (const dir of ['assets', 'src', 'vendors', 'favicon.ico'])
           cpSync(dir, options.dir + '/' + dir, {
             recursive: true,
             filter: (path) =>
