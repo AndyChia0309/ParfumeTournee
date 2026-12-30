@@ -13,7 +13,7 @@
 | 選購香水 | 商品頁、3D 香水瓶檢視器（依裝置顯示操作提示、可拖曳旋轉、縮放、切換視角）、香調時間軸、顧客評論、全尺寸原頁購買 Modal（桌機雙欄、平板沿用右欄、手機直式底部固定價格／容量／數量／加購、手機橫式右欄固定，加購成功後開啟購物車抽屜） |
 | 購物車 | 側邊購物車、購物車頁（勾選、數量、禮物包裝） |
 | 結帳流程 | 需登入後填寫資料、選擇超商門市、確認訂單、付款彈窗、訂單成立 |
-| 會員中心 | 登入、註冊、重設密碼、訂單紀錄與明細、桌機與手機補付、收件地址 |
+| 會員中心 | 登入、註冊、重設密碼、訂單紀錄與明細、桌機與手機補付、收件地址（新增、編輯、刪除） |
 
 ### 三章互動故事
 
@@ -39,7 +39,7 @@
 index.html              首頁
 pages/                  其他頁面（story、shop、checkout、member）
 src/
-  styles/               全站基礎樣式：設計變數、重設樣式、無障礙、login-notice.css 登入提示
+  styles/               全站基礎樣式：設計變數、重設樣式、無障礙、login-notice.css 會員登入切換帳號提示
   lib/                  共用工具（網站路徑、storage、格式化）
   stores/               購物車資料
   layouts/              每頁共用的字型與基礎樣式（base）、分享資訊（head）、跳到主要內容連結（skip）
@@ -66,7 +66,7 @@ npm run e2e
 npm run preview -- --host 127.0.0.1 --port 4173 --base=/ParfumeTournee/
 ```
 
-[本機預覽](http://127.0.0.1:4173/ParfumeTournee/) 使用 dist。E2E 本機跑 Chromium（Google Chrome）與 WebKit，CI 只跑 Chromium。要重拍兩種尺寸，可建立 .local 目錄並在預覽執行時跑 `node scripts/screens.mjs after http://127.0.0.1:4173/ParfumeTournee/`。截圖測試阻擋外部字型，使用減少動態設定。
+[本機預覽](http://127.0.0.1:4173/ParfumeTournee/) 使用 dist。E2E 本機跑 Chromium（Google Chrome）與 WebKit，CI 只跑 Chromium（日常、推送 develop 與正式發佈前的測試分級見 [專案開發規格 §9](專案開發規格.md#release)）。要重拍兩種尺寸，可建立 .local 目錄並在預覽執行時跑 `node scripts/screens.mjs after http://127.0.0.1:4173/ParfumeTournee/`。截圖測試阻擋外部字型，使用減少動態設定。
 
 ## 開發說明
 
