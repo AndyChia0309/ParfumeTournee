@@ -41,14 +41,23 @@
     },
     set(key, value, area) {
       try {
-        (area || window.localStorage).setItem(key, JSON.stringify(value));
+        const storage = area || window.localStorage;
+        const raw = JSON.stringify(value);
+        const notify = key === 'pt-user' && storage === window.localStorage && storage.getItem(key) !== raw;
+        storage.setItem(key, raw);
+        if (notify) window.dispatchEvent(new Event('pt:userchange'));
         return true;
       } catch (err) {
         return false;
       }
     },
     remove(key, area) {
-      try { (area || window.localStorage).removeItem(key); } catch (err) { /* 無法存取時略過 */ }
+      try {
+        const storage = area || window.localStorage;
+        const notify = key === 'pt-user' && storage === window.localStorage && storage.getItem(key) !== null;
+        storage.removeItem(key);
+        if (notify) window.dispatchEvent(new Event('pt:userchange'));
+      } catch (err) { /* 無法存取時略過 */ }
     },
   };
 

@@ -87,9 +87,9 @@
         : [
             ['會員登入', PT.page('login')],
             ['建立帳戶', PT.page('register')],
-            ['訂單紀錄', PT.page('account', '#orders')],
             ['購物車', PT.page('cart')],
           ];
+      const focused = memberList.contains(document.activeElement) ? document.activeElement.href : null;
       memberList.textContent = '';
       const current = items.findIndex(([, href]) => PT.isCurrent(href));
       items.forEach(([label, href], i) => {
@@ -101,6 +101,10 @@
         li.append(a);
         memberList.append(li);
       });
+      if (focused) {
+        const links = [...memberList.querySelectorAll('a')];
+        (links.find((link) => link.href === focused) || links[0]).focus({ preventScroll: true });
+      }
     };
 
     // 社群
@@ -166,6 +170,7 @@
       menuToggle.setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
       clearTimeout(closeTimer);
       if (open) {
+        syncMember();
         menu.hidden = false;
         // 鎖捲動前先量捲軸寬度，交給 CSS 補回
         const html = document.documentElement;
@@ -229,7 +234,21 @@
       );
     });
 
+    syncMember();
+  };
+
+  const footerOrders = document.querySelector('[data-footer-orders]');
+  let previousLogin;
+  const syncMember = () => {
     const loggedIn = !!PT.getUser();
+    if (loggedIn === previousLogin) return;
+    previousLogin = loggedIn;
+    if (footerOrders) {
+      if (!loggedIn && footerOrders.contains(document.activeElement)) {
+        footerOrders.parentElement.querySelector('a').focus({ preventScroll: true });
+      }
+      footerOrders.hidden = !loggedIn;
+    }
     accountLinks.forEach((link) => {
       link.setAttribute(
         'href',
@@ -241,6 +260,10 @@
   };
 
   render();
+  window.addEventListener('pt:userchange', syncMember);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncMember();
+  });
   // 其他分頁修改購物車或登入狀態時同步更新
   window.addEventListener('storage', (e) => {
     if (e.key === null || e.key === 'pt-cart' || e.key === 'pt-user') render();

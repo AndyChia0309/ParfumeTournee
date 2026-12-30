@@ -111,9 +111,7 @@ for (const section of ['member', 'checkout']) {
     section + ' login validation and storage failure',
     async ({ page: p }) => {
       await p.goto('pages/' + section + '/login.html');
-      await expect(
-        p.getByText('示意登入：不驗證密碼，資料僅儲存在此瀏覽器。'),
-      ).toBeVisible();
+      await expect(p.locator('form.member-form')).toBeVisible();
       await p.fill('#login-email', email);
       const submit = p.locator('form.member-form button[type=submit]');
       await submit.click();
@@ -429,7 +427,7 @@ test('member payment clears matching draft and stale confirmation cannot downgra
 
 test('AC-14 auth round trip', async ({ page }) => {
   await page.goto('pages/checkout/login.html');
-  await page.getByText('建立帳戶', { exact: true }).click();
+  await page.getByRole('link', { name: '還沒有帳戶？建立帳戶' }).click();
   for (const next of [
     'checkout',
     'cart',
@@ -448,10 +446,9 @@ test('AC-14 auth round trip', async ({ page }) => {
         new RegExp('login.html.*next=' + safe + '$'),
       );
     await links.first().click();
-    await expect(page.getByText('建立帳戶', { exact: true })).toHaveAttribute(
-      'href',
-      new RegExp('register.html.*next=' + safe + '$'),
-    );
+    await expect(
+      page.getByRole('link', { name: '還沒有帳戶？建立帳戶' }),
+    ).toHaveAttribute('href', new RegExp('register.html.*next=' + safe + '$'));
     expect(await page.evaluate(() => PT.member.nextUrl())).toMatch(
       new RegExp('/' + safe + '.html$'),
     );

@@ -9,7 +9,6 @@ const PENDING = [
   'src/components/checkout-dock/checkout-dock.css',
   'src/components/summary-sheet/summary-sheet.css',
   'src/views/checkout/info.css',
-  'src/views/checkout/login.css',
   'src/views/checkout/review.css',
   'src/views/checkout/shared.css',
   'src/views/checkout/store-picker.css',

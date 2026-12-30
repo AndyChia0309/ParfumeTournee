@@ -82,6 +82,7 @@ for (const [width, height] of [
 for (const [width, height] of [
   [375, 812],
   [812, 375],
+  [1000, 750],
   [1280, 720],
 ])
   test('checkout scroll lock ' + width, async ({ page }) =>

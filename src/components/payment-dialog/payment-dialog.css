@@ -9,7 +9,14 @@
 }
 .pay-dialog::backdrop { background: rgba(54, 41, 38, 0.44); }
 html.pay-dialog-open { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
-html.pay-dialog-open :is(.site-header, .checkout-progress, .checkout-dock) { right: var(--scrollbar-compensation, 0px); }
+html.pay-dialog-open :is(.site-header, .checkout-progress, .checkout-dock) {
+  right: 0;
+  padding-right: calc(1rem + var(--scrollbar-compensation, 0px));
+}
+@media (min-width: 1024px) {
+  html.pay-dialog-open .site-header { padding-right: calc(2.5rem + var(--scrollbar-compensation, 0px)); }
+  html.pay-dialog-open :is(.checkout-progress, .checkout-dock) { right: revert; padding-right: revert; }
+}
 
 .pay-dialog__inner { display: flex; flex-direction: column; }
 .pay-dialog__head { position: relative; }

@@ -24,9 +24,17 @@
     document.getElementById('co-city').insertAdjacentHTML('beforeend', cityOptions);
     document.getElementById('sp-city').insertAdjacentHTML('beforeend', cityOptions);
 
+    const fields = {
+      email: document.getElementById('co-email'),
+      lastName: document.getElementById('co-last-name'),
+      firstName: document.getElementById('co-first-name'),
+      phone: document.getElementById('co-phone'),
+      city: document.getElementById('co-city'),
+      address: document.getElementById('co-address'),
+    };
     // 帶入暫存資料
     ['email', 'lastName', 'firstName', 'phone', 'city', 'address'].forEach((name) => {
-      if (info[name]) form.elements[name].value = info[name];
+      if (info[name]) fields[name].value = info[name];
     });
     const shippingRadio = form.querySelector(`input[name="shipping"][value="${info.shipping}"]`);
     if (shippingRadio) shippingRadio.checked = true;
@@ -45,10 +53,10 @@
       form.querySelectorAll('[data-home-only]').forEach((el) => { el.hidden = !isHome; });
       form.querySelectorAll('[data-store-only]').forEach((el) => { el.hidden = isHome; });
       phoneField.classList.toggle('form-field--full', !isHome);
-      const phone = form.elements.phone;
+      const phone = fields.phone;
       phone.placeholder = isHome ? '請輸入手機號碼' : '請輸入取貨聯絡手機';
-      form.elements.city.required = isHome;
-      form.elements.address.required = isHome;
+      fields.city.required = isHome;
+      fields.address.required = isHome;
       recalc();
     };
 
@@ -89,7 +97,7 @@
     };
 
     const validateField = (name) => {
-      const control = form.elements[name];
+      const control = fields[name];
       const msg = rules[name](control.value);
       setFieldError(control, msg);
       return !msg;
@@ -115,7 +123,7 @@
 
     // 即時驗證：離開欄位時檢查；已顯示錯誤的欄位在輸入時即時更新（修正後立即移除錯誤）
     Object.keys(rules).forEach((name) => {
-      const control = form.elements[name];
+      const control = fields[name];
       const touch = () => { control.dataset.touched = 'true'; };
       control.addEventListener('blur', () => {
         if (control.value.trim() || control.dataset.touched) validateField(name);
@@ -135,7 +143,7 @@
         save();
         applyShipping();
         // 切換後清掉不相關欄位的錯誤
-        ['city', 'address'].forEach((n) => { if (info.shipping !== 'home') setFieldError(form.elements[n], ''); });
+        ['city', 'address'].forEach((n) => { if (info.shipping !== 'home') setFieldError(fields[n], ''); });
         if (info.shipping === 'home') { document.getElementById('store-error').textContent = ''; storeBox.classList.remove('is-invalid'); }
       });
     });
@@ -150,7 +158,7 @@
         .map((name) => ({ name, ok: validateField(name) }));
       const storeOk = validateStore();
       const payOk = validatePayment();
-      const invalid = results.filter((r) => !r.ok).map((r) => form.elements[r.name]);
+      const invalid = results.filter((r) => !r.ok).map((r) => fields[r.name]);
       if (!storeOk) invalid.push(storeButton);
       if (!payOk) invalid.push(form.querySelector('input[name="payment"][value="online"]'));
       if (invalid.length) {
@@ -172,7 +180,7 @@
         return;
       }
       alertBox.textContent = '';
-      ['email', 'lastName', 'firstName', 'phone', 'city', 'address'].forEach((n) => { info[n] = form.elements[n].value.trim(); });
+      ['email', 'lastName', 'firstName', 'phone', 'city', 'address'].forEach((n) => { info[n] = fields[n].value.trim(); });
       info.phone = normalizePhone(info.phone);
       info.valid = true;
       writeJSON(SS, KEYS.info, info);

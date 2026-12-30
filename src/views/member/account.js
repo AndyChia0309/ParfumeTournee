@@ -4,11 +4,18 @@
 
   if (!window.PT.member) return;
   const {
-    store, getUser, setUser, getMembers, saveMember, page, esc, rules, bindValidation
+    store, getUser, setUser, getMembers, page, esc, rules, bindValidation
   } = PT.member;
 
   if (page === 'account') {
     const user = getUser();
+    if (!user) {
+      location.replace(PT.page('login', '?next=account'));
+      return;
+    }
+    let owner = user.email;
+    let loggingOut = false;
+    const fresh = performance.getEntriesByType('navigation')[0]?.type === 'navigate';
 
     /* ---------- 標題問候：Hello, 會員姓名（沒有姓名時只顯示 Hello） ---------- */
     const greetingName = document.querySelector('[data-greeting-name]');
@@ -73,7 +80,9 @@
 
     /* ---------- 登出 ---------- */
     document.getElementById('logout-button').addEventListener('click', () => {
+      loggingOut = true;
       store.remove('pt-user');
+      loggingOut = false;
       window.location.href = PT.page('home');
     });
 
@@ -100,13 +109,18 @@
     const emailInput = document.getElementById('profile-email');
 
     const fillProfile = () => {
-      const current = getUser();
+      const current = getUser() || {};
       const member = getMembers()[current.email] || {};
       nameInput.value = current.name || '';
       emailInput.value = current.email || '';
       phoneInput.value = member.phone || '';
     };
+    // 延遲載入時保留已輸入的欄位。
+    const pending = [nameInput, emailInput, phoneInput].map((input) => [input, input.value]);
     fillProfile();
+    if (fresh) {
+      for (const [input, value] of pending) if (value) input.value = value;
+    }
     profileForm.addEventListener('reset', (e) => {
       // reset 事件後再回填目前資料，等同「取消變更」
       setTimeout(() => {
@@ -119,25 +133,32 @@
       'profile-phone': rules.phoneOptional,
       'profile-email': rules.email,
     }, () => {
-      const oldEmail = getUser().email;
+      if (!verifyOwner()) return;
+      const oldEmail = owner;
       const name = nameInput.value.trim();
       const email = emailInput.value.trim().toLowerCase();
       const phone = phoneInput.value.replace(/[\s-]/g, '');
-      const members = getMembers();
-      if (email !== oldEmail && members[oldEmail]) {
-        members[email] = members[oldEmail];
-        delete members[oldEmail];
-        store.set('pt-members', members);
-        const addresses = store.get('pt-addresses', {});
-        if (addresses && addresses[oldEmail]) {
-          addresses[email] = addresses[oldEmail];
-          delete addresses[oldEmail];
-          store.set('pt-addresses', addresses);
+      const previousMembers = getMembers();
+      const members = { ...previousMembers, [email]: { ...previousMembers[oldEmail], name, phone } };
+      const previousAddresses = store.get('pt-addresses', {}) || {};
+      const migrate = email !== oldEmail && previousAddresses[oldEmail];
+      if (email !== oldEmail) delete members[oldEmail];
+      // 最後才更新登入狀態，後續寫入失敗時盡量還原先前的資料。
+      const failed = () => { profileStatus.textContent = '無法儲存個人資料，請確認瀏覽器儲存空間後重試。'; };
+      if (!store.set('pt-members', members)) return failed();
+      if (migrate) {
+        const addresses = { ...previousAddresses, [email]: previousAddresses[oldEmail] };
+        delete addresses[oldEmail];
+        if (!store.set('pt-addresses', addresses)) {
+          store.set('pt-members', previousMembers);
+          return failed();
         }
       }
-      saveMember(email, { name, phone });
-      setUser(name, email);
-      renderGreeting(name);
+      if (!setUser(name, email)) {
+        if (migrate) store.set('pt-addresses', previousAddresses);
+        store.set('pt-members', previousMembers);
+        return failed();
+      }
       profileStatus.textContent = '已儲存變更。';
       setTimeout(() => { if (profileStatus.textContent === '已儲存變更。') profileStatus.textContent = profileDefaultMsg; }, 6000);
     });
@@ -435,15 +456,21 @@
     const addressForm = document.getElementById('address-form');
     const addressList = document.getElementById('address-list');
     const addressStatus = document.getElementById('address-status');
+    let editingId = null;
+    let editingOwner = null;
+    const addressTitle = document.getElementById('address-form-title');
     const getAddresses = () => {
       const all = store.get('pt-addresses', {});
-      const list = all && typeof all === 'object' ? all[getUser().email] : null;
+      const list = all && typeof all === 'object' ? all[owner] : null;
       return Array.isArray(list) ? list : [];
     };
     const setAddresses = (list) => {
       const all = store.get('pt-addresses', {}) || {};
-      all[getUser().email] = list;
-      store.set('pt-addresses', all);
+      all[owner] = list;
+      if (!verifyOwner()) return false;
+      if (store.set('pt-addresses', all)) return true;
+      addressStatus.textContent = '無法儲存地址變更，請確認瀏覽器儲存空間後重試。';
+      return false;
     };
     const renderAddresses = () => {
       const list = getAddresses();
@@ -465,16 +492,35 @@
           </div>
           <p class="address-item__text">${esc(a.phone)}</p>
           <p class="address-item__text">${esc(a.zip)} ${esc(a.city)}${esc(a.line)}</p>
+          <button class="address-item__remove" type="button" data-edit="${esc(a.id)}">編輯地址<span class="visually-hidden">：${esc(a.name)}</span></button>
           <button class="address-item__remove" type="button" data-remove="${esc(a.id)}">刪除這筆地址<span class="visually-hidden">：${esc(a.name)}</span></button>
         </li>`).join('')}
       </ul>`;
     };
     addressList.addEventListener('click', (e) => {
+      if (!verifyOwner()) return;
+      const edit = e.target.closest('[data-edit]');
+      if (edit) {
+        const address = getAddresses().find((a) => a.id === edit.dataset.edit);
+        if (!address) return;
+        addressForm.reset();
+        editingId = address.id;
+        editingOwner = owner;
+        addressTitle.textContent = '編輯收件地址';
+        addressStatus.textContent = '';
+        for (const key of ['name', 'phone', 'city', 'zip', 'line']) {
+          document.getElementById('address-' + key).value = address[key];
+        }
+        document.getElementById('address-default').checked = address.isDefault;
+        document.getElementById('address-name').focus();
+        return;
+      }
       const btn = e.target.closest('[data-remove]');
       if (!btn) return;
       const list = getAddresses().filter((a) => a.id !== btn.dataset.remove);
       if (list.length && !list.some((a) => a.isDefault)) list[0].isDefault = true;
-      setAddresses(list);
+      if (!setAddresses(list)) return;
+      if (editingId === btn.dataset.remove) addressForm.reset();
       renderAddresses();
       addressStatus.textContent = '已刪除收件地址。';
       document.getElementById('saved-address-title').setAttribute('tabindex', '-1');
@@ -490,16 +536,20 @@
       const list = getAddresses();
       const isDefault = document.getElementById('address-default').checked || !list.length;
       if (isDefault) list.forEach((a) => { a.isDefault = false; });
-      list.push({
-        id: `addr-${Date.now()}`,
+      const index = list.findIndex((a) => a.id === editingId);
+      const address = {
+        id: editingId || `addr-${Date.now()}`,
         name: document.getElementById('address-name').value.trim(),
         phone: document.getElementById('address-phone').value.replace(/[\s-]/g, ''),
         city: document.getElementById('address-city').value.trim(),
         zip: document.getElementById('address-zip').value.trim(),
         line: document.getElementById('address-line').value.trim(),
         isDefault,
-      });
-      setAddresses(list);
+      };
+      if (index < 0) list.push(address);
+      else list[index] = address;
+      if (!list.some((a) => a.isDefault)) list[0].isDefault = true;
+      if (!setAddresses(list)) return;
       renderAddresses();
       justSaved = true;
       addressForm.reset();
@@ -507,9 +557,44 @@
     });
     let justSaved = false;
     addressForm.addEventListener('reset', () => {
+      editingId = null;
+      editingOwner = null;
+      addressTitle.textContent = '新增收件地址';
       if (justSaved) { justSaved = false; return; }
       addressStatus.textContent = '已清除表單內容。';
     });
+    const syncAccount = (restore = false) => {
+      const current = getUser();
+      const changed = current?.email !== owner;
+      renderGreeting(current?.name);
+      fillProfile();
+      if (!changed && !restore) return;
+      owner = current?.email;
+      addressForm.reset();
+      closeDetail();
+      renderOrders();
+      renderAddresses();
+      const notice = changed ? '會員已變更，請重新確認資料。' : '';
+      addressStatus.textContent = notice;
+      profileStatus.textContent = notice || profileDefaultMsg;
+      if (!current && !loggingOut) {
+        location.replace(PT.page('login', location.hash === '#orders' ? '?next=account%23orders' : '?next=account'));
+      }
+    };
+    const verifyOwner = () => {
+      if (owner && owner === getUser()?.email && (!editingId || editingOwner === owner)) return true;
+      syncAccount(true);
+      return false;
+    };
+    window.addEventListener('pt:userchange', () => syncAccount());
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'pt-user' || event.key === null) syncAccount();
+    });
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted || !fresh) syncAccount(true);
+      else verifyOwner();
+    });
+    if (!fresh) addressForm.reset();
     renderAddresses();
   }
 })();

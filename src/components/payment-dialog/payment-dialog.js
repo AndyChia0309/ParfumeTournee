@@ -40,7 +40,7 @@
   };
 
   const TEMPLATE = `
-    <form class="pay-dialog__inner" novalidate autocomplete="off">
+    <form method="dialog" class="pay-dialog__inner" novalidate autocomplete="off">
       <div class="pay-dialog__head">
         <p class="pay-dialog__eyebrow" lang="en" data-pay-eyebrow>Payment</p>
         <h2 class="pay-dialog__title" id="pay-dialog-title" tabindex="-1" data-pay-title>訂單已建立，請完成付款</h2>

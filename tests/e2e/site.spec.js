@@ -127,12 +127,24 @@ for (const n of [1, 2, 3])
       .toBe('end');
     await expect(p.locator('.chapter-finish').first()).toBeVisible();
   });
-test('reset is a local simulation', async ({ page }) => {
+test('reset validates email and reports unavailable service', async ({
+  page,
+}) => {
   await page.goto('pages/member/reset-password.html');
+  await page.fill('#reset-email', 'invalid');
+  await page.press('#reset-email', 'Enter');
+  await expect(page.locator('#reset-email-error')).toBeVisible();
+  await expect(page.locator('#reset-email')).toBeFocused();
   await page.fill('#reset-email', 'demo@example.test');
   await page.locator('#reset-email').press('Enter');
-  await expect(page.locator('#reset-sent')).toContainText('不會寄送');
+  await expect(page.locator('#reset-sent')).toHaveText(
+    '密碼重設功能目前建置中，暫時無法發送重設信件。',
+  );
   await expect(page.locator('#reset-title')).toBeFocused();
+  await expect(page.locator('#reset-sent')).toHaveAttribute('role', 'status');
+  await expect(page.locator('main')).not.toContainText(
+    /模擬|示意|測試|Check Your Inbox|已寄出|demo@example/,
+  );
 });
 
 for (const viewport of [1024, 1440])

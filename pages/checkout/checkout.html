@@ -37,7 +37,7 @@
           <!-- @summary -->
         </aside>
 
-        <form class="checkout-form checkout-card" id="checkout-form" novalidate aria-labelledby="checkout-form-title">
+        <form method="dialog" class="checkout-form checkout-card" id="checkout-form" novalidate aria-labelledby="checkout-form-title">
           <h2 class="visually-hidden" id="checkout-form-title">填寫結帳資料</h2>
           <div class="form-alert" role="alert" data-form-alert></div>
 
@@ -45,7 +45,7 @@
             <h2 class="checkout-card__title" id="contact-title">聯絡資訊</h2>
             <div class="form-field">
               <label class="form-field__label" for="co-email">電子郵件<span class="form-field__required" aria-hidden="true">*</span></label>
-              <input class="form-field__control" id="co-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="co-email-hint co-email-error">
+              <input class="form-field__control" id="co-email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="co-email-hint co-email-error">
               <p class="visually-hidden" id="co-email-hint">供訂單紀錄顯示使用，本展示不會實際寄送電子郵件。</p>
               <p class="form-field__error" id="co-email-error" aria-live="polite"></p>
             </div>
@@ -91,30 +91,30 @@
               <div class="recipient-grid">
                 <div class="form-field">
                   <label class="form-field__label" for="co-last-name">姓氏<span class="form-field__required" aria-hidden="true">*</span></label>
-                  <input class="form-field__control" id="co-last-name" name="lastName" type="text" autocomplete="family-name" placeholder="請輸入姓氏" maxlength="20" required aria-describedby="co-last-name-error">
+                  <input class="form-field__control" id="co-last-name" type="text" autocomplete="family-name" placeholder="請輸入姓氏" maxlength="20" required aria-describedby="co-last-name-error">
                   <p class="form-field__error" id="co-last-name-error" aria-live="polite"></p>
                 </div>
                 <div class="form-field">
                   <label class="form-field__label" for="co-first-name">名字<span class="form-field__required" aria-hidden="true">*</span></label>
-                  <input class="form-field__control" id="co-first-name" name="firstName" type="text" autocomplete="given-name" placeholder="請輸入名字" maxlength="20" required aria-describedby="co-first-name-error">
+                  <input class="form-field__control" id="co-first-name" type="text" autocomplete="given-name" placeholder="請輸入名字" maxlength="20" required aria-describedby="co-first-name-error">
                   <p class="form-field__error" id="co-first-name-error" aria-live="polite"></p>
                 </div>
                 <div class="form-field form-field--phone form-field--full" data-phone-field>
                   <label class="form-field__label" for="co-phone">手機號碼<span class="form-field__required" aria-hidden="true">*</span></label>
-                  <input class="form-field__control" id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="請輸入取貨聯絡手機" maxlength="12" required aria-describedby="co-phone-hint co-phone-error">
+                  <input class="form-field__control" id="co-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="請輸入取貨聯絡手機" maxlength="12" required aria-describedby="co-phone-hint co-phone-error">
                   <p class="visually-hidden" id="co-phone-hint">格式：09 開頭的 10 位數字，例如 0912345678</p>
                   <p class="form-field__error" id="co-phone-error" aria-live="polite"></p>
                 </div>
                 <div class="form-field form-field--city" data-home-only hidden>
                   <label class="form-field__label" for="co-city">縣市／地區<span class="form-field__required" aria-hidden="true">*</span></label>
-                  <select class="form-field__control" id="co-city" name="city" autocomplete="address-level1" aria-describedby="co-city-error">
+                  <select class="form-field__control" id="co-city" autocomplete="address-level1" aria-describedby="co-city-error">
                     <option value="">請選擇縣市與地區</option>
                   </select>
                   <p class="form-field__error" id="co-city-error" aria-live="polite"></p>
                 </div>
                 <div class="form-field form-field--full" data-home-only hidden>
                   <label class="form-field__label" for="co-address">詳細地址<span class="form-field__required" aria-hidden="true">*</span></label>
-                  <input class="form-field__control" id="co-address" name="address" type="text" autocomplete="street-address" placeholder="請輸入街道、門牌及樓層" maxlength="80" aria-describedby="co-address-error">
+                  <input class="form-field__control" id="co-address" type="text" autocomplete="street-address" placeholder="請輸入街道、門牌及樓層" maxlength="80" aria-describedby="co-address-error">
                   <p class="form-field__error" id="co-address-error" aria-live="polite"></p>
                 </div>
               </div>
@@ -168,7 +168,7 @@
 
     <!-- 選擇取貨門市（示意：門市資料為前端假資料） -->
     <dialog class="checkout-dialog store-picker" id="store-picker" aria-labelledby="store-picker-title" aria-describedby="store-picker-desc">
-      <form class="checkout-dialog__inner" method="dialog" novalidate data-store-search>
+      <form method="dialog" class="checkout-dialog__inner" novalidate data-store-search>
         <div class="checkout-dialog__head">
           <h2 class="checkout-dialog__title" id="store-picker-title">選擇取貨門市（模擬資料）</h2>
           <p class="checkout-dialog__desc" id="store-picker-desc">依取貨通路與地區查找可以領取商品的門市。</p>
@@ -178,7 +178,7 @@
         <div class="dialog-grid">
           <div class="form-field">
             <label class="form-field__label" for="sp-chain">取貨通路<span class="form-field__required" aria-hidden="true">*</span></label>
-            <select class="form-field__control" id="sp-chain" name="chain" aria-describedby="sp-chain-error">
+            <select class="form-field__control" id="sp-chain" aria-describedby="sp-chain-error">
               <option value="">請選擇取貨通路</option>
               <option>7-ELEVEN</option>
               <option>全家便利商店</option>
@@ -189,14 +189,14 @@
           </div>
           <div class="form-field">
             <label class="form-field__label" for="sp-city">縣市／地區<span class="form-field__required" aria-hidden="true">*</span></label>
-            <select class="form-field__control" id="sp-city" name="city" aria-describedby="sp-city-error">
+            <select class="form-field__control" id="sp-city" aria-describedby="sp-city-error">
               <option value="">請選擇縣市及行政區</option>
             </select>
             <p class="form-field__error" id="sp-city-error" aria-live="polite"></p>
           </div>
           <div class="form-field form-field--full">
             <label class="form-field__label" for="sp-keyword">門市名稱或地址</label>
-            <input class="form-field__control" id="sp-keyword" name="keyword" type="text" placeholder="輸入門市名稱或地址（選填）" maxlength="30">
+            <input class="form-field__control" id="sp-keyword" type="text" placeholder="輸入門市名稱或地址（選填）" maxlength="30">
           </div>
         </div>
         <div class="store-search-bar">

@@ -5,14 +5,16 @@ function load() {
   const saved = new Map([
     ['pt-members', JSON.stringify({ 'demo@example.test': { name: '王小美' } })],
   ]);
-  const window = {
+  const window = Object.assign(new EventTarget(), {
     localStorage: {
-      getItem: (k) => saved.get(k),
+      getItem: (k) => saved.get(k) ?? null,
+      removeItem: (k) => saved.delete(k),
       setItem: (k, v) => saved.set(k, v),
     },
-  };
+  });
   runInNewContext(readFileSync('src/lib/site.js', 'utf8'), {
     window,
+    Event,
     URL,
     document: {
       currentScript: { src: 'https://example.test/src/lib/site.js' },
@@ -66,4 +68,24 @@ test('updates preserve same-day order after failed and successful payment', () =
   }
   expect(upsertOrder(order)).toBe(false);
   expect(PT.getOrders()[1].paymentStatus).toBe('已付款');
+});
+
+test('只有登入狀態成功變更時才通知同頁', () => {
+  const window = load();
+  const { store } = window.PT;
+  const changes = [];
+  window.addEventListener('pt:userchange', () =>
+    changes.push(window.PT.getUser()),
+  );
+  const user = { email: 'sample@example.test' };
+  store.set('pt-user', user);
+  store.set('pt-user', user);
+  store.set('pt-members', {});
+  store.remove('pt-user');
+  store.remove('pt-user');
+  window.localStorage.setItem = () => {
+    throw Error();
+  };
+  expect(store.set('pt-user', user)).toBe(false);
+  expect(changes).toEqual([user, null]);
 });

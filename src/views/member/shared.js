@@ -120,6 +120,8 @@
       }
       onValid();
     });
+    // 不支援 dialog 而退回 GET 時，也必須先綁好 preventDefault 才能送出。
+    form.querySelector('[type="submit"]').disabled = false;
     form.addEventListener('reset', () => {
       entries.forEach(([input]) => { showError(input, ''); delete input.dataset.touched; });
     });

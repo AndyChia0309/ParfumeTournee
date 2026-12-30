@@ -1,3 +1,4 @@
+import { submitPoint } from './submit-point.js';
 import { test, expect } from '@playwright/test';
 import { checkCheckoutLock } from './checkout-scrollbar.js';
 test.beforeEach(async ({ page }) => {
@@ -43,6 +44,9 @@ for (const mode of ['disabled', 'blocked', 'delayed']) {
           await input.fill(value);
           values.push(value);
         }
+        const submit = form.locator('[type=submit]');
+        await expect(submit).toBeEnabled();
+        const [x, y] = await submitPoint(submit);
         const initial = page.url();
         const length = await page.evaluate(() => history.length);
         const requests = [];
@@ -51,9 +55,8 @@ for (const mode of ['disabled', 'blocked', 'delayed']) {
           if (r.resourceType() !== 'font') requests.push(r.url());
         });
         page.on('framenavigated', (f) => navigations.push(f.url()));
-        const submit = form.locator('[type=submit]');
         try {
-          await submit.click();
+          await page.mouse.click(x, y);
           await page.waitForTimeout(200);
           expect(requests).toEqual([]);
           expect(navigations).toEqual([]);
@@ -94,6 +97,9 @@ for (const [hash, tab] of [
       page.locator('[role=tab][aria-selected=true]'),
     ).toHaveAttribute('id', 'tab-' + tab);
     await page.click('.menu-toggle');
+    await expect(
+      page.locator('#mobile-menu a').filter({ hasText: '訂單紀錄' }),
+    ).toHaveAttribute('href', /account\.html#orders$/);
     const current = page.locator('#mobile-menu [aria-current=page]');
     await expect(current).toHaveCount(1);
     await expect(current).toHaveText('會員中心');
@@ -127,12 +133,14 @@ test('orders shortcuts, strict next and guest return', async ({ page }) => {
     );
   }
   await page.goto('pages/shop/product-lazy-day.html');
-  for (const selector of ['footer', '#mobile-menu'])
-    await expect(
-      page.locator(selector + ' a').filter({ hasText: '訂單紀錄' }),
-    ).toHaveAttribute('href', /account\.html#orders$/);
+  await expect(
+    page.locator('footer').getByRole('link', { name: '訂單紀錄' }),
+  ).toHaveCount(0);
   await page.click('.menu-toggle');
-  await page.locator('#mobile-menu a').filter({ hasText: '訂單紀錄' }).click();
+  await expect(
+    page.locator('#mobile-menu a').filter({ hasText: '訂單紀錄' }),
+  ).toHaveCount(0);
+  await page.goto('pages/member/account.html#orders');
   await expect(page).toHaveURL(/login.html\?next=account%23orders$/);
   await expect(page.locator('#login-alert')).toContainText('請先登入會員');
   await page.fill('#login-email', 'dummy@example.test');
@@ -157,8 +165,75 @@ for (const path of ['shop/cart', 'checkout/checkout', 'checkout/confirm'])
 for (const [width, height] of [
   [375, 812],
   [812, 375],
+  [1000, 750],
   [1280, 720],
 ])
   test('checkout scroll lock ' + width, async ({ page }) =>
     checkCheckoutLock(page, width, height, false),
   );
+
+for (const width of [375, 1440]) {
+  test('member navigation sync ' + width, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('pages/shop/product-lazy-day.html');
+    const footer = page.locator('footer');
+    const orders = footer.getByRole('link', { name: '訂單紀錄' });
+    const menu = page.locator('#mobile-menu .mobile-menu__member');
+    const mobile = menu.locator('a').filter({ hasText: '訂單紀錄' });
+    const guest = async () => {
+      await expect(orders).toHaveCount(0);
+      await expect(footer.locator('a[href$="#orders"]')).toBeHidden();
+      await expect(mobile).toHaveCount(0);
+      await expect(menu.locator('a')).toHaveText([
+        '會員登入',
+        '建立帳戶',
+        '購物車',
+      ]);
+    };
+    const member = async () => {
+      for (const link of [mobile, orders])
+        await expect(link).toHaveAttribute('href', /account\.html#orders$/);
+      await expect(orders).toBeVisible();
+      await expect(menu.locator('a')).toHaveText([
+        '會員中心',
+        '訂單紀錄',
+        '購物車',
+      ]);
+    };
+    await guest();
+    const other = await context.newPage();
+    await other.goto('pages/member/login.html');
+    for (const source of [page, other]) {
+      if (width === 375) {
+        await page.click('.menu-toggle');
+        await menu.locator('a').first().focus();
+      } else await footer.getByRole('link', { name: '建立帳戶' }).focus();
+      await source.evaluate(() => PT.signIn('dummy@example.test'));
+      await member();
+      if (width === 375) {
+        await expect(menu.locator('a').first()).toBeFocused();
+        await mobile.focus();
+      } else {
+        await expect(
+          footer.getByRole('link', { name: '建立帳戶' }),
+        ).toBeFocused();
+        await orders.focus();
+      }
+      await source.evaluate(() => PT.store.remove('pt-user'));
+      await guest();
+      if (width === 375) {
+        await expect(menu.locator('a').first()).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(
+          menu.getByRole('link', { name: '建立帳戶' }),
+        ).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.menu-toggle')).toBeFocused();
+      } else
+        await expect(
+          footer.getByRole('link', { name: '會員登入' }),
+        ).toBeFocused();
+    }
+    await other.close();
+  });
+}

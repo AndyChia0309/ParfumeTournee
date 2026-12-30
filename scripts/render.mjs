@@ -20,7 +20,6 @@ export const partials = {
   summary: 'src/views/checkout/partials/summary.html',
   'order-totals': 'src/views/checkout/partials/order-totals.html',
   'member-back': 'src/views/member/partials/back.html',
-  portrait: 'src/views/member/partials/portrait.html',
   'auth-heading': 'src/views/member/partials/auth-heading.html',
   'chapter-back': 'src/views/story/partials/chapter-back.html',
   'chapter-heading': 'src/views/story/partials/chapter-heading.html',

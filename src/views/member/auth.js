@@ -4,7 +4,7 @@
 
   if (!window.PT.member) return;
   const {
-    getUser, setUser, getMembers, saveMember, page, esc, rules, bindValidation, nextUrl, showAlert
+    getUser, setUser, getMembers, saveMember, page, rules, bindValidation, nextUrl, showAlert
   } = PT.member;
 
   if (page === 'register' || page === 'login') {
@@ -76,24 +76,29 @@
     });
   }
 
-  /* ---------- 重設密碼（示意：不會真的寄信） ---------- */
+  /* ---------- 重設密碼 ---------- */
   if (page === 'reset') {
     const form = document.getElementById('reset-form');
     const sent = document.getElementById('reset-sent');
     const section = document.getElementById('reset-section');
     const title = document.getElementById('reset-title');
-    const titleEn = document.getElementById('reset-title-en');
     const back = document.getElementById('reset-back');
-    const prefill = getUser();
-    if (prefill) document.getElementById('reset-email').value = prefill.email;
+    const fresh = performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+    const emailInput = document.getElementById('reset-email');
+    const prefill = () => { emailInput.value = getUser()?.email || ''; };
+    if (!fresh || !emailInput.value) prefill();
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted || !fresh) prefill();
+    });
 
     bindValidation(form, { 'reset-email': rules.email }, () => {
-      const email = document.getElementById('reset-email').value.trim();
       form.hidden = true;
       section.classList.add('member-auth-content--sent');
-      titleEn.textContent = 'Check Your Inbox';
-      title.textContent = '模擬申請完成';
-      sent.innerHTML = `<p class="reset-sent-text">模擬重設申請：<strong>${esc(email)}</strong>。<br>本展示不會寄送電子郵件或變更密碼。</p>`;
+      title.textContent = '重設密碼暫未開放';
+      const message = document.createElement('p');
+      message.className = 'reset-sent-text';
+      message.textContent = '密碼重設功能目前建置中，暫時無法發送重設信件。';
+      sent.replaceChildren(message);
       back.className = 'button button--primary button--block';
       title.focus();
     });

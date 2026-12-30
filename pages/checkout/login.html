@@ -6,7 +6,6 @@
   <title>結帳・登入會員｜香水夢遊 Parfum Tournée</title>
   <meta name="robots" content="noindex">
   <!-- @base -->
-  <link rel="stylesheet" href="../../src/styles/login-notice.css">
   <link rel="stylesheet" href="../../src/components/button/button.css">
   <link rel="stylesheet" href="../../src/views/checkout/shared.css">
   <link rel="stylesheet" href="../../src/views/checkout/login.css">
@@ -31,7 +30,6 @@
           </hgroup>
           <p class="member-auth__status" role="status" data-login-status></p>
           <form method="dialog" class="member-form" id="checkout-login-form" novalidate>
-            <p class="login-notice">示意登入：不驗證密碼，資料僅儲存在此瀏覽器。</p>
             <div class="form-alert" role="alert" data-form-alert></div>
             <div class="form-field">
               <label class="form-field__label" for="login-email">電子郵件<span class="form-field__required" aria-hidden="true">*</span></label>
@@ -46,19 +44,8 @@
             <div class="member-form__help"><a href="../member/reset-password.html">忘記密碼？</a></div>
             <button class="checkout-button checkout-button--primary" type="submit">登入</button>
           </form>
-          <hr class="hairline">
-          <div class="member-register">
-            <p>還沒有帳戶？</p>
-            <a class="checkout-button checkout-button--secondary" href="../member/register.html?next=checkout">建立帳戶</a>
-          </div>
+          <a class="text-link" href="../member/register.html?next=checkout">還沒有帳戶？建立帳戶</a>
         </section>
-        <figure class="member-portrait" aria-hidden="true">
-          <picture><source srcset="../../assets/images/brand-story-illustration.avif" type="image/avif"><img class="member-portrait__image" src="../../assets/images/brand-story-illustration.png" alt="" width="325" height="424" fetchpriority="high"></picture>
-          <figcaption class="member-portrait__caption">
-            <picture><source srcset="../../assets/images/brand-ornament.avif" type="image/avif"><img class="member-portrait__ornament" src="../../assets/images/brand-ornament.png" alt="" width="348" height="23"></picture>
-            <span class="member-portrait__name" lang="en">Colleen</span>
-          </figcaption>
-        </figure>
       </div>
     </div>
   </main>
