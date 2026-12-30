@@ -56,7 +56,7 @@ test('開場結束後才開始', async ({ page }) => {
   await expect(page.locator('.intro')).toBeVisible();
   await expect(dust(page)).not.toHaveClass(/is-on/);
   expect(await moving(page)).toBe(false);
-  await page.getByRole('button', { name: '跳過動畫' }).click();
+  await page.keyboard.press('Escape');
   await expect(dust(page)).toHaveClass(/is-on/);
   await expect.poll(() => moving(page)).toBe(true);
 });

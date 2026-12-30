@@ -1,33 +1,61 @@
-html:has(.intro[open]) {
-  overflow: hidden;
+/* 開場鋪在文件最上方，由 intro.js 固定捲動位置。不用 position: fixed 和 overflow: hidden：
+   iOS 26 Safari 不會把 fixed／sticky 畫到工具列後方，遇到不能捲動的頁面也會疊上純色帶。
+   捲軸在開場期間隱藏，避免佔掉畫面寬度或被拖動。 */
+html:has(body > .intro) {
+  --color-intro-fallback: #170605;
+  background: var(--color-intro-fallback);
+  overscroll-behavior: none;
+  scrollbar-width: none;
 }
 
-/* 窄螢幕下避免背景內容的次像素溢位擴大捲動範圍。 */
-body:has(.intro[open]) {
+body:has(> .intro) {
+  background: var(--color-intro-fallback);
+}
+
+/* 窄螢幕下避免背景內容的次像素溢位擴大捲動範圍；設在 body 會套用到整頁捲動，所以只裁內容。 */
+body:has(> .intro) > :is(main, footer) {
   overflow-x: clip;
 }
 
-.intro {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  border: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: var(--color-burgundy);
-  transition: opacity 500ms ease;
+/* 被蓋住的固定元素也會讓 Safari 取色並一直沿用，開場期間不渲染；退場時恢復，才能一起淡入。 */
+body:has(> .intro:not(.closing)) > :is(.site-header, .skip-link, .section-nav, .mobile-menu, .cart-drawer-root) {
+  display: none;
 }
 
-.intro::backdrop {
-  background: transparent;
+/* 光塵依畫布尺寸撒點，不能 display: none。 */
+body:has(> .intro:not(.closing)) .home-dust {
+  position: absolute;
+}
+
+.intro {
+  /* 工具列會伸縮時（lvh 大於 svh）上下各多鋪一段，讓影像延伸到狀態列與網址列後方；其他環境為 0。
+     68px 需達到狀態列高度（目前最高 68px），也需大於 100lvh 底部到螢幕底的距離（由實機截圖推算約 58px）。 */
+  --intro-bleed: 0px;
+  --intro-bottom: env(safe-area-inset-bottom);
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100vh;
+  z-index: calc(var(--z-skip-link) + 1);
+  outline: none;
+  overflow: hidden;
+  touch-action: pinch-zoom;
+  transition: opacity 500ms ease;
+  /* 沒有版面作用，供 intro.js 讀出換算後的延伸高度。 */
+  scroll-margin-top: var(--intro-bleed);
+}
+
+@supports (height: 100lvh) {
+  .intro {
+    --intro-bleed: min(68px, (100lvh - 100svh) * 999);
+    --intro-bottom: calc(var(--intro-bleed) + max(env(safe-area-inset-bottom), 100lvh - 100dvh));
+    height: calc(100lvh + 2 * var(--intro-bleed));
+  }
 }
 
 /* 片尾才換底色：海報載入前仍需酒紅底襯托淺色文字，也避免先閃一次亮底。 */
+html:has(body > .intro:is(.ending, .closing)),
+body:has(> .intro:is(.ending, .closing)),
 .intro.ending {
   background: var(--color-surface);
 }
@@ -36,24 +64,106 @@ body:has(.intro[open]) {
   opacity: 0;
 }
 
+/* 直式手機的主體縮放，1 為剛好填滿。調小會把鏡頭拉遠，邀請函左右留白變寬（440pt 寬時 0.97 約 44pt）；
+   舞台上下露出的部分由 .intro-fade 補滿。 */
+.intro {
+  --intro-zoom: 0.97;
+  --intro-feather: 5rem;
+  --intro-stage-height: max(56.25vw, 100vh * var(--intro-zoom));
+  --intro-stage-height: max(56.25vw, 100lvh * var(--intro-zoom));
+}
+
+@media (orientation: landscape), (min-width: 768px) {
+  .intro {
+    --intro-zoom: 1;
+    --intro-feather: 2.5rem;
+  }
+}
+
 /* 同一個 16:9 cover 座標系，按鈕跟隨首幀的卡片邊緣。 */
 .intro-stage {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: max(100vw, 177.778vh);
-  width: max(100vw, 177.778dvh);
+  width: max(100vw, 177.778vh * var(--intro-zoom));
+  width: max(100vw, 177.778lvh * var(--intro-zoom));
+  background: var(--color-intro-fallback);
   aspect-ratio: 16 / 9;
 }
 
+/* 舞台上下露出的部分用固定的絨布深色補滿，再以長羽化蓋住影像邊緣。
+   布簾離開畫面後，整條一起淡成羊皮紙色（透明度由 intro.js 依影片時間設定），否則會變成黑框。
+   不畫布簾開口之類的形狀，平塗色塊接在絨布紋理旁會像破圖；雜訊用來打散漸層的色階斷層。 */
+.intro-fade {
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url%28%23n%29' opacity='.03'/%3E%3C/svg%3E");
+  --gap: max(0px, (100% - var(--intro-stage-height)) / 2);
+  /* 舞台剛好填滿時羽化也歸零，不會壓暗畫面邊緣。 */
+  --feather: min(var(--intro-feather), var(--gap) * 999);
+  --mask: linear-gradient(
+    black var(--gap),
+    rgb(0 0 0 / 90%) calc(var(--gap) + var(--feather) * 0.2),
+    rgb(0 0 0 / 65%) calc(var(--gap) + var(--feather) * 0.4),
+    rgb(0 0 0 / 35%) calc(var(--gap) + var(--feather) * 0.6),
+    rgb(0 0 0 / 10%) calc(var(--gap) + var(--feather) * 0.8),
+    transparent calc(var(--gap) + var(--feather)),
+    transparent calc(100% - var(--gap) - var(--feather)),
+    rgb(0 0 0 / 10%) calc(100% - var(--gap) - var(--feather) * 0.8),
+    rgb(0 0 0 / 35%) calc(100% - var(--gap) - var(--feather) * 0.6),
+    rgb(0 0 0 / 65%) calc(100% - var(--gap) - var(--feather) * 0.4),
+    rgb(0 0 0 / 90%) calc(100% - var(--gap) - var(--feather) * 0.2),
+    black calc(100% - var(--gap))
+  );
+  position: absolute;
+  inset: 0;
+  background: #170605 var(--noise);
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+  pointer-events: none;
+}
+
+/* 影片 8.7 到 12 秒上下緣的平均色。 */
+.intro-fade::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #c8b28e var(--noise);
+  opacity: var(--intro-parchment, 0);
+}
+
+/* 片尾和影片一起淡成網站底色。不改整層透明度，否則與影片重疊處會較深，出現橫線。 */
+.intro-fade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface);
+  opacity: var(--intro-ending, 0);
+}
+
+.intro.ending .intro-stage {
+  background: transparent;
+}
+
 .intro video,
+.intro canvas,
 .intro img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* 疊在海報上的向量字樣，對齊影片第一格（以 1920×1080 計）中 (815, 380) 起 300×170 的範圍；
+   影片裡是同一組字，撤掉時不會移位。 */
+.intro .intro-logo {
+  inset: 35.1852% auto auto 42.4479%;
+  width: 15.625%;
+  height: 15.7407%;
+}
+
+.intro-logo[hidden] {
+  display: none;
 }
 
 .intro-open {
@@ -110,7 +220,7 @@ body:has(.intro[open]) {
 .intro-skip {
   position: absolute;
   right: calc(1rem + env(safe-area-inset-right));
-  bottom: calc(1rem + env(safe-area-inset-bottom));
+  bottom: calc(1rem + var(--intro-bottom));
   min-height: 44px;
   min-width: 44px;
   padding: 0.5rem 1.25rem;
@@ -119,13 +229,14 @@ body:has(.intro[open]) {
   color: var(--color-on-burgundy);
   background: var(--color-burgundy);
   font: 1rem/1.5 var(--font-zh);
+  animation: intro-appear var(--duration-panel) var(--easing-standard);
 }
 
 /* 延遲出現，網路夠快時不會閃一下。 */
 .intro-loading {
   position: absolute;
   left: 50%;
-  bottom: calc(5rem + env(safe-area-inset-bottom));
+  bottom: calc(5rem + var(--intro-bottom));
   transform: translateX(-50%);
   padding: 0.5rem 1.25rem;
   border-radius: var(--radius-full);
@@ -133,10 +244,10 @@ body:has(.intro[open]) {
   background: var(--color-burgundy);
   font: 1rem/1.5 var(--font-zh);
   white-space: nowrap;
-  animation: intro-loading 200ms 400ms both;
+  animation: intro-appear 200ms 400ms both;
 }
 
-@keyframes intro-loading {
+@keyframes intro-appear {
   from {
     opacity: 0;
   }

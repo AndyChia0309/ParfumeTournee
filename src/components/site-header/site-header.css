@@ -109,6 +109,7 @@
 .mobile-menu[hidden] { display: none; }
 .mobile-menu.is-open { transform: none; transition-timing-function: var(--easing-enter, var(--easing-standard)); }
 .mobile-menu__inner {
+  padding-top: env(safe-area-inset-top);
   /* Figma 1403:4038 */
   display: flex; flex-direction: column; gap: 1.125rem;
   min-height: 100%;
@@ -168,7 +169,7 @@ html.has-mobile-menu .site-header { right: var(--scrollbar-compensation, 0px); }
   .mobile-menu { transition: none; }
 }
 
-.site-header { padding: 0.75rem 1rem; }
+.site-header { padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem; }
 .primary-nav { height: 3rem; padding: 0 0.5rem 0 1.25rem; justify-content: space-between; }
 .header-brand-link { width: auto; height: 2.875rem; }
 .primary-nav-list, .header-account-link { display: none; }

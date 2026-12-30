@@ -198,7 +198,8 @@ test('checkout registration and separate tab preserve selected items', async ({
   await selectSmall(p);
   const other = await context.newPage();
   await other.goto('./');
-  await other.getByRole('button', { name: '跳過動畫' }).click();
+  await expect(other.locator('.intro')).toBeFocused();
+  await other.keyboard.press('Escape');
   await other.locator('[data-cart-link]:visible').first().click();
   await expect(other.locator('[data-drawer-checkout]')).toBeVisible();
   await other.click('[data-id="lazy-day-50ml"] [data-step="1"]');

@@ -23,7 +23,7 @@ body { background: var(--color-surface); }
   position: relative;
   min-height: 100vh; min-height: 100svh;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: calc(var(--header-height) + 1.5rem) 1rem calc(5.5rem + env(safe-area-inset-bottom));
+  padding: calc(var(--header-height) + 1.5rem + env(safe-area-inset-top)) 1rem calc(5.5rem + env(safe-area-inset-bottom));
 }
 .home-hero-logo {
   aspect-ratio: 658.75 / 579; max-width: 100%;

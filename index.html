@@ -2,11 +2,14 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>香水夢遊 Parfum Tournée｜首頁</title>
     <meta
       name="description" content="香水夢遊是一場關於香氣、心情與自信的夢境旅程。跟著可琳的一天，聞見從慌亂到自在的香氣。"
     />
+    <!-- 海報由 intro.js 插入，不預先載入會先看到一段深色空畫面。 -->
+    <link rel="preload" as="image" type="image/webp" href="assets/videos/home-intro-poster.webp" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/svg+xml" href="assets/images/home-intro-card-logo.svg" media="(prefers-reduced-motion: no-preference)" />
     <!-- @base -->
     <link rel="stylesheet" href="src/components/site-header/site-header.css" />
     <link rel="stylesheet" href="src/components/section-nav/section-nav.css" />
@@ -25,21 +28,23 @@
   </head>
   <body>
     <template id="home-intro">
-      <dialog autofocus class="intro" aria-label="香水夢遊邀請函">
+      <div class="intro" role="dialog" aria-modal="true" tabindex="-1" aria-label="香水夢遊邀請函">
         <div class="intro-stage">
-          <video src="assets/videos/home-intro.mp4" data-mobile-src="assets/videos/home-intro-mobile.mp4" preload="none" playsinline aria-hidden="true"></video>
+          <video src="assets/videos/home-intro.mp4" data-fallback="assets/videos/home-intro-1080.mp4" preload="none" playsinline aria-hidden="true"></video>
           <picture>
             <source srcset="assets/videos/home-intro-poster.webp" type="image/webp" />
             <img src="assets/videos/home-intro-poster.jpg" alt="" fetchpriority="high" />
           </picture>
+          <img class="intro-logo" src="assets/images/home-intro-card-logo.svg" alt="" hidden />
           <button type="button" class="intro-open" aria-label="開啟香水夢遊邀請函">
             <span lang="en">Click to Open</span>
           </button>
         </div>
+        <div class="intro-fade" aria-hidden="true"></div>
         <p aria-live="polite" hidden>白日的香水是夜晚的夢<br />幻化而成的</p>
         <span class="intro-loading" role="status" hidden>影片載入中…</span>
-        <button type="button" class="intro-skip">跳過動畫</button>
-      </dialog>
+        <button type="button" class="intro-skip" hidden>跳過動畫</button>
+      </div>
     </template>
     <!-- @skip -->
 

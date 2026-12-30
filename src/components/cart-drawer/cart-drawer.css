@@ -141,7 +141,7 @@
 html.has-cart-drawer { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
 html.has-cart-drawer .site-header { right: var(--scrollbar-compensation, 0px); }
 
-.cart-drawer { padding: 1.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+.cart-drawer { padding: calc(1.5rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
 .cart-drawer__footer { gap: 1rem; }
 .drawer-item__main { gap: 1rem; }
 .drawer-item__options { gap: 1.25rem 2rem; }
