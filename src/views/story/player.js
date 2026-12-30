@@ -384,7 +384,7 @@
         complete();
       } else {
         hotspot.style.transform = ''; // 放錯位置：毛巾回到原處
-        announce('還差一點，把毛巾拖到可琳身上。');
+        announce(step.missText);
       }
     }
   };

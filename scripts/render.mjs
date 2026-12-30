@@ -141,6 +141,29 @@ export function render(path) {
   );
   html = metadataResult.html;
   const { title, description } = metadataResult;
+  const index = top ? '' : root + PT.PAGES.home;
+  const storeFee = PT.formatPrice(PT.SHIPPING.store.fee);
+  const mainNav = PT.mainNav
+    .map(({ zh, path, hash, section }) => {
+      const href = hash ? index + hash : root + path;
+      return `<li><a href="${href}"${section ? ` data-section="${section}"` : ''}>${zh}</a></li>`;
+    })
+    .join('\n        ');
+  const socialLinks = PT.social
+    .map(
+      ([name, href]) =>
+        `<li>
+            <a href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${name}">
+              <span class="footer-social-icon"><img src="${root}assets/icons/${name.toLowerCase()}.svg" alt="" width="48" height="48"></span>
+              ${name}
+            </a>
+          </li>`,
+    )
+    .join('\n          ');
+  html = html
+    .replaceAll('{{storeFee}}', storeFee)
+    .replaceAll('{{homeFee}}', PT.formatPrice(PT.SHIPPING.home.fee))
+    .replaceAll('{{couponCode}}', PT.couponCode);
   return html.replace(marker, (_, name, arg) => {
     const desktop = arg === 'desktop';
     if (name === 'cart-steps')
@@ -152,8 +175,14 @@ export function render(path) {
         .join('\n');
     const data = {
       root,
-      home: root + 'index.html',
-      index: top ? '' : root + 'index.html',
+      home: root + PT.PAGES.home,
+      login: root + PT.PAGES.login,
+      register: root + PT.PAGES.register,
+      account: root + PT.PAGES.account,
+      cart: root + PT.PAGES.cart,
+      mainNav,
+      socialLinks,
+      storeFee,
       title,
       description,
       url: site + (top ? '' : path),
@@ -199,18 +228,18 @@ export function render(path) {
     if (name === 'header') {
       if (!top) part = part.replaceAll(/ data-section="[^"]+"/g, '');
       const target = {
-        cart: 'shop/cart',
-        account: 'member/login',
-        'product-lazy-day': 'shop/product-lazy-day',
+        cart: PT.PAGES.cart,
+        account: PT.PAGES.login,
+        'product-lazy-day': PT.PAGES.product,
       }[file];
       if (file === 'cart')
         part = part.replace(
-          'href="../../pages/shop/product-lazy-day.html"',
-          'class="is-section-active" href="../../pages/shop/product-lazy-day.html"',
+          `href="${root}${PT.PAGES.product}"`,
+          'class="is-section-active" $&',
         );
       if (target)
         part = part.replaceAll(
-          `href="${root}pages/${target}.html"`,
+          `href="${root}${target}"`,
           '$& aria-current="page"',
         );
     }

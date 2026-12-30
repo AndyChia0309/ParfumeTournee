@@ -16,12 +16,7 @@
   let renderMenuMember = () => {};
   if (menu && menuToggle) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const EN = {
-      品牌故事: 'Our Story',
-      線上互動: 'Interactive Story',
-      選購香水: 'Lazy in the day time',
-      關於我們: 'About us',
-    };
+    const EN = Object.fromEntries(PT.mainNav.map(({ zh, en }) => [zh, en]));
     const oldLinks = [...menu.querySelectorAll('a')];
     const el = (tag, cls, text) => {
       const n = document.createElement(tag);
@@ -110,11 +105,7 @@
     // 社群
     const social = el('ul', 'mobile-menu__social');
     social.setAttribute('aria-label', '社群');
-    // 網址與 src/components/site-footer/site-footer.html 相同，修改時兩處一起改
-    [
-      ['Instagram', 'https://www.instagram.com/parfum_tournee/'],
-      ['YouTube', 'https://www.youtube.com/@%E9%A6%99%E6%B0%B4%E5%A4%A2%E9%81%8A'],
-    ].forEach(([name, href]) => {
+    PT.social.forEach(([name, href]) => {
       const a = el('a');
       a.href = href;
       a.target = '_blank';

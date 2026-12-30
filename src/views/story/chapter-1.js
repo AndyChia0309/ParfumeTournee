@@ -25,7 +25,7 @@
     end: {
       frame: 305,
       text: '窗戶打開了，風把落葉<br>吹進可琳的頭髮。<br>她轉身走向浴室。',
-      links: [{ label: '前往第二章', href: 'chapter-2.html', variant: 'primary' }],
+      links: [{ label: '前往第二章', href: PT.page('chapter2'), variant: 'primary' }],
     },
   };
 })();

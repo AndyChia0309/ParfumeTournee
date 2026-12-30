@@ -11,36 +11,22 @@
         <section class="footer-group">
           <h2 class="footer-group-title">探索香水夢遊</h2>
           <ul class="footer-links">
-            <li><a href="{{index}}#brand-story">品牌故事</a></li>
-            <li><a href="{{root}}pages/story/chapter-1.html" data-section="interactive-story">線上互動</a></li>
-            <li><a href="{{root}}pages/shop/product-lazy-day.html" data-section="fragrance">選購香水</a></li>
-            <li><a href="{{index}}#about-us">關於我們</a></li>
+            {{mainNav}}
           </ul>
         </section>
         <section class="footer-group">
           <h2 class="footer-group-title">會員與訂單</h2>
           <ul class="footer-links">
-            <li><a href="{{root}}pages/member/login.html">會員登入</a></li>
-            <li><a href="{{root}}pages/member/register.html">建立帳戶</a></li>
-            <li hidden data-footer-orders><a href="{{root}}pages/member/account.html#orders">訂單紀錄</a></li>
+            <li><a href="{{login}}">會員登入</a></li>
+            <li><a href="{{register}}">建立帳戶</a></li>
+            <li hidden data-footer-orders><a href="{{account}}#orders">訂單紀錄</a></li>
           </ul>
         </section>
       </nav>
       <section class="footer-group footer-social">
         <h2 class="footer-group-title">追蹤我們</h2>
         <ul class="footer-links footer-links--social">
-          <li>
-            <a href="https://www.instagram.com/parfum_tournee/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-              <span class="footer-social-icon"><img src="{{root}}assets/icons/instagram.svg" alt="" width="48" height="48"></span>
-              Instagram
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/@%E9%A6%99%E6%B0%B4%E5%A4%A2%E9%81%8A" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-              <span class="footer-social-icon"><img src="{{root}}assets/icons/youtube.svg" alt="" width="48" height="48"></span>
-              YouTube
-            </a>
-          </li>
+          {{socialLinks}}
         </ul>
       </section>
     </div>

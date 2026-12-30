@@ -60,11 +60,11 @@
               <div class="shipping-options">
                 <label class="choice-card shipping-option">
                   <input class="choice-radio" type="radio" name="shipping" value="store" checked>
-                  <span class="choice-card__text"><span class="choice-card__title">超商取貨</span><span class="choice-card__desc">NT$ 60</span></span>
+                  <span class="choice-card__text"><span class="choice-card__title">超商取貨</span><span class="choice-card__desc">{{storeFee}}</span></span>
                 </label>
                 <label class="choice-card shipping-option">
                   <input class="choice-radio" type="radio" name="shipping" value="home">
-                  <span class="choice-card__text"><span class="choice-card__title">宅配到府</span><span class="choice-card__desc">NT$ 100</span></span>
+                  <span class="choice-card__text"><span class="choice-card__title">宅配到府</span><span class="choice-card__desc">{{homeFee}}</span></span>
                 </label>
               </div>
               <p class="form-field__error choice-group-error" id="shipping-error" aria-live="polite"></p>
@@ -149,7 +149,7 @@
           <hr class="hairline">
           <div class="discount-code">
             <label class="discount-code__label" for="co-coupon">優惠代碼（模擬）</label>
-            <p class="discount-code__label" id="coupon-tip">可使用測試碼 DREAM100</p>
+            <p class="discount-code__label" id="coupon-tip">可使用測試碼 {{couponCode}}</p>
             <div class="discount-code__row">
               <input class="discount-code__input" id="co-coupon" type="text" placeholder="輸入優惠代碼" autocomplete="off" maxlength="20" aria-describedby="coupon-tip coupon-msg">
               <button class="checkout-button checkout-button--primary discount-code__apply" type="button" id="apply-coupon">套用</button>

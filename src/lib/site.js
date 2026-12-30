@@ -6,6 +6,9 @@
 
   const PAGES = {
     home: 'index.html',
+    chapter1: 'pages/story/chapter-1.html',
+    chapter2: 'pages/story/chapter-2.html',
+    chapter3: 'pages/story/chapter-3.html',
     product: 'pages/shop/product-lazy-day.html',
     cart: 'pages/shop/cart.html',
     checkout: 'pages/checkout/checkout.html',
@@ -85,6 +88,27 @@
 
   /** 新台幣金額，例如 NT$ 1,599 */
   const formatPrice = (n) => `NT$ ${Number(n || 0).toLocaleString('en-US')}`;
+  // 靜態頁與結帳共用。示意優惠代碼正式上線時應由後端驗證。
+  const SHIPPING = {
+    store: { label: '超商取貨', fee: 60 },
+    home: { label: '宅配到府', fee: 100 },
+  };
+  const couponCode = 'DREAM100';
+  const amount = 100;
+  const COUPONS = {
+    [couponCode]: { amount, text: `折抵 ${formatPrice(amount)}` },
+  };
+  const mainNav = [
+    { zh: '品牌故事', en: 'Our Story', hash: '#brand-story' },
+    { zh: '線上互動', en: 'Interactive Story', path: PAGES.chapter1, section: 'interactive-story' },
+    { zh: '選購香水', en: 'Lazy in the day time', path: PAGES.product, section: 'fragrance' },
+    { zh: '關於我們', en: 'About us', hash: '#about-us' },
+  ];
+  const social = [
+    ['Instagram', 'https://www.instagram.com/parfum_tournee/'],
+    ['YouTube', 'https://www.youtube.com/@%E9%A6%99%E6%B0%B4%E5%A4%A2%E9%81%8A'],
+  ];
+
   /** 跳脫 HTML，把資料當文字插入 innerHTML */
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -97,5 +121,5 @@
     setTimeout(() => el.classList.remove('is-opening'), 500);
   };
 
-  window.PT = Object.assign(window.PT || {}, { url, page, isCurrent, PAGES, store, signIn, signInError, sortOrders, getUser, getOrders, formatPrice, esc, guardOpening });
+  window.PT = Object.assign(window.PT || {}, { SHIPPING, COUPONS, couponCode, mainNav, social, url, page, isCurrent, PAGES, store, signIn, signInError, sortOrders, getUser, getOrders, formatPrice, esc, guardOpening });
 })();

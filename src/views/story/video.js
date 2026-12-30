@@ -82,7 +82,7 @@
         });
     }
 
-    // iOS 規定影片要在使用者點擊的當下呼叫過 play() 才能載入與播放：每次點擊時同步解鎖一次
+    // iOS 規定影片要在使用者點擊的當下呼叫過 play() 才能載入與播放：首次符合條件的點擊同步解鎖，之後不再重複
     let actorUnlocked = false;
     const unlockActor = () => {
       if (api.sound) api.sound.unlock();

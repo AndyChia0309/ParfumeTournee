@@ -26,7 +26,7 @@
       text: '霧散了，可琳找回自信。<br>她對鏡中的自己比了個愛心，<br>笑著送出飛吻。',
       links: [
         { label: '探索白日慵懶', href: PT.page('product'), variant: 'primary' },
-        { label: '回到第一章', href: 'chapter-1.html', variant: 'secondary' },
+        { label: '回到第一章', href: PT.page('chapter1'), variant: 'secondary' },
       ],
     },
   };
