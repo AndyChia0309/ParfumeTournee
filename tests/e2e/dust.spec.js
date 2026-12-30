@@ -51,6 +51,27 @@ test('只在同底色區塊顯示，畫面內沒有時停止、回來後繼續',
   }
 });
 
+for (const [width, height] of [
+  [320, 88],
+  [480, 105.6],
+  [768, 120],
+  [1024, 122.88],
+  [1440, 172.8],
+  [1600, 180],
+])
+  test('留白帶透明且高度符合版面 ' + width, async ({ page }) => {
+    await seen(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('./');
+    const gap = page.locator('#interactive-story + [data-dust]');
+    await expect(gap).toHaveCount(1);
+    await expect(gap).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(gap).toHaveCSS('background-image', 'none');
+    expect(
+      Math.abs((await gap.boundingBox()).height - height),
+    ).toBeLessThanOrEqual(0.5);
+  });
+
 test('開場結束後才開始', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.intro')).toBeVisible();

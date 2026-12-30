@@ -136,9 +136,16 @@ body { background: var(--color-surface); }
 
 /* ---------- 05 Interactive story ---------- */
 .interactive-story { background: var(--color-burgundy-soft); overflow: hidden; }
+/* 透明分隔讓光塵觀察器能單獨判斷留白是否可見。 */
+.interactive-story-gap { height: clamp(88px, 22vw, 120px); }
 .interactive-story-decoration {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; mix-blend-mode: hard-light; opacity: 0.36;
+  object-fit: cover;
+  pointer-events: none;
+}
+.interactive-story-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-burgundy) 65%, transparent) 0%, color-mix(in srgb, var(--color-burgundy) 62%, transparent) 45%, color-mix(in srgb, var(--color-burgundy) 42%, transparent) 100%);
   pointer-events: none;
 }
 .interactive-story-layout {
@@ -163,19 +170,16 @@ body { background: var(--color-surface); }
 .interactive-story-description { text-align: center; }
 
 /* ---------- 06 Fragrance hero ---------- */
-.fragrance-hero { background: #5e1317; overflow: hidden; }
-.fragrance-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-
-/* 模糊已預先做在 fragrance-bg-blur 圖檔裡，這層只負責酒紅色調，避免捲動時即時運算整個畫面的 blur */
-.fragrance-hero-overlay {
-  position: absolute; inset: 0;
-  background: rgba(94, 19, 23, 0.4);
+.fragrance-hero { background: var(--color-burgundy-soft); overflow: hidden; }
+.fragrance-hero-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; mix-blend-mode: hard-light; opacity: 0.36;
+  pointer-events: none;
 }
 .fragrance-hero-content {
   position: relative;
   display: flex; flex-direction: column; align-items: center;
   width: 100%;
-  background: var(--color-burgundy);
 }
 .fragrance-description { padding-top: 0.3125rem; text-align: center; }
 
@@ -242,8 +246,7 @@ body { background: var(--color-surface); }
 .interactive-story-preview > .entry-button { top: 56.0445%; }
 .interactive-story-description { font-size: 1rem; line-height: 1.625rem; white-space: normal; }
 /* Fragrance */
-/* 酒紅色遮罩：手機同桌機（rgba(94,19,23,.4)） */
-.fragrance-hero-content { max-width: 30rem; gap: 1rem; padding: 2rem 1.5rem; border-radius: 1.5rem; opacity: 0.94; }
+.fragrance-hero-content { max-width: 30rem; gap: 1rem; padding: 2rem 1.5rem; }
 .fragrance-hero-content .section-heading__en { color: var(--color-rose-paper); }
 /* !important 用來蓋過 .section-heading__zh--rose */
 .fragrance-hero-content .section-heading__zh { color: var(--color-on-burgundy) !important; }
@@ -319,9 +322,10 @@ body { background: var(--color-surface); }
   .character-trait { position: absolute; width: 19.98%; height: 31.46%; overflow: hidden; transform: rotate(var(--rot, 0deg)) !important; padding: revert; border-radius: revert; background: revert; }
   .character-trait::before { display: revert; }
   .character-trait span { position: absolute; padding: 0.278cqw; background: var(--color-surface); font-size: max(0.6875rem, 1.111cqw); line-height: 1.625; }
+  .interactive-story-gap { height: clamp(112px, 12vw, 180px); }
   .interactive-story-layout { gap: 1.5rem; }
   .interactive-story-preview > .entry-button { top: 55.6574%; }
-  .fragrance-hero-content { max-width: 45.4375rem; gap: 1.5rem; padding-top: clamp(1.5rem, 4svh, 3rem); padding-right: 2rem; padding-bottom: clamp(1.5rem, 4svh, 3rem); padding-left: 2rem; border-radius: 2.5rem; opacity: 1; }
+  .fragrance-hero-content { max-width: 45.4375rem; gap: 1.5rem; padding-top: clamp(1.5rem, 4svh, 3rem); padding-right: 2rem; padding-bottom: clamp(1.5rem, 4svh, 3rem); padding-left: 2rem; }
   .fragrance-hero-content .section-heading { gap: 1rem; }
   .fragrance-hero-content .section-heading__en { color: var(--color-white); }
   .fragrance-hero-content .section-heading__zh { color: var(--color-rose-paper) !important; }
