@@ -142,6 +142,8 @@ test('member registration, normalized checkout login and address lookup', async 
       '新增第一筆常用收件地址，方便管理收件資訊（結帳帶入功能尚未開放）。',
     ),
   ).toBeVisible();
+  // 會員中心載入完成時會再確認登入狀態；太早移除會導向登入頁，中斷下面的換頁。
+  await p.waitForLoadState();
   await p.evaluate((email) => {
     localStorage.removeItem('pt-user');
     localStorage.setItem(
