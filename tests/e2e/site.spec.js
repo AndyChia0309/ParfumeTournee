@@ -317,6 +317,15 @@ test.describe('home logo navigation', () => {
     const documentId = () => page.evaluate(() => window.documentId);
     const id = await documentId();
     expect(id).toBeTruthy();
+    // 錨點跳轉也會觸發收合，先向上捲出頁首再點 Logo。
+    if (selector !== '.footer-brand-link') {
+      await page.evaluate(async () => {
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        if (scrollY >= 120) scrollBy({ top: -32, behavior: 'instant' });
+      });
+      await expect(page.locator('.site-header')).toBeInViewport();
+    }
     if (selector === '.mobile-menu__brand')
       await page.locator('.menu-toggle').click();
     await page.locator(selector).click();
@@ -398,8 +407,242 @@ test.describe('home logo navigation', () => {
       for (const selector of selectors) {
         await page.goto(path);
         await expect(page).toHaveURL(path);
+        if (path === 'index.html#brand-story') {
+          await expect(page.locator('#brand-story')).toBeInViewport();
+          await page.waitForFunction(
+            () =>
+              Math.abs(
+                document.querySelector('#brand-story').getBoundingClientRect()
+                  .top,
+              ) < 1,
+          );
+        }
         await clickLogo(page, selector);
       }
     });
   }
+});
+
+for (const [width, height, size, leading] of [
+  [390, 844, 16, 26],
+  [1023, 844, 16, 26],
+  [1024, 844, 17.5, 28],
+  [1440, 900, 17.5, 28],
+  [1920, 1080, 20, 32],
+]) {
+  test(`home body typography ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await page.evaluate(() => document.fonts.ready);
+    const copy = page.locator(
+      '.brand-story-description, .story-step-text, .colleen-profile > p, .fragrance-description',
+    );
+    await expect(copy).toHaveCount(6);
+    expect(
+      await copy.evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const s = getComputedStyle(node);
+          return [s.fontSize, s.lineHeight, s.fontWeight, s.letterSpacing];
+        }),
+      ),
+    ).toEqual(Array(6).fill([size + 'px', leading + 'px', '400', 'normal']));
+    if (width === 390)
+      expect(
+        await page.evaluate(
+          () =>
+            document.querySelector('#colleen-question').getBoundingClientRect()
+              .top -
+            document
+              .querySelector('.colleen-profile > p')
+              .getBoundingClientRect().bottom,
+        ),
+      ).toBeCloseTo(32, 1);
+  });
+}
+
+test('mobile header direction, locks and keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const header = page.locator('.site-header');
+  const toggle = page.locator('.menu-toggle');
+  const step = async (top, collapsed) => {
+    const state = await page.evaluate(async (y) => {
+      scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      const h = document.querySelector('.site-header');
+      return [
+        scrollY,
+        h.classList.contains('is-collapsed'),
+        h.getBoundingClientRect().bottom <= 0,
+      ];
+    }, top);
+    expect(state, 'scrollY ' + top).toEqual([top, collapsed, collapsed]);
+  };
+  await expect(header).toHaveCSS('transition-duration', '0s');
+  await step(119, false);
+  await step(126, false);
+  await step(127, true);
+  await page.mouse.move(20, 10);
+  await step(120, true);
+  await step(119, false);
+  await step(240, true);
+  await step(233, true);
+  await step(232, false);
+  await toggle.click();
+  await expect(page.locator('html')).toHaveClass(/has-mobile-menu/);
+  await step(300, false);
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('#mobile-menu')).toBeHidden();
+  await step(360, false);
+  await toggle.evaluate((el) => el.blur());
+  await step(368, true);
+  await step(0, false);
+  await page.locator('.header-cart-link').click();
+  await expect(page.locator('html')).toHaveClass(/has-cart-drawer/);
+  await step(200, false);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).not.toHaveClass(/has-cart-drawer/);
+});
+
+test.describe('touch header', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test('touch focus allows collapse and desktop restores header', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    const header = page.locator('.site-header');
+    const toggle = page.locator('.menu-toggle');
+    await toggle.tap();
+    await page.locator('.mobile-menu__close').tap();
+    await expect(page.locator('#mobile-menu')).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await expect(page.locator('.menu-toggle:focus-visible')).toHaveCount(0);
+    await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+    await expect(header).not.toBeInViewport();
+    await page.setViewportSize({ width: 1024, height: 844 });
+    await expect(header).toBeInViewport();
+  });
+});
+
+test.describe('頁首邊界', () => {
+  test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const move = async (page, y, hidden) => {
+    const actual = await page.evaluate(async (top) => {
+      scrollTo({ top, behavior: 'instant' });
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      return [
+        scrollY,
+        document
+          .querySelector('.site-header')
+          .classList.contains('is-collapsed'),
+      ];
+    }, y);
+    expect(actual, 'scrollY ' + y).toEqual([y, hidden]);
+  };
+  test('購買與付款彈窗鎖定', async ({ page }) => {
+    await page.route('**/viewer.html', (r) => r.abort());
+    await page.goto('pages/shop/product-lazy-day.html');
+    await move(page, 500, true);
+    await page.locator('.purchase-trigger').evaluate((el) => el.click());
+    await expect(page.locator('.purchase-dialog')).toHaveAttribute('open', '');
+    await move(page, 900, false);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.purchase-dialog')).not.toHaveAttribute('open');
+    await page.evaluate(() =>
+      document.documentElement.classList.add('pay-dialog-open'),
+    );
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await move(page, 1100, false);
+  });
+  test('解鎖定位後重新累積', async ({ page }) => {
+    await page.goto('./');
+    await move(page, 500, true);
+    await page.evaluate(() =>
+      document.documentElement.classList.add('has-cart-drawer'),
+    );
+    await expect(page.locator('.site-header')).toBeInViewport();
+    await page.evaluate(async () => {
+      // 模擬解鎖定位，避免額外的 scroll 事件替重設邏輯更新基準。
+      const original = Object.getOwnPropertyDescriptor(window, 'scrollY');
+      document.documentElement.classList.remove('has-cart-drawer');
+      Object.defineProperty(window, 'scrollY', {
+        configurable: true,
+        value: 700,
+      });
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      if (original) Object.defineProperty(window, 'scrollY', original);
+      else delete window.scrollY;
+    });
+    await move(page, 707, false);
+    await move(page, 708, true);
+  });
+  test('焦點直接召回', async ({ page }) => {
+    await page.goto('./');
+    await move(page, 500, true);
+    await page.locator('.menu-toggle').focus();
+    await expect(page.locator('.site-header')).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(500);
+  });
+  test('桌機滑鼠上緣召回', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await move(page, 900, true);
+    await page.mouse.move(200, 10);
+    await expect(page.locator('.site-header')).toBeInViewport();
+  });
+  test('回彈上下界', async ({ page }) => {
+    await page.goto('./');
+    const states = await page.evaluate(async () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const results = [];
+      for (const value of [max + 60, max + 20, -60]) {
+        Object.defineProperty(window, 'scrollY', { configurable: true, value });
+        dispatchEvent(new Event('scroll'));
+        await new Promise(requestAnimationFrame);
+        results.push(
+          document
+            .querySelector('.site-header')
+            .classList.contains('is-collapsed'),
+        );
+      }
+      return results;
+    });
+    expect(states).toEqual([true, true, false]);
+  });
+  test('收合後深色交界', async ({ page }) => {
+    await page.goto('./');
+    const y = await page
+      .locator('#fragrance')
+      .evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+    await move(page, y - 10, true);
+    await move(page, y, true);
+    await expect(page.locator('.site-header')).toHaveClass(
+      /site-header--on-dark/,
+    );
+  });
+  test('同幀捲動只判定一次', async ({ page }) => {
+    await page.goto('./');
+    const counts = await page.evaluate(async () => {
+      const list = document.querySelector('.site-header').classList;
+      const toggle = list.toggle.bind(list);
+      let calls = 0;
+      list.toggle = (name, force) => {
+        if (name === 'is-collapsed') calls++;
+        return toggle(name, force);
+      };
+      for (let i = 0; i < 10; i++) dispatchEvent(new Event('scroll'));
+      const before = calls;
+      await new Promise(requestAnimationFrame);
+      return [before, calls];
+    });
+    expect(counts).toEqual([0, 1]);
+  });
 });

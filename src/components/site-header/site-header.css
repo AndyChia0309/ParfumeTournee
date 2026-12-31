@@ -6,7 +6,7 @@
   transition: transform 0.35s var(--easing-standard);
 }
 
-/* 桌機往下捲動時收合（site-header.js 切換） */
+/* 自身高度已包含安全區，額外移出陰影 */
 .site-header.is-collapsed { transform: translateY(calc(-100% - 0.5rem)); }
 .primary-nav {
   pointer-events: auto;
@@ -102,13 +102,22 @@
 .mobile-menu {
   position: fixed; inset: 0; z-index: var(--z-menu);
   overflow-y: auto; overscroll-behavior: contain;
-  background: var(--color-paper);
+  background: var(--color-surface);
   transform: translateX(100%);
   transition: transform 0.3s var(--easing-exit, var(--easing-standard));
 }
 .mobile-menu[hidden] { display: none; }
 .mobile-menu.is-open { transform: none; transition-timing-function: var(--easing-enter, var(--easing-standard)); }
+/* 整層限制亮點濃度，即使重疊也保留文字與焦點框對比。 */
+.mobile-menu__dust {
+  /* 負邊距抵銷畫布佔位，橫向手機捲到底仍覆蓋選單。 */
+  --dust-height: 100dvh;
+  display: block; position: sticky; top: 0; width: 100%;
+  height: var(--dust-height); margin-bottom: calc(-1 * var(--dust-height));
+  pointer-events: none; opacity: 0.4;
+}
 .mobile-menu__inner {
+  position: relative;
   padding-top: env(safe-area-inset-top);
   /* Figma 1403:4038 */
   display: flex; flex-direction: column; gap: 1.125rem;

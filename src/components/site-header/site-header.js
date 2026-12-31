@@ -134,6 +134,31 @@
     // 移到 <body> 底下：頁首有 transform／backdrop-filter，留在裡面時 fixed 會被侷限在頁首範圍
     document.body.append(menu);
 
+    // 內頁首次開啟才下載。載入期間若已關閉，等下次開啟再建畫布。
+    let syncDust;
+    let loadingDust = false;
+    const openDust = () => {
+      if (loadingDust || menuToggle.getAttribute('aria-expanded') !== 'true') return;
+      if (!PT.createDust) {
+        loadingDust = true;
+        const script = document.createElement('script');
+        script.src = PT.url('src/views/home/dust.js');
+        script.onload = script.onerror = () => {
+          loadingDust = false;
+          if (PT.createDust) openDust();
+        };
+        document.head.append(script);
+        return;
+      }
+      if (!syncDust) {
+        const canvas = el('canvas', 'mobile-menu__dust');
+        canvas.setAttribute('aria-hidden', 'true');
+        menu.prepend(canvas);
+        syncDust = PT.createDust(canvas, true);
+      }
+      syncDust(true);
+    };
+
     let closeTimer;
     const focusables = () =>
       [...menu.querySelectorAll('a[href], button')].filter(
@@ -172,11 +197,15 @@
         html.classList.add('has-mobile-menu');
         document.addEventListener('keydown', onKeydown);
         requestAnimationFrame(() =>
-          requestAnimationFrame(() => menu.classList.add('is-open')),
+          requestAnimationFrame(() => {
+            if (menuToggle.getAttribute('aria-expanded') === 'true') menu.classList.add('is-open');
+          }),
         );
         const firstLink = menu.querySelector('.mobile-nav-link');
         if (firstLink) firstLink.focus({ preventScroll: true });
+        openDust();
       } else {
+        syncDust?.(false);
         menu.classList.remove('is-open');
         document.documentElement.classList.remove('has-mobile-menu');
         if (!document.documentElement.classList.contains('has-cart-drawer'))
@@ -296,10 +325,7 @@
       const box = (nav || themeHeader).getBoundingClientRect();
       const y = box.top + box.height / 2;
       // 收合時頁首會移出畫面，改用展開時的位置判斷
-      const shift = themeHeader.classList.contains('is-collapsed')
-        ? themeHeader.getBoundingClientRect().height + 8
-        : 0;
-      const at = y + shift;
+      const at = y - themeHeader.getBoundingClientRect().top;
       const onDark = darkAreas.some((el) => {
         const r = el.getBoundingClientRect();
         return r.top <= at && r.bottom >= at;
@@ -318,23 +344,26 @@
     syncTheme();
   }
 
-  /* ---------- 桌機版：往下捲動時收合導覽列，往上捲或滑鼠移到頂端時再出現 ---------- */
+  /* ---------- 往下捲動時收合導覽列，往上捲或滑鼠移到頂端時再出現 ---------- */
   const header = document.querySelector('.site-header');
   if (header) {
     const desktop = window.matchMedia('(min-width: 1024px)');
-    let lastY = window.scrollY;
+    const html = document.documentElement;
+    const position = () =>
+      Math.max(0, Math.min(window.scrollY, html.scrollHeight - html.clientHeight));
+    const locked = () =>
+      header.inert ||
+      html.matches('.has-mobile-menu, .has-cart-drawer, .pay-dialog-open') ||
+      document.querySelector('dialog[open]');
+    let lastY = position();
     let ticking = false;
     const setCollapsed = (collapsed) =>
       header.classList.toggle('is-collapsed', collapsed);
     const onScroll = () => {
       ticking = false;
-      const y = Math.max(0, window.scrollY);
-      // 頁面頂端、手機版、或導覽列內有焦點（鍵盤操作）時一律顯示
-      if (
-        !desktop.matches ||
-        y < 120 ||
-        header.contains(document.activeElement)
-      ) {
+      const y = position();
+      // 觸控關閉選單後可能仍聚焦按鈕，只有鍵盤焦點需要持續保護。
+      if (locked() || y < 120 || header.querySelector(':focus-visible')) {
         setCollapsed(false);
         lastY = y;
         return;
@@ -362,6 +391,24 @@
       },
       { passive: true },
     );
-    desktop.addEventListener('change', () => setCollapsed(false));
+    const reset = () => {
+      setCollapsed(false);
+      lastY = position();
+    };
+    // 解鎖時先等焦點與捲動位置還原，再開始累積位移。
+    const locks = new MutationObserver(() => {
+      reset();
+      if (!locked()) requestAnimationFrame(reset);
+    });
+    locks.observe(html, { attributeFilter: ['class'] });
+    locks.observe(header, { attributeFilter: ['inert'] });
+    locks.observe(document.body, { subtree: true, attributeFilter: ['open'] });
+    desktop.addEventListener('change', reset);
+    window.addEventListener('resize', () => {
+      lastY = position();
+    });
+    new ResizeObserver(() => {
+      lastY = position();
+    }).observe(header);
   }
 })();

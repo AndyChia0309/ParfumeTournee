@@ -1,6 +1,17 @@
 /* 首頁 */
 
-body { background: var(--color-surface); }
+body {
+  --home-body-size: 1rem;
+  --home-body-leading: 1.625rem;
+  background: var(--color-surface);
+}
+.brand-story-description,
+.story-step-text,
+.fragrance-description,
+.colleen-profile > p {
+  font-size: var(--home-body-size);
+  line-height: var(--home-body-leading);
+}
 
 .section {
   position: relative;
@@ -11,6 +22,7 @@ body { background: var(--color-surface); }
 }
 /* 緊接在基礎樣式後面，讓下方各區塊的規則仍能覆寫 */
 @media (min-width: 1024px) {
+  body { --home-body-size: 1.25rem; --home-body-leading: 2rem; }
   .section { padding: 7.5rem 2.5rem; gap: normal; }
 }
 .section--dark { color: var(--color-white); }
@@ -181,7 +193,7 @@ body { background: var(--color-surface); }
 .brand-story-copy .section-heading { order: -1; }
 .brand-story-artwork { width: 12.5rem; }
 .brand-story-artwork-backdrop { left: 15.7%; top: 15.5%; width: 77.3%; height: 76.3%; }
-.brand-story-description { width: 100%; max-width: 28.75rem; padding: 0; font-size: 1rem; line-height: 1.625rem; }
+.brand-story-description { width: 100%; max-width: 28.75rem; padding: 0; }
 /* Story flow */
 .story-flow-layout { gap: 1.5rem; }
 .story-steps { flex-direction: column; align-items: center; gap: 2.5rem; padding: 0; width: 100%; }
@@ -190,7 +202,7 @@ body { background: var(--color-surface); }
 .story-step-copy, .story-step:last-child .story-step-copy { gap: 0; }
 .story-step-title { font-size: 1.25rem; line-height: 2rem; font-weight: 600; }
 .story-step-divider { display: none; }
-.story-step-text { margin-top: 0.5rem; font-size: 1rem; line-height: 1.625rem; white-space: normal; }
+.story-step-text { margin-top: 0.5rem; white-space: normal; }
 /* Interactive */
 .interactive-story-layout { gap: 1.5rem; }
 .interactive-story-preview > .entry-button { top: 56.0445%; }
@@ -201,7 +213,7 @@ body { background: var(--color-surface); }
 /* !important 用來蓋過 .section-heading__zh--rose */
 .fragrance-hero-content .section-heading__zh { color: var(--color-on-burgundy) !important; }
 .fragrance-hero-content .brand-ornament { display: none; }
-.fragrance-description { padding: 0; font-size: 1rem; line-height: 1.625rem; color: var(--color-on-burgundy); }
+.fragrance-description { padding: 0; color: var(--color-on-burgundy); }
 /* About */
 .about-us-exhibition { aspect-ratio: 343 / 220; }
 /* 沿用桌面展圖的垂直裁切，讓橫移視窗只顯示畫作本身。 */
@@ -252,7 +264,7 @@ body { background: var(--color-surface); }
   .brand-story-copy .section-heading { order: revert; gap: 1.5rem; }
   .brand-story-artwork { width: min(25.06875rem, calc((100svh - 2 * (var(--header-height) + var(--viewport-gutter))) * 401.1 / 523.8)); }
   .brand-story-artwork-backdrop { left: 15.7%; top: 15.5%; width: 77.3%; height: 76.3%; }
-  .brand-story-description { width: 28.75rem; max-width: 100%; padding-top: 0px; padding-right: revert; padding-bottom: revert; padding-left: revert; font-size: 1.25rem; line-height: 2rem; }
+  .brand-story-description { width: 28.75rem; max-width: 100%; padding-top: 0px; padding-right: revert; padding-bottom: revert; padding-left: revert; }
   .story-flow-layout { gap: var(--sgap); }
   .story-steps { flex-direction: revert; align-items: flex-start; gap: clamp(4rem, 11.7vw, 14rem); padding: 0 3rem; width: revert; }
   .story-step { width: 13.75rem; padding: 0; gap: 2rem; }
@@ -261,7 +273,7 @@ body { background: var(--color-surface); }
   .story-step:last-child .story-step-copy { gap: 1rem; padding: 0; }
   .story-step-title { font-size: 1.5rem; line-height: 2.25rem; font-weight: 400; }
   .story-step-divider { display: block; }
-  .story-step-text { margin-top: 0; font-size: 1.25rem; line-height: 2rem; white-space: nowrap; }
+  .story-step-text { margin-top: 0; white-space: nowrap; }
   .interactive-story-gap { height: clamp(112px, 12vw, 180px); }
   .interactive-story-layout { gap: 1.5rem; }
   .interactive-story-preview > .entry-button { top: 55.6574%; }
@@ -270,7 +282,7 @@ body { background: var(--color-surface); }
   .fragrance-hero-content .section-heading__en { color: var(--color-white); }
   .fragrance-hero-content .section-heading__zh { color: var(--color-rose-paper) !important; }
   .fragrance-hero-content .brand-ornament { display: block; }
-  .fragrance-description { padding-top: 0.3125rem; padding-right: revert; padding-bottom: revert; padding-left: revert; font-size: 1.25rem; line-height: 2rem; color: revert; }
+  .fragrance-description { padding-top: 0.3125rem; padding-right: revert; padding-bottom: revert; padding-left: revert; color: revert; }
   .about-us { padding-inline: 0; }
   .about-us-exhibition { aspect-ratio: 1920 / 643.594; }
   .about-us-exhibition.is-visible img { animation: none; }
@@ -343,7 +355,7 @@ body { background: var(--color-surface); }
 
 /* 可琳第一印象 */
 .section.character-profile { gap: 0; text-align: center; color: var(--color-ink); }
-.colleen-profile > p { max-width: 22em; text-wrap: balance; line-height: 1.65; }
+.colleen-profile > p { max-width: 22em; text-wrap: balance; }
 .colleen-profile {
   display: grid; justify-items: center; gap: 1rem; width: 100%;
   margin-block: var(--space-md) calc(2 * var(--space-md));
