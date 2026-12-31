@@ -190,12 +190,25 @@ test('冷卻提示在冷卻結束時清除', async ({ page }) => {
   await page.clock.runFor(500);
   await buttons.first().click();
   await expect(status).toHaveText('「溫柔」需等 3 秒後再試');
-  await page.clock.runFor(2499);
-  await expect(status).toHaveText('「溫柔」需等 3 秒後再試');
+  await page.clock.runFor(500);
+  await expect(status).toHaveText('「溫柔」需等 2 秒後再試');
+  await page.clock.runFor(1000);
+  await expect(status).toHaveText('「溫柔」需等 1 秒後再試');
+  await page.clock.runFor(999);
+  await buttons.first().click();
+  await expect(status).toHaveText('「溫柔」需等 1 秒後再試');
   await page.clock.runFor(1);
   await expect(status).toBeEmpty();
   await buttons.first().click();
   await expect(status).toHaveText('已選擇「溫柔」');
+  await buttons.first().click();
+  await page.clock.runFor(1500);
+  await buttons.nth(1).click();
+  await buttons.nth(1).click();
+  await page.clock.runFor(1500);
+  await expect(status).toHaveText('「自由」需等 2 秒後再試');
+  await page.clock.runFor(1500);
+  await expect(status).toBeEmpty();
 });
 test('選過的詞加入背景飄字', async ({ page }) => {
   const buttons = await visit(page);

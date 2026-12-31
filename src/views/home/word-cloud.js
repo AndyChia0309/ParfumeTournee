@@ -70,11 +70,22 @@
   const lanes = [50, 18, 82];
   let nextLane = 0;
   let clearStatus;
-  function announce(message, duration, warning = false) {
+  function announce(word, remaining = 0) {
     clearTimeout(clearStatus);
-    status.classList.toggle('is-warning', warning);
-    status.textContent = message;
-    clearStatus = setTimeout(() => { status.textContent = ''; }, duration);
+    status.classList.toggle('is-warning', remaining > 0);
+    if (!remaining) {
+      status.textContent = `已選擇「${word}」`;
+      clearStatus = setTimeout(() => { status.textContent = ''; }, 2000);
+      return;
+    }
+    // 按原截止時間更新秒數，重點不延長冷卻。
+    function update() {
+      const left = cooldownLeft(sent[word], Date.now());
+      const seconds = Math.ceil(left / 1000);
+      status.textContent = left ? `「${word}」需等 ${seconds} 秒後再試` : '';
+      if (left) clearStatus = setTimeout(update, left - (seconds - 1) * 1000);
+    }
+    update();
   }
 
   for (const button of buttons) {
@@ -85,7 +96,7 @@
       const left = cooldownLeft(sent[word], now);
       if (left) {
         // 提示在冷卻結束的同時清除，不留下過時的秒數。
-        announce(`「${word}」需等 ${Math.ceil(left / 1000)} 秒後再試`, left, true);
+        announce(word, left);
         return;
       }
       sent[word] = now;
@@ -98,7 +109,7 @@
       node.style.setProperty('--x', lanes[lane] + '%');
       node.className = 'colleen-choice';
       node.addEventListener('animationend', () => node.remove(), { once: true });
-      announce(`已選擇「${word}」`, 2000);
+      announce(word);
       // 寫入失敗也不影響當頁的冷卻與飄字。
       PT.store.set(timeKey, sent);
       PT.store.set(historyKey, history);
