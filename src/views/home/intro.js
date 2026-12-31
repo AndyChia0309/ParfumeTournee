@@ -494,8 +494,10 @@
   }
 
   function preload() {
-    if (closing || motion.matches || navigator.connection?.saveData) return;
-    download();
+    if (closing) return;
+    // Chromium 若在派送 change 前先被讀到新的 matches，就不再派送；這裡讀到時要自己退場，否則會一直停在邀請函。
+    if (motion.matches) finish('reduced-motion');
+    else if (!navigator.connection?.saveData) download();
   }
 
   poster.onerror = () => {

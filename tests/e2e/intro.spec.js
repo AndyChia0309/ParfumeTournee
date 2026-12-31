@@ -167,6 +167,37 @@ test('reduced motion', async ({ page }) => {
   await page.goto('./');
   await home(page);
 });
+// Chromium 在派送 change 前若先被讀到新的 matches，就不會再派送；固定重現這個時序。
+test('reduced motion read before its change event', async ({ page }) => {
+  await page.addInitScript(() => {
+    const native = window.matchMedia.bind(window);
+    window.matchMedia = (query) => {
+      const list = native(query);
+      if (query === '(prefers-reduced-motion: reduce)') {
+        Object.defineProperty(list, 'matches', { get: () => !!window.reduced });
+        list.addEventListener = () => {};
+      }
+      return list;
+    };
+  });
+  // 海報載入後才會準備下載影片，先扣住才能在那之前切換。
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route('**/home-intro-poster.webp', async (r) => {
+    await held;
+    await r.continue();
+  });
+  const requests = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('.mp4')) requests.push(r.url());
+  });
+  await page.goto('./', { waitUntil: 'commit' });
+  await expect(page.locator('.intro')).toBeFocused();
+  await page.evaluate(() => (window.reduced = true));
+  release();
+  await home(page);
+  expect(requests).toEqual([]);
+});
 function saveData(page) {
   return page.addInitScript(() =>
     Object.defineProperty(navigator, 'connection', {
