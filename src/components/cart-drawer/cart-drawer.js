@@ -74,6 +74,7 @@
     const announcer = root.querySelector('[data-drawer-announcer]');
     let opener = null;
     let closeTimer;
+    const syncDust = PT.dustLayer(panel, 'cart-drawer__dust');
 
     const announce = (text) => {
       announcer.textContent = '';
@@ -297,10 +298,12 @@
       document.addEventListener('keydown', onKeydown);
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-open')));
       root.querySelector('.cart-drawer__close').focus();
+      syncDust(true);
       if (message) announce(`${message}，購物車共 ${readCart().length} 項商品`);
     };
     const close = () => {
       if (root.hidden) return;
+      syncDust(false);
       root.classList.remove('is-open');
       document.removeEventListener('keydown', onKeydown);
       document.documentElement.classList.remove('has-cart-drawer');

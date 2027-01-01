@@ -134,30 +134,7 @@
     // 移到 <body> 底下：頁首有 transform／backdrop-filter，留在裡面時 fixed 會被侷限在頁首範圍
     document.body.append(menu);
 
-    // 內頁首次開啟才下載。載入期間若已關閉，等下次開啟再建畫布。
-    let syncDust;
-    let loadingDust = false;
-    const openDust = () => {
-      if (loadingDust || menuToggle.getAttribute('aria-expanded') !== 'true') return;
-      if (!PT.createDust) {
-        loadingDust = true;
-        const script = document.createElement('script');
-        script.src = PT.url('src/views/home/dust.js');
-        script.onload = script.onerror = () => {
-          loadingDust = false;
-          if (PT.createDust) openDust();
-        };
-        document.head.append(script);
-        return;
-      }
-      if (!syncDust) {
-        const canvas = el('canvas', 'mobile-menu__dust');
-        canvas.setAttribute('aria-hidden', 'true');
-        menu.prepend(canvas);
-        syncDust = PT.createDust(canvas, true);
-      }
-      syncDust(true);
-    };
+    const syncDust = PT.dustLayer(menu, 'mobile-menu__dust');
 
     let closeTimer;
     const focusables = () =>
@@ -203,9 +180,9 @@
         );
         const firstLink = menu.querySelector('.mobile-nav-link');
         if (firstLink) firstLink.focus({ preventScroll: true });
-        openDust();
+        syncDust(true);
       } else {
-        syncDust?.(false);
+        syncDust(false);
         menu.classList.remove('is-open');
         document.documentElement.classList.remove('has-mobile-menu');
         if (!document.documentElement.classList.contains('has-cart-drawer'))

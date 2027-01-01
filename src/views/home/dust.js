@@ -1,4 +1,4 @@
-/* 首頁與手機選單共用光塵。site.js 先載入，首頁另須等 intro.js 建立開場視窗。 */
+/* 首頁、手機選單與購物車抽屜共用光塵。site.js 先載入，首頁另須等 intro.js 建立開場視窗。 */
 (() => {
   function createDust(canvas, menu = false) {
     const ctx = canvas.getContext('2d');

@@ -56,23 +56,26 @@
 }
 .cart-drawer .size-option input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 0.1875rem; }
 
-/* 側邊購物車（Cart / Drawer）：遮罩淡入、面板由右滑入 300ms */
-.cart-drawer-root { position: fixed; inset: 0; z-index: var(--z-drawer); }
-.cart-drawer-backdrop {
-  position: absolute; inset: 0;
-  background: var(--color-scrim);
-  opacity: 0; transition: opacity var(--duration-panel) var(--easing-standard);
-}
-.cart-drawer {
-  position: absolute; top: 0; right: 0; bottom: 0;
-  display: flex; flex-direction: column; gap: 1.25rem;
-  width: min(38.75rem, 100vw); height: 100dvh;
+/* 手機滿版、沒有遮罩，由右滑入 300ms。底色放在固定定位的最外層（同手機選單）：
+   Safari 的狀態列與工具列會取固定元素的顏色，留著半透明遮罩就會變灰。 */
+.cart-drawer-root {
+  position: fixed; inset: 0; z-index: var(--z-drawer);
   background: var(--shop-surface);
   transform: translateX(100%);
   transition: transform var(--duration-panel) var(--easing-standard);
 }
-.cart-drawer-root.is-open .cart-drawer-backdrop { opacity: 1; }
-.cart-drawer-root.is-open .cart-drawer { transform: none; }
+.cart-drawer-root.is-open { transform: none; }
+.cart-drawer-backdrop { display: none; }
+.cart-drawer {
+  position: absolute; inset: 0; isolation: isolate;
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+/* 整層限制亮點濃度，即使重疊也保留文字與焦點框對比。面板本身不捲動，不需要 sticky；
+   負的層級配合面板的 isolation，讓光塵在底色之上、內容之下 */
+.cart-drawer__dust {
+  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%;
+  pointer-events: none; opacity: 0.4;
+}
 .cart-drawer__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .cart-drawer__heading { display: flex; flex-direction: column; gap: 0.5rem; }
 .cart-drawer__overline { font-size: 0.9375rem; line-height: 1.5rem; color: var(--color-secondary); }
@@ -130,25 +133,46 @@
   font-size: 1rem; line-height: 1.625rem; color: var(--color-burgundy);
 }
 .cart-drawer__view-cart:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.1875rem; }
-/* 空狀態（Figma 1403:3791／1403:4033）：「前往選購」貼齊底部，與「前往結帳」同位置 */
+/* 空狀態（Figma 1403:3791／1403:4033）：手機的「前往選購」貼齊底部內距，桌機與「前往結帳」同位置 */
 .cart-drawer__empty { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 5rem; text-align: center; }
 .cart-drawer__empty-title { font-size: 1.25rem; line-height: 2rem; font-weight: 600; color: var(--color-ink); }
 .cart-drawer__empty-title:focus { outline: none; }
 .cart-drawer__empty-text { margin-top: 5.25rem; font-size: 1rem; line-height: 1.625rem; color: var(--color-secondary); }
-.cart-drawer__shop { width: 100%; margin-top: auto; margin-bottom: 2.75rem; }
+.cart-drawer__shop { width: 100%; margin-top: auto; }
+/* 同結帳動作列與會員表單的主要按鈕 */
+.cart-drawer .cart-drawer__shop { height: 3rem; min-height: var(--min-tap); }
 /* 開啟時鎖住背景捲動。捲軸消失會讓整頁變寬、重新排版而閃一下，
    所以用等寬的 padding 補回（寬度由 cart-drawer.js 量測後寫入），固定定位的頁首一起補 */
 html.has-cart-drawer { overflow: hidden; padding-right: var(--scrollbar-compensation, 0px); }
 html.has-cart-drawer .site-header { right: var(--scrollbar-compensation, 0px); }
 
-.cart-drawer { padding: calc(1.5rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+.cart-drawer {
+  padding: calc(1.5rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    calc(1.5rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
 .cart-drawer__footer { gap: 1rem; }
 .drawer-item__main { gap: 1rem; }
 .drawer-item__options { gap: 1.25rem 2rem; }
+/* 桌機：右側面板滑入，遮罩淡入 */
 @media (min-width: 1024px) {
-  .cart-drawer { padding: 2.125rem 2.5rem 2.5rem; }
+  .cart-drawer-root { background: none; transform: none; transition: none; }
+  .cart-drawer-backdrop {
+    display: block; position: absolute; inset: 0;
+    background: var(--color-scrim);
+    opacity: 0; transition: opacity var(--duration-panel) var(--easing-standard);
+  }
+  .cart-drawer {
+    left: auto; width: min(38.75rem, 100vw); height: 100dvh;
+    padding: 2.125rem 2.5rem 2.5rem;
+    background: var(--shop-surface);
+    transform: translateX(100%);
+    transition: transform var(--duration-panel) var(--easing-standard);
+  }
+  .cart-drawer-root.is-open .cart-drawer-backdrop { opacity: 1; }
+  .cart-drawer-root.is-open .cart-drawer { transform: none; }
   .cart-drawer__footer { gap: 1.5rem; }
   .drawer-item__main { gap: 1.25rem; }
+  .cart-drawer .cart-drawer__shop { height: 3.375rem; }
   .cart-drawer__shop { margin-bottom: 3.25rem; }
   .drawer-item__options { gap: 1.5rem 3.1875rem; }
 }
@@ -163,5 +187,5 @@ html.has-cart-drawer .site-header { right: var(--scrollbar-compensation, 0px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cart-drawer, .cart-drawer-backdrop { transition: none; }
+  .cart-drawer-root, .cart-drawer, .cart-drawer-backdrop { transition: none; }
 }

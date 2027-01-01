@@ -121,5 +121,46 @@
     setTimeout(() => el.classList.remove('is-opening'), 500);
   };
 
-  window.PT = Object.assign(window.PT || {}, { SHIPPING, COUPONS, couponCode, mainNav, social, url, page, isCurrent, PAGES, store, signIn, signInError, sortOrders, getUser, getOrders, formatPrice, esc, guardOpening });
+  /** 在 host 最底層放一張光塵畫布，回傳切換函式（true 開始、false 停止）。
+      dust.js 第一次開啟才下載，各處共用同一個 script；載入期間若已關閉，等下次開啟再建畫布。 */
+  let dustScript = null;
+  const dustLayer = (host, className) => {
+    let active = false;
+    let sync;
+    const start = () => {
+      if (!active || !PT.createDust) return;
+      if (!sync) {
+        const canvas = document.createElement('canvas');
+        canvas.className = className;
+        canvas.setAttribute('aria-hidden', 'true');
+        host.prepend(canvas);
+        sync = PT.createDust(canvas, true);
+      }
+      sync(true);
+    };
+    return (open) => {
+      active = open;
+      if (!open) {
+        sync?.(false);
+        return;
+      }
+      if (PT.createDust) {
+        start();
+        return;
+      }
+      if (!dustScript) {
+        dustScript = document.createElement('script');
+        dustScript.src = url('src/views/home/dust.js');
+        // 下載失敗時移除，下次開啟再試
+        dustScript.onerror = () => {
+          dustScript.remove();
+          dustScript = null;
+        };
+        document.head.append(dustScript);
+      }
+      dustScript.addEventListener('load', start);
+    };
+  };
+
+  window.PT = Object.assign(window.PT || {}, { SHIPPING, COUPONS, couponCode, mainNav, social, url, page, isCurrent, PAGES, store, signIn, signInError, sortOrders, getUser, getOrders, formatPrice, esc, guardOpening, dustLayer });
 })();
