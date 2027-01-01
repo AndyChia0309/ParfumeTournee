@@ -476,7 +476,7 @@ test('click while downloading waits for the same Blob', async ({ page }) => {
   await expect(page.locator('.intro-loading')).toBeVisible();
   // iOS 只在點擊的同步流程裡解除有聲播放的限制。
   expect(await page.evaluate(() => window.loadEvent)).toBe('click');
-  await page.waitForTimeout(9000);
+  await page.waitForTimeout(9000); // eslint-disable-line no-restricted-properties -- 確認載入超過 8 秒仍不退場
   await expect(page.locator('.intro-loading')).toBeVisible();
   await expect(page.locator('.intro picture')).toHaveCount(1);
   await expect(video).not.toHaveAttribute('src');
@@ -538,7 +538,7 @@ test('unavailable video keeps the poster, then releases on click', async ({
 }) => {
   await page.route('**/home-intro*.mp4', (r) => r.abort());
   await page.goto('./');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); // eslint-disable-line no-restricted-properties -- 確認影片載入失敗後海報仍在
   await expect(page.locator('.intro picture img')).toBeVisible();
   await invitation(page).click();
   await home(page);
@@ -1066,7 +1066,7 @@ test.describe('iPhone', () => {
       if (r.url().endsWith('.mp4')) requests.push(r.url());
     });
     await page.goto('./');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(500); // eslint-disable-line no-restricted-properties -- 確認這段時間內沒有提早下載
     expect(requests).toEqual([]);
   });
 
@@ -1110,7 +1110,7 @@ test.describe('iPhone', () => {
     // 超過 8 秒仍有資料進來，不能退場，提示也要一直在。
     await expect(page.locator('.intro-loading')).toBeVisible();
     for (let second = 0; second < 10; second++) {
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(1000); // eslint-disable-line no-restricted-properties -- 逐秒確認提示一直都在
       await expect(page.locator('.intro-loading')).toBeVisible({ timeout: 1 });
     }
     await expect(page.locator('.intro')).toHaveCount(1);
@@ -1382,7 +1382,7 @@ test.describe('with retractable toolbars', () => {
     }
     for (const key of ['End', 'PageDown', 'Home', 'Space']) {
       await page.keyboard.press(key);
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(300); // eslint-disable-line no-restricted-properties -- 確認按鍵後沒有捲動
       await expect.poll(() => scrollTop(page)).toBe(68);
     }
     const prevented = await page.evaluate(() =>
@@ -1415,7 +1415,7 @@ test.describe('with retractable toolbars', () => {
     await home(page);
     await expect(page.locator('.home-dust')).toHaveCSS('position', 'fixed');
     await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(300); // eslint-disable-line no-restricted-properties -- 確認捲動位置沒有被拉回
     expect(await scrollTop(page)).toBe(600);
   });
 
@@ -1480,7 +1480,7 @@ test.describe('with retractable toolbars', () => {
     });
     await expect.poll(parchmentOpacity).toBeCloseTo(0.5, 1);
     const held = await parchmentOpacity();
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(700); // eslint-disable-line no-restricted-properties -- 確認影片暫停時底色不變
     expect(await parchmentOpacity()).toBe(held);
     // 羊皮紙段跳過：底下已是網站底色，淡出時不會透出深色。
     await video.evaluate((v) => {

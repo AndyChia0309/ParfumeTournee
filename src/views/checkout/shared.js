@@ -62,7 +62,7 @@
   const normalizePhone = (v) => String(v || '').replace(/[\s-]/g, '');
 
   // 購物車頁勾選的「加購禮物包裝」（免費），存在 localStorage pt-gift-wrap
-  const getGiftWrap = () => { try { return LS.getItem('pt-gift-wrap') === '1'; } catch (e) { return false; } };
+  const getGiftWrap = () => { try { return LS.getItem('pt-gift-wrap') === '1'; } catch (e) { return false; } }; // eslint-disable-line no-restricted-properties -- 值是純字串 1／0，不是 JSON
 
   const calcTotals = (items, shippingKey, couponCode) => {
     const subtotal = items.reduce((sum, it) => sum + it.price * it.qty, 0);

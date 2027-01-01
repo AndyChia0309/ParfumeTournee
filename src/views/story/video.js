@@ -132,7 +132,7 @@
       for (let f = a; f <= b; f += 1) seq.push(f);
       for (let f = b - 1; f > a; f -= 1) seq.push(f);
       let i = Math.max(0, seq.indexOf(from));
-      loopTimer = window.setInterval(() => {
+      loopTimer = window.setInterval(() => { // eslint-disable-line no-restricted-properties -- 停點影格循環，stopLoop 會清除
         if (actor.seeking) return; // 上一格還沒解完就等下一拍，不堆積
         i = (i + 1) % seq.length;
         seekTo(seq[i]);

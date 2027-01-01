@@ -57,7 +57,7 @@ for (const mode of ['disabled', 'blocked', 'delayed']) {
         page.on('framenavigated', (f) => navigations.push(f.url()));
         try {
           await page.mouse.click(x, y);
-          await page.waitForTimeout(200);
+          await page.waitForTimeout(200); // eslint-disable-line no-restricted-properties -- 確認這段時間內沒有送出請求或換頁
           expect(requests).toEqual([]);
           expect(navigations).toEqual([]);
           expect(page.url()).toBe(initial);

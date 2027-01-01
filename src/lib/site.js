@@ -32,7 +32,7 @@
 
   /* ---------- storage：JSON 讀寫，全部 try/catch（無痕模式或容量已滿時不中斷頁面）----------
      area 省略時用 localStorage；結帳草稿傳入 sessionStorage */
-  const store = {
+  const store = { /* eslint-disable no-restricted-properties -- PT.store 封裝本身 */
     get(key, fallback, area) {
       try {
         const raw = (area || window.localStorage).getItem(key);
@@ -62,7 +62,7 @@
         if (notify) window.dispatchEvent(new Event('pt:userchange'));
       } catch (err) { /* 無法存取時略過 */ }
     },
-  };
+  }; /* eslint-enable no-restricted-properties */
 
   const signInError = '瀏覽器無法儲存登入狀態（可能關閉了網站資料儲存），請允許後再試一次。';
   const signIn = (input) => {

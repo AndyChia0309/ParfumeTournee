@@ -201,7 +201,7 @@
         order.status = '待付款';
         order.paymentStatus = '付款未完成';
         upsertOrder(order);
-        if (opts.fromCheckout) { try { sessionStorage.setItem(KEYS.order, JSON.stringify(order)); } catch (err) { /* 略過 */ } }
+        if (opts.fromCheckout) { try { sessionStorage.setItem(KEYS.order, JSON.stringify(order)); } catch (err) { /* 略過 */ } } // eslint-disable-line no-restricted-properties -- 既有寫法，待改用 PT.store
         showFailure();
         cardInput.focus();
         return;
@@ -217,9 +217,9 @@
       try {
         matchesDraft = PT.store.get(KEYS.order, null, sessionStorage)?.id === order.id;
         if (matchesDraft) {
-          sessionStorage.removeItem(KEYS.order);
-          sessionStorage.removeItem('pt-checkout-items');
-          sessionStorage.removeItem(KEYS.info);
+          sessionStorage.removeItem(KEYS.order); // eslint-disable-line no-restricted-properties -- 既有寫法，待改用 PT.store
+          sessionStorage.removeItem('pt-checkout-items'); // eslint-disable-line no-restricted-properties -- 既有寫法，待改用 PT.store
+          sessionStorage.removeItem(KEYS.info); // eslint-disable-line no-restricted-properties -- 既有寫法，待改用 PT.store
         }
       } catch (err) { /* 無法確認草稿時保留購物車 */ }
       if (matchesDraft) {
@@ -234,7 +234,7 @@
         return;
       }
       try {
-        sessionStorage.setItem(KEYS.complete, order.id);
+        sessionStorage.setItem(KEYS.complete, order.id); // eslint-disable-line no-restricted-properties -- 訂單編號存純字串，不是 JSON
       } catch (err) { /* 略過 */ }
       window.location.href = PT.page('checkoutComplete');
     });

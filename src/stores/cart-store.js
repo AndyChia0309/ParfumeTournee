@@ -71,7 +71,7 @@
     const ok = writeJSON(CART_KEY, cart);
     if (ok && !preserveCheckout) {
       // 僅本分頁主動變更商品時失效，其他分頁的 storage 事件不會清除選品。
-      try { sessionStorage.removeItem('pt-checkout-items'); } catch (err) { /* 儲存已停用 */ }
+      try { sessionStorage.removeItem('pt-checkout-items'); } catch (err) { /* 儲存已停用 */ } // eslint-disable-line no-restricted-properties -- 既有寫法，待改用 PT.store
     }
     // 存不進去時徽章維持原本的數量
     updateBadge(ok ? cart : readCart());
@@ -125,7 +125,7 @@
     try {
       if (!items.length || !PT.store.set('pt-checkout-items', items, sessionStorage)) return false;
       // 新選品不沿用上一筆待付款訂單的編號。
-      sessionStorage.removeItem('pt-checkout-order');
+      sessionStorage.removeItem('pt-checkout-order'); // eslint-disable-line no-restricted-properties -- 清除失敗要中止結帳，PT.store.remove 不回報結果
       return true;
     } catch (err) { return false; }
   };

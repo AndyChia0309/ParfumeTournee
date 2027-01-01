@@ -115,7 +115,7 @@
           loopVoices = loopVoices.filter((v) => v.t0 + len > ctx.currentTime);
         };
         schedule();
-        loopTimer = window.setInterval(schedule, 100);
+        loopTimer = window.setInterval(schedule, 100); // eslint-disable-line no-restricted-properties -- 配音循環排程，stopLoop 會清除
       },
       stopLoop() {
         window.clearInterval(loopTimer);

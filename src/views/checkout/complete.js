@@ -9,7 +9,7 @@
 
   const initComplete = () => {
     let id = null;
-    try { id = SS.getItem(KEYS.complete); } catch (e) { id = null; }
+    try { id = SS.getItem(KEYS.complete); } catch (e) { id = null; } // eslint-disable-line no-restricted-properties -- 訂單編號存純字串，不是 JSON
     const order = id && getOrders().find((o) => o && o.id === id);
     if (!order) {
       showEmpty({

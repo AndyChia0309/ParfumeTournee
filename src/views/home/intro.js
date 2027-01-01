@@ -3,7 +3,7 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches) return;
   try {
-    if (sessionStorage.getItem(key)) return;
+    if (sessionStorage.getItem(key)) return; // eslint-disable-line no-restricted-properties -- 早於 site.js 執行，不能用 PT.store
   } catch {
     // 儲存空間被封鎖時仍可操作邀請函。
   }
@@ -146,7 +146,7 @@
     slogan.hidden = true;
     motion.removeEventListener('change', onMotion);
     try {
-      sessionStorage.setItem(key, '1');
+      sessionStorage.setItem(key, '1'); // eslint-disable-line no-restricted-properties -- 早於 site.js 執行，不能用 PT.store
     } catch {
       // 不讓寫入失敗阻止退場。
     }

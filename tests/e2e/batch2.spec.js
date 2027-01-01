@@ -161,7 +161,7 @@ for (const mode of ['disabled', 'blocked', 'delayed', 'get']) {
         try {
           await page.mouse.click(x, y);
           await fields[0][0].press('Enter');
-          await page.waitForTimeout(250);
+          await page.waitForTimeout(250); // eslint-disable-line no-restricted-properties -- 確認這段時間內沒有送出請求或換頁
           expect(events).toEqual([]);
           expect(await state()).toEqual(initial);
           for (const [field, value] of fields)

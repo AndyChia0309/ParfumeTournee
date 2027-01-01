@@ -320,7 +320,7 @@ test('減少動態並即時切換偏好', async ({ page }) => {
   await expect(buttons.last()).toHaveCSS('transition-duration', '0s');
   await expect(buttons.first()).toHaveCSS('filter', 'none');
   const before = await center(buttons.first());
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(200); // eslint-disable-line no-restricted-properties -- 確認減少動態時位置不變
   expect(await center(buttons.first())).toEqual(before);
   await clickBubble(page, buttons.first());
   await clickBubble(page, buttons.last());

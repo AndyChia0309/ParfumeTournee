@@ -23,9 +23,9 @@
     const announcer = document.querySelector('[data-cart-announcer]');
     if (!list) return;
 
-    try { gift.checked = localStorage.getItem(GIFT_KEY) === '1'; } catch (err) { /* 略過 */ }
+    try { gift.checked = localStorage.getItem(GIFT_KEY) === '1'; } catch (err) { /* 略過 */ } // eslint-disable-line no-restricted-properties -- 值是純字串 1／0，不是 JSON
     gift.addEventListener('change', () => {
-      try { localStorage.setItem(GIFT_KEY, gift.checked ? '1' : '0'); } catch (err) { /* 略過 */ }
+      try { localStorage.setItem(GIFT_KEY, gift.checked ? '1' : '0'); } catch (err) { /* 略過 */ } // eslint-disable-line no-restricted-properties -- 值是純字串 1／0，不是 JSON
       announce(gift.checked ? '已加購禮物包裝（免費）' : '已取消禮物包裝');
     });
 
@@ -265,7 +265,7 @@
     });
 
     const clearSelection = () => {
-      try { sessionStorage.removeItem('pt-checkout-items'); } catch (err) { /* 儲存已停用 */ }
+      try { sessionStorage.removeItem('pt-checkout-items'); } catch (err) { /* 儲存已停用 */ } // eslint-disable-line no-restricted-properties -- 既有寫法，待改用 PT.store
     };
     clearSelection();
 
